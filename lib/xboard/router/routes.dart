@@ -6,6 +6,7 @@ import 'package:fl_clash/xboard/features/payment/pages/payment_gateway_page.dart
 import 'package:fl_clash/xboard/features/online_support/pages/online_support_page.dart';
 import 'package:fl_clash/xboard/features/invite/pages/invite_page.dart';
 import 'package:fl_clash/xboard/features/auth/pages/login_page.dart';
+import 'package:fl_clash/xboard/features/real_name/pages/real_name_page.dart';
 import 'package:fl_clash/xboard/domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -121,7 +122,16 @@ final List<RouteBase> routes = [
         child: LoginPage(),
       ),
     ),
-    
+
+    GoRoute(
+      path: '/real-name',
+      name: 'real_name',
+      pageBuilder: (context, state) => const MaterialPage(
+        child: RealNamePage(),
+      ),
+    ),
+
+
     // 加载页面
     GoRoute(
       path: '/loading',

@@ -184,6 +184,18 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                             child: _buildUsageSection(),
                           ),
+                          if (ref.watch(xboardUserProvider).isAuthenticated)
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  onPressed: () => context.push('/real-name'),
+                                  icon: const Icon(Icons.verified_user_outlined),
+                                  label: const Text('实名认证'),
+                                ),
+                              ),
+                            ),
                           SizedBox(height: sectionSpacing),
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
