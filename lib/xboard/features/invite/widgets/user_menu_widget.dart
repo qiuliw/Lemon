@@ -1,25 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/invite/dialogs/theme_dialog.dart';
 import 'package:fl_clash/xboard/features/invite/dialogs/logout_dialog.dart';
+import 'package:go_router/go_router.dart';
 
 class UserMenuWidget extends ConsumerWidget {
   const UserMenuWidget({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isAuthenticated = ref.watch(
+      xboardUserProvider.select((user) => user.isAuthenticated),
+    );
     return PopupMenuButton<String>(
       icon: const Icon(Icons.person),
       tooltip: appLocalizations.userCenter,
       onSelected: (value) {
-        if (value == 'theme') {
+        if (value == 'real_name') {
+          context.pushNamed('real_name');
+        } else if (value == 'theme') {
           _showThemeDialog(context);
         } else if (value == 'logout') {
           _showLogoutDialog(context);
         }
       },
       itemBuilder: (BuildContext context) => [
+        if (isAuthenticated)
+          const PopupMenuItem<String>(
+            value: 'real_name',
+            child: Row(
+              children: [
+                Icon(Icons.verified_user_outlined),
+                SizedBox(width: 8),
+                Text('实名认证'),
+              ],
+            ),
+          ),
         PopupMenuItem<String>(
           value: 'theme',
           child: Row(
