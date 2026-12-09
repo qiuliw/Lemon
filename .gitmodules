@@ -1,0 +1,3 @@
+[submodule "lib/sdk/flutter_yboard_sdk"]
+	path = lib/sdk/flutter_yboard_sdk
+	url = git@github.com:qiuliw/flutter_yboard_sdk.git
