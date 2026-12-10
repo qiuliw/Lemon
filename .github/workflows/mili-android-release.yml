@@ -2,7 +2,7 @@ name: mili Android release candidate
 
 on:
   push:
-    branches: [build/lemon-2.6.3-packages]
+    branches: [build/mili-263-android-rescue]
 
 permissions:
   contents: read
@@ -59,15 +59,20 @@ jobs:
           install -m 0644 "$wrapper/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/gradle-wrapper.jar
           mkdir -p "$HOME/.gradle/init.d"
           cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'GRADLE'
-          gradle.beforeSettings { settings ->
-            settings.pluginManagement.repositories.maven {
-              url = 'https://maven-central.storage-download.googleapis.com/maven2'
+          def useCentralMirror = { repositories ->
+            repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repository ->
+              if (repository.url?.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
+                repository.url = URI.create('https://maven-central.storage-download.googleapis.com/maven2')
+              }
             }
           }
-          gradle.allprojects {
-            repositories.maven {
-              url = 'https://maven-central.storage-download.googleapis.com/maven2'
-            }
+          gradle.beforeSettings { settings ->
+            useCentralMirror(settings.pluginManagement.repositories)
+            useCentralMirror(settings.dependencyResolutionManagement.repositories)
+          }
+          gradle.beforeProject { project ->
+            useCentralMirror(project.buildscript.repositories)
+            useCentralMirror(project.repositories)
           }
           GRADLE
           timeout --foreground 4m android/gradlew --version
@@ -89,7 +94,8 @@ jobs:
             sleep 25
           done
           if ! wait "$build_pid"; then
-            tail -n 120 /tmp/mili-android-build.log
+            grep -A 33 -B 3 -E 'FAILURE: Build failed|What went wrong|Caused by:|^e:|Error:' /tmp/mili-android-build.log | head -180 || true
+            tail -n 55 /tmp/mili-android-build.log
             exit 1
           fi
           tail -n 14 /tmp/mili-android-build.log
