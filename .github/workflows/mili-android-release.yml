@@ -57,6 +57,19 @@ jobs:
           wrapper="$flutter_root/bin/cache/artifacts/gradle_wrapper"
           install -m 0755 "$wrapper/gradlew" android/gradlew
           install -m 0644 "$wrapper/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/gradle-wrapper.jar
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'GRADLE'
+          gradle.beforeSettings { settings ->
+            settings.pluginManagement.repositories.maven {
+              url = 'https://maven-central.storage-download.googleapis.com/maven2'
+            }
+          }
+          gradle.allprojects {
+            repositories.maven {
+              url = 'https://maven-central.storage-download.googleapis.com/maven2'
+            }
+          }
+          GRADLE
           timeout --foreground 4m android/gradlew --version
       - name: Build Android ARM64 proxy core
         timeout-minutes: 8
