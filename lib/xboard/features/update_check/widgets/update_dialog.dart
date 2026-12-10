@@ -51,9 +51,13 @@ class UpdateDialog extends ConsumerWidget {
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  appLocalizations.updateCheckCurrentVersion(state.currentVersion ?? ''),
-                  style: Theme.of(context).textTheme.bodySmall,
+                Expanded(
+                  child: Text(
+                    appLocalizations.updateCheckCurrentVersion(
+                      state.currentVersion ?? '',
+                    ),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
               ],
             ),

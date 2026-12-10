@@ -1,3 +1,6 @@
+import 'package:fl_clash/common/app_localizations.dart';
+import 'package:fl_clash/views/about.dart';
+import 'package:fl_clash/widgets/scaffold.dart';
 import 'package:fl_clash/xboard/features/subscription/pages/xboard_home_page.dart';
 import 'package:fl_clash/xboard/features/subscription/pages/subscription_page.dart';
 import 'package:fl_clash/xboard/features/payment/pages/plans.dart';
@@ -128,6 +131,16 @@ final List<RouteBase> routes = [
       name: 'real_name',
       pageBuilder: (context, state) => const MaterialPage(
         child: RealNamePage(),
+      ),
+    ),
+    GoRoute(
+      path: '/about',
+      name: 'about',
+      pageBuilder: (context, state) => MaterialPage(
+        child: CommonScaffold(
+          title: appLocalizations.about,
+          body: const AboutView(),
+        ),
       ),
     ),
 
