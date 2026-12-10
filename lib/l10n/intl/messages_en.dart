@@ -518,8 +518,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "language": MessageLookupByLibrary.simpleMessage("Language"),
     "layout": MessageLookupByLibrary.simpleMessage("Layout"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("Current plan"),
-    "lemonRemainingData": MessageLookupByLibrary.simpleMessage("Data left"),
-    "lemonRemainingValidity": MessageLookupByLibrary.simpleMessage("Time left"),
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
       "Subscription rules",
     ),

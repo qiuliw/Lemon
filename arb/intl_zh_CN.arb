@@ -505,8 +505,6 @@
   "xboardExpiryTime": "过期时间",
   "xboardUsed": "已用",
   "lemonCurrentPlan": "当前套餐",
-  "lemonRemainingData": "剩余流量",
-  "lemonRemainingValidity": "剩余有效期",
   "lemonSubscriptionRules": "订阅规则",
   "xboardUsedTraffic": "已用",
   "xboardValidityPeriod": "有效期",

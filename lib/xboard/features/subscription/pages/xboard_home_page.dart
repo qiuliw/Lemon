@@ -104,89 +104,70 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
     final desktop = isLemonDesktop(theme.platform);
 
     return Scaffold(
+      appBar: desktop
+          ? null
+          : AppBar(
+              automaticallyImplyLeading: false,
+              leadingWidth: 120,
+              leading: TextButton.icon(
+                icon: const Icon(Icons.support_agent, size: 20),
+                label: Text(labels.onlineSupport),
+                onPressed: () {
+                  context.push('/support');
+                },
+                style: TextButton.styleFrom(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+              actions: [
+                TextButton.icon(
+                  icon: const Icon(Icons.card_giftcard, size: 20),
+                  label: Text(labels.xboardPlanInfo),
+                  onPressed: () {
+                    context.push('/plans');
+                  },
+                  style: TextButton.styleFrom(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                IconButton(
+                  tooltip: labels.invite,
+                  onPressed: () => context.push('/invite'),
+                  icon: const Icon(Icons.person_add_alt_1_outlined),
+                ),
+              ],
+            ),
       body: LemonHomeBackdrop(
-        hasDock: !desktop,
         child: SafeArea(
-          bottom: desktop,
           child: SingleChildScrollView(
-            padding: EdgeInsets.only(top: desktop ? 24 : 12, bottom: 24),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1000),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              labels.xboardHome,
-                              style: theme.textTheme.headlineMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                          if (!desktop) ...[
-                            IconButton.filledTonal(
-                              tooltip: labels.onlineSupport,
-                              onPressed: () => context.push('/support'),
-                              icon: const Icon(Icons.support_agent_rounded),
-                            ),
-                            const SizedBox(width: 4),
-                            IconButton.filledTonal(
-                              tooltip: labels.xboardPlanInfo,
-                              onPressed: () => context.push('/plans'),
-                              icon: const Icon(Icons.credit_card_rounded),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
                     const NoticeBanner(),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final planControls = Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildUsageSection(),
-                              const SizedBox(height: 14),
-                              const XBoardOutboundMode(),
-                            ],
-                          );
-                          final connectionControls = Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const NodeSelectorBar(),
-                              _buildRulesEntry(context, labels),
-                              const SizedBox(height: 14),
-                              const XBoardConnectButton(),
-                            ],
-                          );
-                          if (desktop && constraints.maxWidth >= 680) {
-                            return Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(child: planControls),
-                                const SizedBox(width: 20),
-                                Expanded(child: connectionControls),
-                              ],
-                            );
-                          }
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              planControls,
-                              const SizedBox(height: 16),
-                              connectionControls,
-                            ],
-                          );
-                        },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildUsageSection(),
+                          const SizedBox(height: 14),
+                          const XBoardOutboundMode(),
+                          const SizedBox(height: 14),
+                          const NodeSelectorBar(),
+                          const SizedBox(height: 14),
+                          const XBoardConnectButton(),
+                          _buildRulesEntry(context, labels),
+                        ],
                       ),
                     ),
                   ],

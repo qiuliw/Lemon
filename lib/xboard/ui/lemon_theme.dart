@@ -19,16 +19,13 @@ ColorScheme lemonColorScheme(
     surface: dark ? const Color(0xFF14191A) : const Color(0xFFF5F7F7),
     surfaceBright: dark ? const Color(0xFF373F40) : Colors.white,
     surfaceContainerLowest: dark ? const Color(0xFF0D1112) : Colors.white,
-    surfaceContainerLow: dark
-        ? const Color(0xFF191E1F)
-        : const Color(0xFFFAFBFB),
+    surfaceContainerLow:
+        dark ? const Color(0xFF191E1F) : const Color(0xFFFAFBFB),
     surfaceContainer: dark ? const Color(0xFF202627) : const Color(0xFFF1F4F4),
-    surfaceContainerHigh: dark
-        ? const Color(0xFF2A3132)
-        : const Color(0xFFE9EEEE),
-    surfaceContainerHighest: dark
-        ? const Color(0xFF343C3D)
-        : const Color(0xFFE0E7E6),
+    surfaceContainerHigh:
+        dark ? const Color(0xFF2A3132) : const Color(0xFFE9EEEE),
+    surfaceContainerHighest:
+        dark ? const Color(0xFF343C3D) : const Color(0xFFE0E7E6),
     onSurface: dark ? const Color(0xFFEDF3F2) : const Color(0xFF192524),
     onSurfaceVariant: dark ? const Color(0xFFB5C2C0) : const Color(0xFF526462),
     outline: dark ? const Color(0xFF83938F) : const Color(0xFF6C807B),
@@ -132,26 +129,17 @@ class LemonPrismScope extends StatelessWidget {
 }
 
 bool isLemonDesktop(TargetPlatform platform) => switch (platform) {
-  TargetPlatform.macOS ||
-  TargetPlatform.windows ||
-  TargetPlatform.linux => true,
-  _ => false,
-};
+      TargetPlatform.macOS ||
+      TargetPlatform.windows ||
+      TargetPlatform.linux =>
+        true,
+      _ => false,
+    };
 
 class LemonHomeBackdrop extends StatelessWidget {
-  const LemonHomeBackdrop({
-    super.key,
-    required this.hasDock,
-    required this.child,
-  });
+  const LemonHomeBackdrop({super.key, required this.child});
 
-  final bool hasDock;
   final Widget child;
-
-  static Color dockColor(BuildContext context) {
-    final colors = prism.ColorScheme.of(context);
-    return SurfaceLevel.floatingOf(colors).colorOf(colors);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -185,22 +173,6 @@ class LemonHomeBackdrop extends StatelessWidget {
                   ),
                 ),
               ),
-              if (hasDock)
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: 84,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [page, dockColor(context)],
-                      ),
-                    ),
-                  ),
-                ),
               child,
             ],
           );

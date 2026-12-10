@@ -37,9 +37,20 @@ class SubscriptionUsageCard extends ConsumerWidget {
       profileSubscriptionInfo: usage,
     );
 
+    if (usage != null &&
+        (status.type == SubscriptionStatusType.valid ||
+            status.type == SubscriptionStatusType.notLoggedIn)) {
+      return prism.Card(
+        radius: 20,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        inert: true,
+        child: _buildUsage(context, ref, labels, usage, userState.isLoading),
+      );
+    }
+
     return prism.Card(
-      radius: 24,
-      padding: const EdgeInsets.all(20),
+      radius: 20,
+      padding: const EdgeInsets.all(16),
       inert: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -51,12 +62,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 14),
-          if (status.type == SubscriptionStatusType.valid ||
-              (status.type == SubscriptionStatusType.notLoggedIn &&
-                  usage != null))
-            _buildUsage(context, labels, usage!)
-          else
-            _buildStatus(context, ref, labels, status, userState.isLoading),
+          _buildStatus(context, ref, labels, status, userState.isLoading),
         ],
       ),
     );
@@ -76,15 +82,15 @@ class SubscriptionUsageCard extends ConsumerWidget {
       upload: hasProfileTraffic
           ? profile.upload
           : subscription?.uploadedBytes ??
-                user?.uploadedBytes ??
-                profile?.upload ??
-                0,
+              user?.uploadedBytes ??
+              profile?.upload ??
+              0,
       download: hasProfileTraffic
           ? profile.download
           : subscription?.downloadedBytes ??
-                user?.downloadedBytes ??
-                profile?.download ??
-                0,
+              user?.downloadedBytes ??
+              profile?.download ??
+              0,
       total: hasProfileTraffic ? profile.total : cap,
       expire: profile != null && profile.expire > 0
           ? profile.expire
@@ -94,67 +100,98 @@ class SubscriptionUsageCard extends ConsumerWidget {
 
   Widget _buildUsage(
     BuildContext context,
+    WidgetRef ref,
     AppLocalizations labels,
     fl_models.SubscriptionInfo usage,
+    bool loading,
   ) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final used = math.max(0, usage.upload + usage.download);
     final total = math.max(0, usage.total);
     final progress = total == 0 ? 0.0 : (used / total).clamp(0.0, 1.0);
+    final percentage = NumberFormat.percentPattern(
+      Localizations.localeOf(context).toString(),
+    ).format(progress);
     final expires = usage.expire > 0
         ? DateTime.fromMillisecondsSinceEpoch(usage.expire * 1000)
         : null;
     final days = expires == null
         ? null
         : math.max(0, expires.difference(DateTime.now()).inDays);
-    final caption = theme.textTheme.bodySmall?.copyWith(
-      color: colors.onSurfaceVariant,
-    );
-    final detail = '${labels.xboardUsedTraffic} ${_formatBytes(context, used)}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                total > 0
+                    ? '${labels.xboardUsed} $percentage'
+                    : labels.lemonCurrentPlan,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            _buildRefreshButton(context, ref, labels, loading),
+          ],
+        ),
+        if (total > 0)
+          LinearProgressIndicator(
+            value: progress,
+            minHeight: 4,
+            borderRadius: BorderRadius.circular(2),
+            trackGap: 0,
+            stopIndicatorRadius: 0,
+            color: colors.primary,
+            backgroundColor: colors.surfaceContainerHighest,
+            semanticsLabel: labels.xboardUsedTraffic,
+            semanticsValue: percentage,
+          ),
+        const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
             final data = _metric(
               theme,
-              label: labels.lemonRemainingData,
-              value: total > 0
-                  ? _formatBytes(context, math.max(0, total - used))
-                  : '—',
+              icon: Icons.file_download_outlined,
+              label: labels.xboardUsedTraffic,
+              value: _formatBytes(context, used),
+              unit: total > 0 ? ' / ${_formatBytes(context, total)}' : null,
             );
             final time = _metric(
               theme,
-              label: labels.lemonRemainingValidity,
-              value: days == null ? '—' : '$days ${labels.xboardDays}',
+              icon: Icons.schedule_rounded,
+              label: labels.xboardValidityPeriod,
+              value: days == null ? '—' : '$days',
+              unit: days == null ? null : ' ${labels.xboardDays}',
             );
-            if (constraints.maxWidth < 235 ||
-                MediaQuery.textScalerOf(context).scale(26) > 36) {
+            if (constraints.maxWidth < 225 ||
+                MediaQuery.textScalerOf(context).scale(20) > 30) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [data, const SizedBox(height: 12), time],
               );
             }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 3, child: data),
-                const SizedBox(width: 12),
-                Expanded(flex: 2, child: time),
-              ],
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 3, child: data),
+                  VerticalDivider(
+                    width: 22,
+                    thickness: 1,
+                    indent: 2,
+                    endIndent: 2,
+                    color: colors.outlineVariant,
+                  ),
+                  Expanded(flex: 2, child: time),
+                ],
+              ),
             );
           },
-        ),
-        const SizedBox(height: 18),
-        if (total > 0) ...[
-          _UsageMeter(progress: progress, label: detail),
-          const SizedBox(height: 8),
-        ],
-        Text(
-          total > 0 ? '$detail / ${_formatBytes(context, total)}' : detail,
-          style: caption,
         ),
       ],
     );
@@ -162,27 +199,63 @@ class SubscriptionUsageCard extends ConsumerWidget {
 
   Widget _metric(
     ThemeData theme, {
+    required IconData icon,
     required String label,
     required String value,
+    String? unit,
   }) {
+    final colors = theme.colorScheme;
+    final caption = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 15, color: colors.primary),
+            const SizedBox(width: 5),
+            Flexible(child: Text(label, style: caption)),
+          ],
         ),
         const SizedBox(height: 4),
-        Text(
-          value,
-          style: theme.textTheme.headlineSmall?.copyWith(
+        Text.rich(
+          TextSpan(
+            text: value,
+            children: [
+              if (unit != null) TextSpan(text: unit, style: caption),
+            ],
+          ),
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: colors.onSurface,
             fontWeight: FontWeight.w700,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildRefreshButton(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations labels,
+    bool loading,
+  ) {
+    return IconButton(
+      tooltip: labels.refresh,
+      color: Theme.of(context).colorScheme.primary,
+      onPressed: loading
+          ? null
+          : () =>
+              ref.read(xboardUserProvider.notifier).refreshSubscriptionInfo(),
+      icon: loading
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.refresh_rounded, size: 20),
     );
   }
 
@@ -196,30 +269,30 @@ class SubscriptionUsageCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final (title, detail, action, icon) = switch (status.type) {
       SubscriptionStatusType.expired => (
-        labels.xboardSubscriptionExpired,
-        status.getDetailMessage(context) ?? labels.xboardRenewToContinue,
-        labels.xboardRenewPlan,
-        Icons.schedule_rounded,
-      ),
+          labels.xboardSubscriptionExpired,
+          status.getDetailMessage(context) ?? labels.xboardRenewToContinue,
+          labels.xboardRenewPlan,
+          Icons.schedule_rounded,
+        ),
       SubscriptionStatusType.exhausted => (
-        labels.xboardTrafficExhausted,
-        status.getDetailMessage(context) ??
-            labels.xboardBuyMoreTrafficOrUpgrade,
-        labels.xboardPurchaseTraffic,
-        Icons.data_usage_rounded,
-      ),
+          labels.xboardTrafficExhausted,
+          status.getDetailMessage(context) ??
+              labels.xboardBuyMoreTrafficOrUpgrade,
+          labels.xboardPurchaseTraffic,
+          Icons.data_usage_rounded,
+        ),
       SubscriptionStatusType.noSubscription => (
-        labels.xboardNoAvailableSubscription,
-        labels.xboardPurchaseSubscriptionToUse,
-        labels.xboardPurchasePlan,
-        Icons.credit_card_rounded,
-      ),
+          labels.xboardNoAvailableSubscription,
+          labels.xboardPurchaseSubscriptionToUse,
+          labels.xboardPurchasePlan,
+          Icons.credit_card_rounded,
+        ),
       _ => (
-        labels.xboardNoSubscriptionInfo,
-        labels.xboardLoginToViewSubscription,
-        null,
-        Icons.cloud_off_outlined,
-      ),
+          labels.xboardNoSubscriptionInfo,
+          labels.xboardLoginToViewSubscription,
+          null,
+          Icons.cloud_off_outlined,
+        ),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -237,23 +310,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
               ),
             ),
             if (action != null)
-              IconButton(
-                tooltip: labels.refresh,
-                onPressed: loading
-                    ? null
-                    : () {
-                        ref
-                            .read(xboardUserProvider.notifier)
-                            .refreshSubscriptionInfo();
-                      },
-                icon: loading
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.refresh_rounded),
-              ),
+              _buildRefreshButton(context, ref, labels, loading),
           ],
         ),
         Text(
@@ -312,9 +369,8 @@ class SubscriptionUsageCard extends ConsumerWidget {
         plans = ref.read(xboardSubscriptionProvider);
       }
 
-      final currentPlan = plans
-          .where((plan) => plan.id == currentPlanId)
-          .firstOrNull;
+      final currentPlan =
+          plans.where((plan) => plan.id == currentPlanId).firstOrNull;
 
       if (currentPlan != null) {
         if (isDesktop) {
@@ -334,47 +390,5 @@ class SubscriptionUsageCard extends ConsumerWidget {
     } else {
       context.push('/plans');
     }
-  }
-}
-
-class _UsageMeter extends StatelessWidget {
-  const _UsageMeter({required this.progress, required this.label});
-
-  static const _segmentCount = 24;
-
-  final double progress;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      label: label,
-      value: NumberFormat.percentPattern().format(progress),
-      child: Row(
-        spacing: 2,
-        children: [
-          for (var index = 0; index < _segmentCount; index++)
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: ColoredBox(
-                  color: colors.surfaceContainerHighest,
-                  child: SizedBox(
-                    height: 8,
-                    child: FractionallySizedBox(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: (progress * _segmentCount - index)
-                          .clamp(0, 1)
-                          .toDouble(),
-                      child: ColoredBox(color: colors.primary),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
   }
 }

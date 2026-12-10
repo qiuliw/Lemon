@@ -416,12 +416,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "language": MessageLookupByLibrary.simpleMessage("Язык"),
     "layout": MessageLookupByLibrary.simpleMessage("Макет"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("Текущий тариф"),
-    "lemonRemainingData": MessageLookupByLibrary.simpleMessage(
-      "Остаток трафика",
-    ),
-    "lemonRemainingValidity": MessageLookupByLibrary.simpleMessage(
-      "Осталось времени",
-    ),
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
       "Правила подписки",
     ),

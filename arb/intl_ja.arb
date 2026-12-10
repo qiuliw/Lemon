@@ -501,8 +501,6 @@
   "xboardExpiryTime": "有効期限",
   "xboardUsed": "使用済み",
   "lemonCurrentPlan": "現在のプラン",
-  "lemonRemainingData": "残りのデータ量",
-  "lemonRemainingValidity": "残りの有効期間",
   "lemonSubscriptionRules": "サブスクリプションルール",
   "xboardUsedTraffic": "使用済み",
   "xboardValidityPeriod": "有効期間",

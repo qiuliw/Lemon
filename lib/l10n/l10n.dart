@@ -3954,26 +3954,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Data left`
-  String get lemonRemainingData {
-    return Intl.message(
-      'Data left',
-      name: 'lemonRemainingData',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Time left`
-  String get lemonRemainingValidity {
-    return Intl.message(
-      'Time left',
-      name: 'lemonRemainingValidity',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Subscription rules`
   String get lemonSubscriptionRules {
     return Intl.message(

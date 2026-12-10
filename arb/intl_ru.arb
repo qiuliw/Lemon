@@ -501,8 +501,6 @@
   "xboardExpiryTime": "Время истечения",
   "xboardUsed": "Использовано",
   "lemonCurrentPlan": "Текущий тариф",
-  "lemonRemainingData": "Остаток трафика",
-  "lemonRemainingValidity": "Осталось времени",
   "lemonSubscriptionRules": "Правила подписки",
   "xboardUsedTraffic": "Использовано",
   "xboardValidityPeriod": "Период действия",

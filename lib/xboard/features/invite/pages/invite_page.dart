@@ -1,5 +1,6 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/xboard/features/invite/providers/invite_provider.dart';
@@ -45,13 +46,20 @@ class _InvitePageState extends ConsumerState<InvitePage>
     super.build(context);  // 必须调用，配合 AutomaticKeepAliveClientMixin
     
     final appLocalizations = AppLocalizations.of(context);
-    // 根据操作系统平台判断设备类型
-    final isDesktop = Platform.isLinux || Platform.isWindows || Platform.isMacOS;
+    final isDesktop = isLemonDesktop(Theme.of(context).platform);
     
     return Scaffold(
       appBar: isDesktop ? null : AppBar(
         title: Text(appLocalizations.invite),
-        automaticallyImplyLeading: false,
+        leading: BackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/');
+            }
+          },
+        ),
         actions: const [
           UserMenuWidget(),
         ],

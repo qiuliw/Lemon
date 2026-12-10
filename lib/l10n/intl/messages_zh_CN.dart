@@ -357,8 +357,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "language": MessageLookupByLibrary.simpleMessage("语言"),
     "layout": MessageLookupByLibrary.simpleMessage("布局"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("当前套餐"),
-    "lemonRemainingData": MessageLookupByLibrary.simpleMessage("剩余流量"),
-    "lemonRemainingValidity": MessageLookupByLibrary.simpleMessage("剩余有效期"),
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage("订阅规则"),
     "light": MessageLookupByLibrary.simpleMessage("浅色"),
     "list": MessageLookupByLibrary.simpleMessage("列表"),
