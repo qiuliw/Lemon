@@ -53,7 +53,10 @@ class _InvitePageState extends ConsumerState<InvitePage>
         title: Text(appLocalizations.invite),
         automaticallyImplyLeading: false,
         actions: const [
-          UserMenuWidget(),
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 8),
+            child: UserMenuWidget(),
+          ),
         ],
       ),
       body: Consumer(
