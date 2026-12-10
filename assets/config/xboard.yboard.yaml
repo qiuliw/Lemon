@@ -13,3 +13,7 @@ xboard:
     website: https://www.wafvpn.com
   subscription:
     prefer_encrypt: false
+  security:
+    user_agents:
+      api_encrypted: Lemon/2.6.1
+      domain_racing_test: Lemon/2.6.1 (Panel check)
