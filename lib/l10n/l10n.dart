@@ -3964,6 +3964,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Supported apps`
+  String get lemonSupportedApps {
+    return Intl.message(
+      'Supported apps',
+      name: 'lemonSupportedApps',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Report an issue`
+  String get lemonReportIssue {
+    return Intl.message(
+      'Report an issue',
+      name: 'lemonReportIssue',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Subscription rules`
   String get lemonSubscriptionRules {
     return Intl.message(

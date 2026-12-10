@@ -482,11 +482,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "inviteCodeGenFailed": MessageLookupByLibrary.simpleMessage(
       "Invite code generation failed",
     ),
-    "inviteCodeOptional": MessageLookupByLibrary.simpleMessage(
-      "Invite Code (optional)",
-    ),
     "inviteCodeIncorrect": MessageLookupByLibrary.simpleMessage(
       "Invite code may be incorrect, please check and re-enter",
+    ),
+    "inviteCodeOptional": MessageLookupByLibrary.simpleMessage(
+      "Invite Code (optional)",
     ),
     "inviteCodeRequired": MessageLookupByLibrary.simpleMessage(
       "Invite Code Required",
@@ -519,8 +519,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "layout": MessageLookupByLibrary.simpleMessage("Layout"),
     "lemonAnnouncements": MessageLookupByLibrary.simpleMessage("Announcements"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("Current plan"),
+    "lemonReportIssue": MessageLookupByLibrary.simpleMessage("Report an issue"),
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
       "Subscription rules",
+    ),
+    "lemonSupportedApps": MessageLookupByLibrary.simpleMessage(
+      "Supported apps",
     ),
     "light": MessageLookupByLibrary.simpleMessage("Light"),
     "list": MessageLookupByLibrary.simpleMessage("List"),

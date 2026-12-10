@@ -502,6 +502,8 @@
   "xboardUsed": "使用済み",
   "lemonAnnouncements": "お知らせ",
   "lemonCurrentPlan": "現在のプラン",
+  "lemonSupportedApps": "対応アプリ",
+  "lemonReportIssue": "問題を報告",
   "lemonSubscriptionRules": "サブスクリプションルール",
   "xboardUsedTraffic": "使用済み",
   "xboardValidityPeriod": "有効期間",

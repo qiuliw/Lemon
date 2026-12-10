@@ -124,8 +124,22 @@ class AboutView extends ConsumerWidget {
           title: Text(appLocalizations.project),
           onTap: () {
             globalState.openUrl(
-              "https://github.com/$repository",
+              "https://github.com/qiuliw/xbooster",
             );
+          },
+          trailing: const Icon(Icons.launch),
+        ),
+        ListItem(
+          title: Text(appLocalizations.lemonReportIssue),
+          onTap: () {
+            globalState.openUrl("https://github.com/qiuliw/xbooster/issues");
+          },
+          trailing: const Icon(Icons.launch),
+        ),
+        ListItem(
+          title: const Text("GPL-3.0"),
+          onTap: () {
+            globalState.openUrl("https://github.com/qiuliw/xbooster/blob/main/LICENSE");
           },
           trailing: const Icon(Icons.launch),
         ),
@@ -212,7 +226,7 @@ class AboutView extends ConsumerWidget {
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     Text(
-                      globalState.packageInfo.version,
+                      'v${globalState.packageInfo.version}',
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
                   ],

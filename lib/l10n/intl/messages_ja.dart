@@ -301,9 +301,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
     "lemonAnnouncements": MessageLookupByLibrary.simpleMessage("お知らせ"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("現在のプラン"),
+    "lemonReportIssue": MessageLookupByLibrary.simpleMessage("問題を報告"),
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションルール",
     ),
+    "lemonSupportedApps": MessageLookupByLibrary.simpleMessage("対応アプリ"),
     "light": MessageLookupByLibrary.simpleMessage("ライト"),
     "list": MessageLookupByLibrary.simpleMessage("リスト"),
     "listen": MessageLookupByLibrary.simpleMessage("リスン"),
@@ -833,7 +835,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "xboardInvalidResponseFormat": MessageLookupByLibrary.simpleMessage(
       "サーバーからの無効なレスポンス形式",
     ),
-    "inviteCodeIncorrect": MessageLookupByLibrary.simpleMessage("招待コードが正しくない可能性があります。確認して再入力してください"),
     "xboardInviteCode": MessageLookupByLibrary.simpleMessage("招待コード"),
     "xboardKeepSubscriptionLinkSafe": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションリンクを安全に保管し、他人と共有しないでください",

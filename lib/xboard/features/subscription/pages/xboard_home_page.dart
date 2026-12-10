@@ -16,6 +16,7 @@ import 'package:fl_clash/xboard/features/latency/services/auto_latency_service.d
 import 'package:fl_clash/xboard/features/subscription/services/subscription_status_checker.dart';
 import 'package:fl_clash/xboard/features/profile/providers/profile_import_provider.dart';
 import '../widgets/subscription_usage_card.dart';
+import '../widgets/supported_apps_card.dart';
 import '../widgets/xboard_connect_button.dart';
 
 class XBoardHomePage extends ConsumerStatefulWidget {
@@ -170,6 +171,8 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                           const SizedBox(height: 14),
                           const XBoardConnectButton(),
                           _buildRulesEntry(context, labels),
+                          const SizedBox(height: 14),
+                          const SupportedAppsCard(),
                         ],
                       ),
                     ),

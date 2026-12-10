@@ -506,6 +506,8 @@
   "xboardUsed": "已用",
   "lemonAnnouncements": "公告",
   "lemonCurrentPlan": "当前套餐",
+  "lemonSupportedApps": "支持的应用",
+  "lemonReportIssue": "问题反馈",
   "lemonSubscriptionRules": "订阅规则",
   "xboardUsedTraffic": "已用",
   "xboardValidityPeriod": "有效期",

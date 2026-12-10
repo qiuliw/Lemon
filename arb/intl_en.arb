@@ -501,6 +501,8 @@
   "xboardUsed": "Used",
   "lemonAnnouncements": "Announcements",
   "lemonCurrentPlan": "Current plan",
+  "lemonSupportedApps": "Supported apps",
+  "lemonReportIssue": "Report an issue",
   "lemonSubscriptionRules": "Subscription rules",
   "xboardUsedTraffic": "Used",
   "xboardValidityPeriod": "Expires",

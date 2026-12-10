@@ -502,6 +502,8 @@
   "xboardUsed": "Использовано",
   "lemonAnnouncements": "Объявления",
   "lemonCurrentPlan": "Текущий тариф",
+  "lemonSupportedApps": "Поддерживаемые приложения",
+  "lemonReportIssue": "Сообщить об ошибке",
   "lemonSubscriptionRules": "Правила подписки",
   "xboardUsedTraffic": "Использовано",
   "xboardValidityPeriod": "Период действия",

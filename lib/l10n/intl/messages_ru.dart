@@ -417,8 +417,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "layout": MessageLookupByLibrary.simpleMessage("Макет"),
     "lemonAnnouncements": MessageLookupByLibrary.simpleMessage("Объявления"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("Текущий тариф"),
+    "lemonReportIssue": MessageLookupByLibrary.simpleMessage(
+      "Сообщить об ошибке",
+    ),
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
       "Правила подписки",
+    ),
+    "lemonSupportedApps": MessageLookupByLibrary.simpleMessage(
+      "Поддерживаемые приложения",
     ),
     "light": MessageLookupByLibrary.simpleMessage("Светлый"),
     "list": MessageLookupByLibrary.simpleMessage("Список"),
@@ -1124,7 +1130,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "xboardInvalidResponseFormat": MessageLookupByLibrary.simpleMessage(
       "Неверный формат ответа от сервера",
     ),
-    "inviteCodeIncorrect": MessageLookupByLibrary.simpleMessage("Код приглашения может быть неверным, проверьте и введите снова"),
     "xboardInviteCode": MessageLookupByLibrary.simpleMessage("Код приглашения"),
     "xboardKeepSubscriptionLinkSafe": MessageLookupByLibrary.simpleMessage(
       "Храните ссылку на подписку в безопасности и не делитесь ею с другими",
