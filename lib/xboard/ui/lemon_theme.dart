@@ -163,7 +163,7 @@ class LemonHomeBackdrop extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           return Stack(
-            fit: StackFit.passthrough,
+            fit: StackFit.expand,
             children: [
               PositionedDirectional(
                 top: 0,
