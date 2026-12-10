@@ -6,7 +6,6 @@ import 'package:fl_clash/xboard/utils/xboard_notification.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/xboard/features/shared/shared.dart';
 import 'package:fl_clash/xboard/services/services.dart';
-import 'package:flutter_yboard_sdk/flutter_yboard_sdk.dart' show ConfigModel;
 import 'package:go_router/go_router.dart';
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -40,9 +39,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final config = configAsync.value;
     final isInviteForce = config?.isInviteForce ?? false;
     final isEmailVerify = config?.isEmailVerify ?? false;
+    final inviteCode = _inviteCodeController.text.trim();
     
     // 检查邮请码是否必填
-    if (isInviteForce && _inviteCodeController.text.trim().isEmpty) {
+    if (isInviteForce && inviteCode.isEmpty) {
       _showInviteCodeDialog();
       return;
     }
@@ -63,9 +63,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         final success = await XBoardSDK.instance.auth.register(
           _emailController.text,
           _passwordController.text,
-          inviteCode: _inviteCodeController.text.trim().isNotEmpty 
-              ? _inviteCodeController.text 
-              : null,
+          inviteCode: inviteCode.isEmpty ? null : inviteCode,
           emailCode: isEmailVerify && _emailCodeController.text.trim().isNotEmpty
               ? _emailCodeController.text
               : null,
@@ -120,11 +118,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           // 移除可能的 "Error: " 前缀
           if (errorMessage.startsWith('Error: ')) {
             errorMessage = errorMessage.substring(7);
-          }
-          
-          // 500错误或通用错误提示：可能是邀请码问题
-          if (errorMessage.contains('遇到了些问题') || errorMessage.contains('500')) {
-            errorMessage = appLocalizations.inviteCodeIncorrect;
           }
           
           XBoardNotification.showError(errorMessage);
@@ -195,26 +188,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     );
   }
 
-  Widget _buildInviteCodeField(ConfigModel? config) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final configAsync = ref.watch(configProvider);
-    
-    // 处理异步加载状态
-    return configAsync.when(
-      loading: () => const SizedBox.shrink(), // Or a placeholder
-      error: (error, stack) => const SizedBox.shrink(), // Or an error message
-      data: (configData) => XBInputField(
-        controller: _inviteCodeController,
-        labelText: (configData?.isInviteForce ?? false)
-            ? '${appLocalizations.xboardInviteCode} *' 
-            : appLocalizations.inviteCodeOptional,
-        hintText: appLocalizations.pleaseEnterInviteCode,
-        prefixIcon: Icons.card_giftcard_outlined,
-        enabled: true,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -249,11 +222,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    appLocalizations.createAccount,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
+                  Flexible(
+                    child: Text(
+                      appLocalizations.createAccount,
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -428,8 +403,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                 ),
                         ),
                         const SizedBox(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               appLocalizations.alreadyHaveAccount,
@@ -461,4 +437,4 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       ),
     );
   }
-} 
+}

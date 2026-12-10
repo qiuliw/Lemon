@@ -6,7 +6,7 @@ import 'package:fl_clash/xboard/features/invite/providers/invite_provider.dart';
 import 'package:fl_clash/xboard/features/invite/widgets/user_menu_widget.dart';
 import 'package:fl_clash/xboard/features/invite/widgets/error_card.dart';
 import 'package:fl_clash/xboard/features/invite/widgets/invite_rules_card.dart';
-import 'package:fl_clash/xboard/features/invite/widgets/invite_qr_card.dart';
+import 'package:fl_clash/xboard/features/invite/widgets/invite_code_card.dart';
 import 'package:fl_clash/xboard/features/invite/widgets/invite_stats_card.dart';
 import 'package:fl_clash/xboard/features/invite/widgets/wallet_details_card.dart';
 import 'package:fl_clash/xboard/features/invite/widgets/commission_history_card.dart';
@@ -71,7 +71,7 @@ class _InvitePageState extends ConsumerState<InvitePage>
                   const InviteRulesCard(),
                   const SizedBox(height: 16),
                   
-                  const InviteQrCard(),
+                  const InviteCodeCard(),
                   const SizedBox(height: 16),
                   
                   const InviteStatsCard(),
