@@ -99,6 +99,9 @@ class XBoardOutboundMode extends StatelessWidget {
     
     return Consumer(
       builder: (context, ref, child) {
+        final showGlobalMode = ref.watch(
+          appSettingProvider.select((state) => state.developerMode),
+        );
         final mode = ref.watch(patchClashConfigProvider.select((state) => state.mode));
         final tunEnabled = ref.watch(patchClashConfigProvider.select((state) => state.tun.enable));
         return Container(
@@ -150,27 +153,28 @@ class XBoardOutboundMode extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      child: FilterChip(
-                        label: Text(Intl.message(Mode.global.name)),
-                        selected: mode == Mode.global,
-                        onSelected: (selected) {
-                          if (selected) {
-                            _handleModeChange(ref, Mode.global);
-                          }
-                        },
-                        selectedColor: Theme.of(context).colorScheme.primaryContainer,
-                        checkmarkColor: Theme.of(context).colorScheme.onPrimaryContainer,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                        labelStyle: TextStyle(
-                          fontSize: 13,
-                          color: mode == Mode.global ? Theme.of(context).colorScheme.onPrimaryContainer : null,
+                  if (showGlobalMode)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                        child: FilterChip(
+                          label: Text(Intl.message(Mode.global.name)),
+                          selected: mode == Mode.global,
+                          onSelected: (selected) {
+                            if (selected) {
+                              _handleModeChange(ref, Mode.global);
+                            }
+                          },
+                          selectedColor: Theme.of(context).colorScheme.primaryContainer,
+                          checkmarkColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                          labelStyle: TextStyle(
+                            fontSize: 13,
+                            color: mode == Mode.global ? Theme.of(context).colorScheme.onPrimaryContainer : null,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2.0),

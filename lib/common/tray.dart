@@ -69,6 +69,9 @@ class Tray {
     menuItems.add(startMenuItem);
     menuItems.add(MenuItem.separator());
     for (final mode in Mode.values) {
+      if (mode == Mode.global && !globalState.config.appSetting.developerMode) {
+        continue;
+      }
       menuItems.add(
         MenuItem.checkbox(
           label: Intl.message(mode.name),

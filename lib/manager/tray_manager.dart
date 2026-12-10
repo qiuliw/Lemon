@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +30,10 @@ class _TrayContainerState extends ConsumerState<TrayManager> with TrayListener {
           globalState.appController.updateTray();
         }
       },
+    );
+    ref.listenManual(
+      appSettingProvider.select((state) => state.developerMode),
+      (_, __) => globalState.appController.updateTray(),
     );
   }
 
