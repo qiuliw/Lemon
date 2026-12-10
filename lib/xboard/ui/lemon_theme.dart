@@ -163,10 +163,8 @@ bool isLemonDesktop(TargetPlatform platform) => switch (platform) {
     };
 
 class LemonHomeBackdrop extends StatelessWidget {
-  const LemonHomeBackdrop(
-      {super.key, required this.withDock, required this.child});
+  const LemonHomeBackdrop({super.key, required this.child});
 
-  final bool withDock;
   final Widget child;
 
   @override
@@ -201,26 +199,6 @@ class LemonHomeBackdrop extends StatelessWidget {
                   ),
                 ),
               ),
-              if (withDock)
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: 118,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: Alignment.bottomCenter,
-                        radius: 1.1,
-                        colors: [
-                          _crystallineMist.withValues(
-                              alpha: dark ? 0.12 : 0.15),
-                          _crystallineMist.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
               child,
             ],
           );
