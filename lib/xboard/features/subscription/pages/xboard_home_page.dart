@@ -148,8 +148,12 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
       ),
       body: LemonHomeBackdrop(
         child: SafeArea(
+          bottom: desktop,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: EdgeInsets.only(
+              top: 12,
+              bottom: 12 + (desktop ? 0 : MediaQuery.paddingOf(context).bottom),
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1000),
