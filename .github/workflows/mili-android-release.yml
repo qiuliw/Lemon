@@ -57,24 +57,24 @@ jobs:
           wrapper="$flutter_root/bin/cache/artifacts/gradle_wrapper"
           install -m 0755 "$wrapper/gradlew" android/gradlew
           install -m 0644 "$wrapper/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/gradle-wrapper.jar
-          mkdir -p "$HOME/.gradle/init.d"
-          cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'GRADLE'
-          def useCentralMirror = { repositories ->
-            repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repository ->
-              if (repository.url?.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
-                repository.url = URI.create('https://maven-central.storage-download.googleapis.com/maven2')
-              }
-            }
-          }
-          gradle.beforeSettings { settings ->
-            useCentralMirror(settings.pluginManagement.repositories)
-            useCentralMirror(settings.dependencyResolutionManagement.repositories)
-          }
-          gradle.beforeProject { project ->
-            useCentralMirror(project.buildscript.repositories)
-            useCentralMirror(project.repositories)
-          }
-          GRADLE
+          python3 - "$flutter_root" <<'PYSDK'
+          from pathlib import Path
+          import sys
+
+          mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }'
+          sdk_settings = Path(sys.argv[1]) / 'packages/flutter_tools/gradle/settings.gradle.kts'
+          original = sdk_settings.read_text()
+          assert 'pluginManagement {' not in original
+          sdk_settings.write_text(
+              'pluginManagement {\n    repositories {\n        ' + mirror
+              + '\n        gradlePluginPortal()\n    }\n}\n\n'
+              + original.replace('mavenCentral()', mirror)
+          )
+          for file in (Path('android/settings.gradle.kts'), Path('android/build.gradle.kts')):
+              current = file.read_text()
+              assert 'mavenCentral()' in current
+              file.write_text(current.replace('mavenCentral()', mirror))
+          PYSDK
           timeout --foreground 4m android/gradlew --version
       - name: Build Android ARM64 proxy core
         timeout-minutes: 8
