@@ -29,6 +29,15 @@ jobs:
             pe_machine: 43620
     steps:
       - uses: actions/checkout@v4
+      - name: Restore pinned generated build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/heads/build/lemon-2.6.1-android
+          inputs=42b01c0a1ab95f770663cb89215a64bb903f3f7c
+          test "$(git rev-parse FETCH_HEAD)" = "$inputs"
+          mapfile -t generated < <(git ls-tree -r --name-only "$inputs" lib | awk '/[.](g|freezed)[.]dart$/ && $0 !~ /^lib[/]sdk[/]/')
+          git archive "$inputs" lib/sdk/flutter_yboard_sdk "${generated[@]}" | tar -xf -
       - uses: actions/download-artifact@v4
         with:
           run-id: 48506576569
