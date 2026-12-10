@@ -9,21 +9,11 @@ import 'package:fl_clash/xboard/features/update_check/widgets/update_dialog.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-@immutable
-class Contributor {
-  final String avatar;
-  final String name;
-  final String link;
-
-  const Contributor({
-    required this.avatar,
-    required this.name,
-    required this.link,
-  });
-}
-
 class AboutView extends ConsumerWidget {
   const AboutView({super.key});
+
+  static const _companyName = '江苏爱蒂米';
+  static const _website = 'https://www.wafvpn.com/';
 
   _checkUpdate(BuildContext context, WidgetRef ref) async {
     final commonScaffoldState = context.commonScaffoldState;
@@ -112,67 +102,19 @@ class AboutView extends ConsumerWidget {
           },
         ),
         ListItem(
-          title: const Text("Telegram"),
-          onTap: () {
-            globalState.openUrl(
-              "https://t.me/FlClash",
-            );
-          },
+          title: const Text('www.wafvpn.com'),
+          onTap: () => globalState.openUrl(_website),
           trailing: const Icon(Icons.launch),
         ),
         ListItem(
-          title: Text(appLocalizations.project),
-          onTap: () {
-            globalState.openUrl(
-              "https://github.com/$repository",
-            );
-          },
-          trailing: const Icon(Icons.launch),
-        ),
-        ListItem(
-          title: Text(appLocalizations.core),
-          onTap: () {
-            globalState.openUrl(
-              "https://github.com/chen08209/Clash.Meta/tree/FlClash",
-            );
-          },
-          trailing: const Icon(Icons.launch),
-        ),
-      ],
-    );
-  }
-
-  List<Widget> _buildContributorsSection() {
-    const contributors = [
-      Contributor(
-        avatar: "assets/images/avatars/june2.jpg",
-        name: "June2",
-        link: "https://t.me/Jibadong",
-      ),
-      Contributor(
-        avatar: "assets/images/avatars/arue.jpg",
-        name: "Arue",
-        link: "https://t.me/xrcm6868",
-      ),
-    ];
-    return generateSection(
-      separated: false,
-      title: appLocalizations.otherContributors,
-      items: [
-        ListItem(
-          title: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Wrap(
-              spacing: 24,
-              children: [
-                for (final contributor in contributors)
-                  Avatar(
-                    contributor: contributor,
-                  ),
-              ],
-            ),
+          title: Text(MaterialLocalizations.of(context).viewLicensesButtonLabel),
+          onTap: () => showLicensePage(
+            context: context,
+            applicationName: appDisplayName,
+            applicationVersion: globalState.packageInfo.version,
+            applicationLegalese: 'GPL-3.0',
           ),
-        )
+        ),
       ],
     );
   }
@@ -208,7 +150,7 @@ class AboutView extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      appName,
+                      appDisplayName,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     Text(
@@ -223,7 +165,7 @@ class AboutView extends ConsumerWidget {
               height: 24,
             ),
             Text(
-              appLocalizations.desc,
+              _companyName,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -232,7 +174,6 @@ class AboutView extends ConsumerWidget {
       const SizedBox(
         height: 12,
       ),
-      ..._buildContributorsSection(),
       ..._buildMoreSection(context, ref),
     ];
     return Padding(
@@ -241,44 +182,6 @@ class AboutView extends ConsumerWidget {
         bottom: 16,
       ),
       child: generateListView(items),
-    );
-  }
-}
-
-class Avatar extends StatelessWidget {
-  final Contributor contributor;
-
-  const Avatar({
-    super.key,
-    required this.contributor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      child: Column(
-        children: [
-          SizedBox(
-            width: 36,
-            height: 36,
-            child: CircleAvatar(
-              foregroundImage: AssetImage(
-                contributor.avatar,
-              ),
-            ),
-          ),
-          const SizedBox(
-            height: 4,
-          ),
-          Text(
-            contributor.name,
-            style: context.textTheme.bodySmall,
-          )
-        ],
-      ),
-      onTap: () {
-        globalState.openUrl(contributor.link);
-      },
     );
   }
 }

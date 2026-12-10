@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="mili_app_name" translatable="false">米粒AI加速器</string>
     <string name="fl_clash">FlClash</string>
 </resources>
