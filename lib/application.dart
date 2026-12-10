@@ -20,7 +20,6 @@ import 'package:flutter_yboard_sdk/flutter_yboard_sdk.dart';
 import 'package:fl_clash/xboard/router/app_router.dart' as xboard_router;
 import 'package:fl_clash/xboard/features/initialization/initialization.dart';
 import 'package:fl_clash/xboard/ui/lemon_theme.dart';
-import 'package:fl_clash/xboard/ui/prism_localizations.dart';
 
 class Application extends ConsumerStatefulWidget {
   const Application({
@@ -256,7 +255,6 @@ class ApplicationState extends ConsumerState<Application> {
               debugShowCheckedModeBanner: false,
               localizationsDelegates: const [
                 AppLocalizations.delegate,
-                LemonPrismLocalizationsDelegate(),
                 GlobalMaterialLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,
                 GlobalWidgetsLocalizations.delegate

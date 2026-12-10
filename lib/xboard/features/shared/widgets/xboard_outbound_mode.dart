@@ -5,7 +5,6 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/xboard/ui/connected_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:fl_clash/xboard/services/services.dart';
 import 'package:fl_clash/xboard/core/core.dart';
 import 'tun_introduction_dialog.dart';
@@ -164,67 +163,41 @@ class XBoardOutboundMode extends StatelessWidget {
           );
         }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        final labels = AppLocalizations.of(context);
+        return ConnectedButtonGroup(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ConnectedButtonGroup(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                segment(
-                  first: true,
-                  label: Intl.message(Mode.rule.name),
-                  icon: Icons.rule_rounded,
-                  selected: mode == Mode.rule,
-                  onTap: () {
-                    if (mode != Mode.rule) _handleModeChange(ref, Mode.rule);
-                  },
-                ),
-                if (showGlobalMode)
-                  segment(
-                    label: Intl.message(Mode.global.name),
-                    icon: Icons.public_rounded,
-                    selected: mode == Mode.global,
-                    onTap: () {
-                      if (mode != Mode.global) {
-                        _handleModeChange(ref, Mode.global);
-                      }
-                    },
-                  ),
-                segment(
-                  last: true,
-                  label: 'TUN',
-                  icon: Icons.hub_outlined,
-                  selected: tunEnabled,
-                  exclusive: false,
-                  onTap: () => _handleTunToggle(context, ref, !tunEnabled),
-                ),
-              ],
+            segment(
+              first: true,
+              label: labels.rule,
+              icon: Icons.rule_rounded,
+              selected: mode == Mode.rule,
+              onTap: () {
+                if (mode != Mode.rule) _handleModeChange(ref, Mode.rule);
+              },
             ),
-            const SizedBox(height: 8),
-            Text(
-              _getModeDescription(mode, tunEnabled, context),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            if (showGlobalMode)
+              segment(
+                label: labels.global,
+                icon: Icons.public_rounded,
+                selected: mode == Mode.global,
+                onTap: () {
+                  if (mode != Mode.global) {
+                    _handleModeChange(ref, Mode.global);
+                  }
+                },
               ),
-              textAlign: TextAlign.center,
+            segment(
+              last: true,
+              label: 'TUN',
+              icon: Icons.hub_outlined,
+              selected: tunEnabled,
+              exclusive: false,
+              onTap: () => _handleTunToggle(context, ref, !tunEnabled),
             ),
           ],
         );
       },
     );
-  }
-
-  String _getModeDescription(Mode mode, bool tunEnabled, BuildContext context) {
-    final tunStatus = tunEnabled
-        ? ' | ${AppLocalizations.of(context).xboardTunEnabled}'
-        : '';
-    switch (mode) {
-      case Mode.rule:
-        return '${AppLocalizations.of(context).xboardProxyModeRuleDescription}$tunStatus';
-      case Mode.global:
-        return '${AppLocalizations.of(context).xboardProxyModeGlobalDescription}$tunStatus';
-      case Mode.direct:
-        return '${AppLocalizations.of(context).xboardProxyModeDirectDescription}$tunStatus';
-    }
   }
 }

@@ -3984,41 +3984,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Hide password`
-  String get lemonHidePassword {
-    return Intl.message(
-      'Hide password',
-      name: 'lemonHidePassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Show password`
-  String get lemonShowPassword {
-    return Intl.message(
-      'Show password',
-      name: 'lemonShowPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `No search results`
-  String get lemonNoSearchResults {
-    return Intl.message(
-      'No search results',
-      name: 'lemonNoSearchResults',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Select`
-  String get lemonSelect {
-    return Intl.message('Select', name: 'lemonSelect', desc: '', args: []);
-  }
-
   /// `Used`
   String get xboardUsedTraffic {
     return Intl.message('Used', name: 'xboardUsedTraffic', desc: '', args: []);

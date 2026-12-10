@@ -300,12 +300,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "language": MessageLookupByLibrary.simpleMessage("言語"),
     "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("現在のプラン"),
-    "lemonHidePassword": MessageLookupByLibrary.simpleMessage("パスワードを隠す"),
-    "lemonNoSearchResults": MessageLookupByLibrary.simpleMessage("検索結果がありません"),
     "lemonRemainingData": MessageLookupByLibrary.simpleMessage("残りのデータ量"),
     "lemonRemainingValidity": MessageLookupByLibrary.simpleMessage("残りの有効期間"),
-    "lemonSelect": MessageLookupByLibrary.simpleMessage("選択"),
-    "lemonShowPassword": MessageLookupByLibrary.simpleMessage("パスワードを表示"),
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションルール",
     ),

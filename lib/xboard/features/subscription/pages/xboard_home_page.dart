@@ -151,13 +151,18 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: LayoutBuilder(
                         builder: (context, constraints) {
-                          final right = Column(
+                          final planControls = Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              _buildUsageSection(),
+                              const SizedBox(height: 14),
                               const XBoardOutboundMode(),
-                              const SizedBox(height: 16),
+                            ],
+                          );
+                          final connectionControls = Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
                               const NodeSelectorBar(),
-                              const SizedBox(height: 12),
                               _buildRulesEntry(context, labels),
                               const SizedBox(height: 14),
                               const XBoardConnectButton(),
@@ -167,18 +172,18 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                             return Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(child: _buildUsageSection()),
+                                Expanded(child: planControls),
                                 const SizedBox(width: 20),
-                                Expanded(child: right),
+                                Expanded(child: connectionControls),
                               ],
                             );
                           }
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _buildUsageSection(),
+                              planControls,
                               const SizedBox(height: 16),
-                              right,
+                              connectionControls,
                             ],
                           );
                         },
@@ -211,18 +216,21 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
     final profile = ref.watch(currentProfileProvider);
     if (profile == null) return const SizedBox.shrink();
 
-    return prism.Card(
-      radius: 18,
-      onPressed: () => BaseNavigator.modal(
-        context,
-        OverrideProfileView(profileId: profile.id),
-      ),
-      child: prism.ListRow(
-        leading: const Icon(Icons.list_alt_rounded),
-        title: Text(labels.lemonSubscriptionRules),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        horizontalTitleGap: 10,
-        minHeight: 52,
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: prism.Card(
+        radius: 18,
+        onPressed: () => BaseNavigator.modal(
+          context,
+          OverrideProfileView(profileId: profile.id),
+        ),
+        child: prism.ListRow(
+          leading: const Icon(Icons.list_alt_rounded),
+          title: Text(labels.lemonSubscriptionRules),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          horizontalTitleGap: 10,
+          minHeight: 52,
+        ),
       ),
     );
   }
