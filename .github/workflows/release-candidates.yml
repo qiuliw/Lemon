@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mili-android-release
+  cancel-in-progress: true
+
 jobs:
   android:
     runs-on: ubuntu-24.04
@@ -38,13 +42,8 @@ jobs:
           cp assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
           flutter pub get --enforce-lockfile
           flutter precache --android
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'cmake;3.22.1' 'ndk;28.0.13004108'
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0' 'cmake;3.22.1' 'ndk;28.0.13004108'
           sed -i '/maven.aliyun.com\/repository\//d' android/settings.gradle.kts android/build.gradle.kts
-          sed -i '/^distributionUrl=/d; /^distributionSha256Sum=/d' android/gradle/wrapper/gradle-wrapper.properties
-          cat >> android/gradle/wrapper/gradle-wrapper.properties <<'PROPERTIES'
-          distributionUrl=https\://downloads.gradle.org/distributions/gradle-8.11.1-bin.zip
-          distributionSha256Sum=f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
-          PROPERTIES
           flutter_root="$(dirname "$(dirname "$(realpath "$(command -v flutter)")")")"
           wrapper="$flutter_root/bin/cache/artifacts/gradle_wrapper"
           install -m 0755 "$wrapper/gradlew" android/gradlew
