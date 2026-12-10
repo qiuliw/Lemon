@@ -383,6 +383,8 @@ class XBoardUserAuthNotifier extends Notifier<UserAuthState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       _logger.info('刷新订阅信息...');
+      ref.invalidate(getUserInfoProvider);
+      ref.invalidate(getSubscriptionProvider);
       
       DomainUser? userInfo;
       DomainSubscription? subscriptionData;

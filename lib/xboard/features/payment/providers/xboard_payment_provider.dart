@@ -3,6 +3,7 @@ import 'package:fl_clash/xboard/features/auth/auth.dart';
 import 'package:fl_clash/xboard/features/payment/payment.dart';
 import 'package:fl_clash/xboard/core/core.dart';
 import 'package:fl_clash/xboard/domain/domain.dart';
+import 'package:fl_clash/xboard/features/real_name/real_name_required.dart';
 import 'package:flutter_yboard_sdk/flutter_yboard_sdk.dart';
 import 'package:fl_clash/xboard/adapter/state/payment_state.dart';
 
@@ -175,6 +176,10 @@ class XBoardPaymentNotifier extends Notifier<void> {
       }
     } catch (e) {
       _logger.info('创建订单失败: $e');
+      if (RealNameRequiredException.matches(e)) {
+        ref.read(userUIStateProvider.notifier).state = const UIState();
+        throw const RealNameRequiredException();
+      }
       ref.read(userUIStateProvider.notifier).state = UIState(
         isLoading: false,
         errorMessage: e.toString(),

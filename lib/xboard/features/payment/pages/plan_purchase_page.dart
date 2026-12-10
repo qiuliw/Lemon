@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_clash/xboard/utils/xboard_notification.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_yboard_sdk/flutter_yboard_sdk.dart' show XBoardSDK, Coup
 import 'package:fl_clash/xboard/core/core.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/payment/providers/xboard_payment_provider.dart';
+import 'package:fl_clash/xboard/features/real_name/real_name_required.dart';
 import '../widgets/payment_waiting_overlay.dart';
 import '../widgets/payment_method_selector_dialog.dart';
 import '../widgets/plan_header_card.dart';
@@ -366,6 +368,31 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
 
       // 提交支付
       await _submitPayment(tradeNo, selectedMethod);
+    } on RealNameRequiredException {
+      if (!mounted) return;
+      PaymentWaitingManager.hide();
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('实名认证'),
+          content: const Text('购买独享 IP 前请先完成实名认证。'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(
+                MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+              ),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('去实名'),
+            ),
+          ],
+        ),
+      );
+      if (mounted && proceed == true) {
+        await context.pushNamed('real_name');
+      }
     } catch (e) {
       _logger.error('购买流程出错: $e');
         if (mounted) {
