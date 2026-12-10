@@ -1,16 +1,18 @@
+import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_yboard_sdk/flutter_yboard_sdk.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// 支付宝实名认证页
-class RealNamePage extends StatefulWidget {
+class RealNamePage extends ConsumerStatefulWidget {
   const RealNamePage({super.key});
 
   @override
-  State<RealNamePage> createState() => _RealNamePageState();
+  ConsumerState<RealNamePage> createState() => _RealNamePageState();
 }
 
-class _RealNamePageState extends State<RealNamePage> {
+class _RealNamePageState extends ConsumerState<RealNamePage> {
   final _nameController = TextEditingController();
   final _certController = TextEditingController();
   RealNameStatus? _status;
@@ -47,11 +49,15 @@ class _RealNamePageState extends State<RealNamePage> {
     try {
       final status = await XBoardSDK.instance.realName.getStatus();
       if (!mounted) return;
+      final justVerified = _status?.verified == false && status.verified;
       setState(() {
         _status = status;
         if (status.verified) _awaitingVerification = false;
         _loading = false;
       });
+      if (justVerified) {
+        await ref.read(xboardUserProvider.notifier).refreshSubscriptionInfo();
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
