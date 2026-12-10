@@ -2,10 +2,11 @@ name: Lemon release candidates
 
 on:
   push:
-    branches: [build/lemon-2.6.1]
+    branches: [build/lemon-2.6.1-desktop-stable]
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   windows:
@@ -28,10 +29,12 @@ jobs:
             pe_machine: 43620
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v6
+      - uses: actions/download-artifact@v4
         with:
-          go-version: '1.27.3'
-          cache-dependency-path: core/go.sum
+          run-id: 48506576569
+          github-token: ${{ github.token }}
+          name: Lemon-2.6.1-windows-${{ matrix.arch }}
+          path: input
       - name: Set up native Flutter
         shell: pwsh
         run: |
@@ -41,37 +44,19 @@ jobs:
           "$flutter\bin" >> $env:GITHUB_PATH
           & "$flutter\bin\flutter.bat" precache --windows
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Set up Rust
-        shell: pwsh
-        run: |
-          if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) {
-            $hostArch = if ('${{ matrix.arch }}' -eq 'arm64') { 'aarch64' } else { 'x86_64' }
-            $bootstrap = Join-Path $env:RUNNER_TEMP 'rustup-init.exe'
-            Invoke-WebRequest "https://win.rustup.rs/$hostArch" -OutFile $bootstrap
-            & $bootstrap -y --profile minimal --default-host '${{ matrix.rust_arch }}'
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            "$env:USERPROFILE\.cargo\bin" >> $env:GITHUB_PATH
-          }
-          else {
-            rustup toolchain install stable --profile minimal
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
       - name: Build application and core
         shell: pwsh
         run: |
           Copy-Item assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dart setup.dart windows --arch '${{ matrix.arch }}' --out core
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $core = 'libclash/windows/FlClashCore.exe'
-          $env:TOKEN = (Get-FileHash $core -Algorithm SHA256).Hash.ToLowerInvariant()
-          rustup target add '${{ matrix.rust_arch }}'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo build --manifest-path services/helper/Cargo.toml --target '${{ matrix.rust_arch }}' --release --features windows-service
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item 'services/helper/target/${{ matrix.rust_arch }}/release/helper.exe' 'libclash/windows/FlClashHelperService.exe'
-          flutter build windows --release --no-pub --dart-define="CORE_SHA256=$env:TOKEN"
+          $previous = 'input/Lemon-2.6.1-windows-${{ matrix.arch }}.zip'
+          Expand-Archive $previous previous
+          New-Item -ItemType Directory -Path libclash/windows -Force | Out-Null
+          Copy-Item previous/FlClashCore.exe libclash/windows/
+          Copy-Item previous/FlClashHelperService.exe libclash/windows/
+          $sha = (Get-FileHash 'libclash/windows/FlClashCore.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          flutter build windows --release --no-pub --dart-define=APP_ENV=stable --dart-define="CORE_SHA256=$sha"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $output = 'build/windows/${{ matrix.build_arch }}/runner/Release'
@@ -90,11 +75,32 @@ jobs:
               $stream.Dispose()
             }
           }
+          $exe = Resolve-Path (Join-Path $output 'Flclash.exe')
+          $process = Start-Process -FilePath $exe.Path -WorkingDirectory (Split-Path $exe.Path) -PassThru
+          try {
+            $deadline = [DateTime]::UtcNow.AddSeconds(70)
+            do {
+              Start-Sleep -Seconds 2
+              $process.Refresh()
+              if ($process.HasExited) {
+                throw "Lemon closed before rendering a window (exit $($process.ExitCode))"
+              }
+            } while ($process.MainWindowHandle -eq 0 -and [DateTime]::UtcNow -lt $deadline)
+            if ($process.MainWindowHandle -eq 0) {
+              throw 'Lemon did not render a main window'
+            }
+            Write-Host 'The final Windows archive rendered its startup window.'
+          }
+          finally {
+            if (-not $process.HasExited) {
+              Stop-Process -Id $process.Id -ErrorAction SilentlyContinue
+            }
+          }
           New-Item -ItemType Directory -Path artifacts | Out-Null
-          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/Lemon-2.6.1-windows-${{ matrix.arch }}.zip'
+          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/Lemon-2.6.1-stable-windows-${{ matrix.arch }}.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: Lemon-2.6.1-windows-${{ matrix.arch }}
+          name: Lemon-2.6.1-stable-windows-${{ matrix.arch }}
           path: artifacts/*.zip
           if-no-files-found: error
           retention-days: 7
