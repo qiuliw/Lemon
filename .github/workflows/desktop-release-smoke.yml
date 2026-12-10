@@ -1,0 +1,99 @@
+name: Lemon desktop launch smoke tests
+
+on:
+  push:
+    branches: [test/lemon-2.6.1-desktop]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Launch Windows ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: amd64
+            sha: f58cee3e96e46cf025119ce7f53017b9206f11b3dd18bba56b77c67fb6949d32
+          - runner: windows-11-arm
+            arch: arm64
+            sha: 29981f54ce5ee9d22efa9330640d2239e0bd9ed5ec09cdbe9b20a5737c876aa0
+    steps:
+      - name: Launch public release archive on native Windows
+        shell: pwsh
+        run: |
+          $name = 'Lemon-2.6.1-windows-${{ matrix.arch }}.zip'
+          Invoke-WebRequest "https://www.wafvpn.com/downloads/$name" -OutFile $name -TimeoutSec 120
+          if ((Get-FileHash $name -Algorithm SHA256).Hash -ine '${{ matrix.sha }}') {
+            throw 'Downloaded archive checksum mismatch'
+          }
+          Expand-Archive $name package
+          $exe = Resolve-Path package/Flclash.exe
+          $process = Start-Process $exe -WorkingDirectory $exe.Path.Substring(0, $exe.Path.LastIndexOf('\')) -PassThru
+          try {
+            $deadline = [DateTime]::UtcNow.AddSeconds(70)
+            do {
+              Start-Sleep -Seconds 2
+              $process.Refresh()
+              if ($process.HasExited) {
+                throw "Lemon closed before rendering a window (exit $($process.ExitCode))"
+              }
+              if ($process.MainWindowHandle -ne 0) {
+                Write-Host "Rendered a window on Windows ${{ matrix.arch }}."
+                exit 0
+              }
+            } while ([DateTime]::UtcNow -lt $deadline)
+            throw 'Lemon started but did not render a main window in 70 seconds.'
+          }
+          finally {
+            if (-not $process.HasExited) {
+              Stop-Process -Id $process.Id -ErrorAction SilentlyContinue
+            }
+          }
+
+  macos:
+    name: Launch macOS Apple Silicon
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - name: Launch public disk image on Apple Silicon
+        shell: bash
+        run: |
+          test "$(uname -m)" = arm64
+          check_root="$(mktemp -d)"
+          mount_dir="$check_root/mount"
+          mkdir "$mount_dir"
+          curl -fsS --max-time 120 -o "$check_root/Lemon.dmg" https://www.wafvpn.com/downloads/Lemon-2.6.1-macos-arm64.dmg
+          printf '%s  %s\n' 1e7caea8e88b581baf1ea12f74dcd5c7f32c46dbfa81859f910a060713b48efe "$check_root/Lemon.dmg" | shasum -a 256 -c -
+          hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount_dir" "$check_root/Lemon.dmg"
+          app="$(find "$mount_dir" -maxdepth 1 -name '*.app' -print -quit)"
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/Flclash" > "$check_root/launch.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true; hdiutil detach "$mount_dir" >/dev/null 2>&1 || true' EXIT
+          sleep 12
+          kill -0 "$app_pid"
+          cat > "$check_root/window.swift" <<'SWIFT'
+          import CoreGraphics
+          import Foundation
+          let pid = Int(CommandLine.arguments[1])!
+          let until = Date().addingTimeInterval(45)
+          repeat {
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+                  as? [[String: Any]] ?? []
+              if windows.contains(where: { ($0[kCGWindowOwnerPID as String] as? Int) == pid }) {
+                  print("Rendered a window on Apple Silicon.")
+                  exit(0)
+              }
+              Thread.sleep(forTimeInterval: 2)
+          } while Date() < until
+          exit(1)
+          SWIFT
+          if ! swift "$check_root/window.swift" "$app_pid"; then
+            tail -40 "$check_root/launch.log"
+            exit 1
+          fi
