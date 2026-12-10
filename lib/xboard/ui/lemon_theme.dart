@@ -1,14 +1,40 @@
 import 'package:fl_clash/common/constant.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_gradients/flutter_gradients.dart';
 import 'package:prism_ui/measure.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart' as prism;
 import 'package:prism_ui/view_scope.dart';
 
-// The two stops of Flutter Gradients' Crystalline preset.
-const _crystallineMint = Color(0xFF00CDAC);
-const _crystallineMist = Color(0xFF8DDAD5);
+final _crystalline = FlutterGradients.crystalline(
+  tileMode: TileMode.clamp,
+) as LinearGradient;
+final _crystallineMint = _crystalline.colors.first;
+final _crystallineMist = _crystalline.colors.last;
 const _mintSeed = Color(0xFF157D6B);
+
+Widget crystallineButtonBackground(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget? child,
+) {
+  if (states.contains(WidgetState.disabled)) {
+    return child ?? const SizedBox.shrink();
+  }
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: _crystalline.begin,
+        end: _crystalline.end,
+        colors: [
+          _crystallineMint.withValues(alpha: 0.04),
+          _crystallineMist.withValues(alpha: 0.17),
+        ],
+      ),
+    ),
+    child: child,
+  );
+}
 
 ColorScheme lemonColorScheme(
   ColorScheme base, {

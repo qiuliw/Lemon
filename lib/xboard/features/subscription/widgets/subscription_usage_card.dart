@@ -6,6 +6,7 @@ import 'package:fl_clash/models/models.dart' as fl_models;
 import 'package:fl_clash/xboard/domain/domain.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/subscription/providers/xboard_subscription_provider.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -333,6 +334,9 @@ class SubscriptionUsageCard extends ConsumerWidget {
           const SizedBox(height: 14),
           prism.FilledButton(
             onPressed: () => _handleRenewAction(context, ref),
+            style: const prism.ButtonStyle(
+              backgroundBuilder: crystallineButtonBackground,
+            ),
             child: Text(action),
           ),
         ],

@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -100,8 +101,7 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
       child: AnimatedBuilder(
         animation: _controller.view,
         builder: (_, child) {
-          final textWidth =
-              globalState.measure
+          final textWidth = globalState.measure
                   .computeTextSize(
                     Text(
                       utils.getTimeDifference(DateTime.now()),
@@ -133,7 +133,10 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
               text,
               maxLines: 1,
               overflow: TextOverflow.visible,
-              style: Theme.of(context).textTheme.titleMedium?.toSoftBold
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.toSoftBold
                   .copyWith(color: isDark ? Colors.black : Colors.white),
             );
           },
@@ -149,9 +152,8 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
     return AnimatedBuilder(
       animation: _controller.view,
       builder: (context, child) {
-        final label = isStart
-            ? labels.xboardStopProxy
-            : labels.xboardStartProxy;
+        final label =
+            isStart ? labels.xboardStopProxy : labels.xboardStartProxy;
         final animation = AnimatedIcon(
           icon: AnimatedIcons.play_pause,
           progress: _animation,
@@ -170,6 +172,7 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
             minimumSize: const Size(0, 48),
             backgroundColor: isStart ? colors.surfaceContainerHigh : null,
             foregroundColor: isStart ? colors.onSurface : null,
+            backgroundBuilder: isStart ? null : crystallineButtonBackground,
           ),
         );
       },

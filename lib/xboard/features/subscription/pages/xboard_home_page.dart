@@ -139,7 +139,10 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
-          const NoticeBell(),
+          const Padding(
+            padding: EdgeInsetsDirectional.only(end: 8),
+            child: NoticeBell(),
+          ),
         ],
       ),
       body: LemonHomeBackdrop(

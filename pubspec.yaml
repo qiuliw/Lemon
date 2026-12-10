@@ -12,6 +12,11 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   prism_ui: 0.1.3
+  flutter_gradients:
+    git:
+      url: https://github.com/JonathanMonga/flutter_gradients.git
+      path: packages/flutter_gradients
+      ref: 3ff9b7658c1d784e14b2f4cb4ddf69fea580a857
   intl: any
   path_provider: ^2.1.0
   path: ^1.9.0

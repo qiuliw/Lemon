@@ -534,6 +534,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.4.1"
+  flutter_gradients:
+    dependency: "direct main"
+    description:
+      path: "packages/flutter_gradients"
+      ref: "3ff9b7658c1d784e14b2f4cb4ddf69fea580a857"
+      resolved-ref: "3ff9b7658c1d784e14b2f4cb4ddf69fea580a857"
+      url: "https://github.com/JonathanMonga/flutter_gradients.git"
+    source: git
+    version: "1.0.0+3"
   flutter_js:
     dependency: "direct main"
     description:
