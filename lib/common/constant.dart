@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 const appName = "Flclash";
 const appNameEn = "Flclash"; // 用于 HTTP User-Agent 的英文名称
+const appDisplayName = '米粒AI加速器';
 const appHelperService = "FlClashHelperService";
 const coreName = "clash.meta";
 const browserUa =
