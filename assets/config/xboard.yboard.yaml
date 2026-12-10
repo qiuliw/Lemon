@@ -1,0 +1,15 @@
+xboard:
+  provider: mihomo
+  remote_config:
+    sources:
+      - name: redirect
+        url: https://www.wafvpn.com/api/v1/guest/bootstrap
+        priority: 100
+      - name: redirect
+        url: https://www.wafvpn.com/config.json
+        priority: 90
+  app:
+    title: 米粒AI加速器
+    website: https://www.wafvpn.com
+  subscription:
+    prefer_encrypt: false

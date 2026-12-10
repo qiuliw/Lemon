@@ -1,3 +1,4 @@
+import 'dart:ffi';
 import 'dart:io';
 import 'package:fl_clash/xboard/core/core.dart';
 import 'package:fl_clash/xboard/config/xboard_config.dart';
@@ -61,7 +62,14 @@ class UpdateService {
     final currentVersion = await getCurrentVersion();
     final platform = _getPlatformName();
     final dio = Dio();
-    final requestUrl = '$serverUrl/api/v1/check-update?version=$currentVersion&platform=$platform';
+    final requestUrl = Uri.parse('$serverUrl/api/v1/check-update').replace(
+      queryParameters: {
+        'version': currentVersion,
+        'platform': platform,
+        if (Abi.current() == Abi.windowsArm64 || Abi.current() == Abi.macosArm64)
+          'arch': 'arm64',
+      },
+    );
     
     _logger.info('发送更新检查请求: $requestUrl');
     dio.options.connectTimeout = const Duration(seconds: 15);
@@ -81,7 +89,7 @@ class UpdateService {
       return client;
     };
     
-    final response = await dio.get(
+    final response = await dio.getUri(
       requestUrl,
       options: Options(
         headers: {
