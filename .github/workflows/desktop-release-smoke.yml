@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   windows:
@@ -23,17 +24,22 @@ jobs:
             arch: arm64
             sha: 29981f54ce5ee9d22efa9330640d2239e0bd9ed5ec09cdbe9b20a5737c876aa0
     steps:
-      - name: Launch public release archive on native Windows
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48506576569
+          github-token: ${{ github.token }}
+          name: Lemon-2.6.1-windows-${{ matrix.arch }}
+          path: input
+      - name: Launch the verified release archive on native Windows
         shell: pwsh
         run: |
-          $name = 'Lemon-2.6.1-windows-${{ matrix.arch }}.zip'
-          Invoke-WebRequest "https://www.wafvpn.com/downloads/$name" -OutFile $name -TimeoutSec 120
+          $name = 'input/Lemon-2.6.1-windows-${{ matrix.arch }}.zip'
           if ((Get-FileHash $name -Algorithm SHA256).Hash -ine '${{ matrix.sha }}') {
             throw 'Downloaded archive checksum mismatch'
           }
           Expand-Archive $name package
           $exe = Resolve-Path package/Flclash.exe
-          $process = Start-Process $exe -WorkingDirectory $exe.Path.Substring(0, $exe.Path.LastIndexOf('\')) -PassThru
+          $process = Start-Process -FilePath $exe.Path -WorkingDirectory (Split-Path $exe.Path) -PassThru
           try {
             $deadline = [DateTime]::UtcNow.AddSeconds(70)
             do {
@@ -67,7 +73,7 @@ jobs:
           check_root="$(mktemp -d)"
           mount_dir="$check_root/mount"
           mkdir "$mount_dir"
-          curl -fsS --max-time 120 -o "$check_root/Lemon.dmg" https://www.wafvpn.com/downloads/Lemon-2.6.1-macos-arm64.dmg
+          curl -fsS --retry 2 --retry-all-errors --max-time 120 -o "$check_root/Lemon.dmg" https://www.wafvpn.com/downloads/Lemon-2.6.1-macos-arm64.dmg
           printf '%s  %s\n' 1e7caea8e88b581baf1ea12f74dcd5c7f32c46dbfa81859f910a060713b48efe "$check_root/Lemon.dmg" | shasum -a 256 -c -
           hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount_dir" "$check_root/Lemon.dmg"
           app="$(find "$mount_dir" -maxdepth 1 -name '*.app' -print -quit)"
