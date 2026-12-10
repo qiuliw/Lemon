@@ -4,12 +4,19 @@ publish_to: 'none'
 version: 2.6.1+2025091115
 environment:
   sdk: '>=3.1.0 <4.0.0'
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  prism_ui: 0.1.3
+  flutter_gradients:
+    git:
+      url: https://github.com/JonathanMonga/flutter_gradients.git
+      path: packages/flutter_gradients
+      ref: 3ff9b7658c1d784e14b2f4cb4ddf69fea580a857
   intl: any
   path_provider: ^2.1.0
   path: ^1.9.0
@@ -89,6 +96,11 @@ dev_dependencies:
   custom_lint: ^0.7.0
   intl_utils: ^2.8.11
   mockito: ^5.4.4
+
+dependency_overrides:
+  # Prism ships its generated model. Keep the annotation API shared by Lemon,
+  # the Yboard SDK and the Freezed 2 generators used to build both packages.
+  freezed_annotation: 2.4.4
 
 flutter:
   generate: true

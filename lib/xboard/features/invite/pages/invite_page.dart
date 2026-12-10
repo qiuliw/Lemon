@@ -53,7 +53,10 @@ class _InvitePageState extends ConsumerState<InvitePage>
         title: Text(appLocalizations.invite),
         automaticallyImplyLeading: false,
         actions: const [
-          UserMenuWidget(),
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 8),
+            child: UserMenuWidget(),
+          ),
         ],
       ),
       body: Consumer(
@@ -62,7 +65,12 @@ class _InvitePageState extends ConsumerState<InvitePage>
             onRefresh: () => ref.read(inviteProvider.notifier).refresh(),
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                16 + (isDesktop ? 0 : MediaQuery.paddingOf(context).bottom),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

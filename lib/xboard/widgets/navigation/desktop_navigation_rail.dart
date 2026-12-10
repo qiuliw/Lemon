@@ -1,5 +1,6 @@
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/xboard/features/online_support/providers/chat_provider.dart';
+import 'package:fl_clash/xboard/features/online_support/services/service_config.dart';
 import 'package:fl_clash/xboard/features/shared/shared.dart';
 import 'package:fl_clash/xboard/features/invite/widgets/user_menu_widget.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// 桌面端侧边导航栏
 class DesktopNavigationRail extends ConsumerWidget {
   final int selectedIndex;
-  final Function(int) onDestinationSelected;
+  final ValueChanged<int> onDestinationSelected;
 
   const DesktopNavigationRail({
     super.key,
@@ -18,7 +19,11 @@ class DesktopNavigationRail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final chatState = ref.watch(chatProvider);
+    final supportConfigured = CustomerSupportServiceConfig.apiBaseUrl != null &&
+        CustomerSupportServiceConfig.wsBaseUrl != null;
+    final unreadCount = supportConfigured
+        ? ref.watch(chatProvider.select((state) => state.unreadCount))
+        : 0;
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
 
@@ -48,12 +53,12 @@ class DesktopNavigationRail extends ConsumerWidget {
       child: Column(
         children: [
           const SizedBox(height: 24),
-          
+
           // 导航项
           Expanded(
-            child: _buildNavigationItems(context, colorScheme, chatState),
+            child: _buildNavigationItems(context, colorScheme, unreadCount),
           ),
-          
+
           // 底部功能区
           _buildBottomActions(colorScheme),
         ],
@@ -82,16 +87,16 @@ class DesktopNavigationRail extends ConsumerWidget {
   Widget _buildNavigationItems(
     BuildContext context,
     ColorScheme colorScheme,
-    ChatState chatState,
+    int unreadCount,
   ) {
     final appLocalizations = AppLocalizations.of(context);
-    
+
     return NavigationRail(
       backgroundColor: Colors.transparent,
       selectedIndex: selectedIndex,
       extended: false,
       labelType: NavigationRailLabelType.all,
-      leading: null,
+      scrollable: true,
       useIndicator: true,
       indicatorColor: colorScheme.primaryContainer,
       selectedIconTheme: IconThemeData(
@@ -125,11 +130,11 @@ class DesktopNavigationRail extends ConsumerWidget {
         NavigationRailDestination(
           icon: _buildIconWithBadge(
             const Icon(Icons.support_agent_outlined),
-            chatState.unreadCount,
+            unreadCount,
           ),
           selectedIcon: _buildIconWithBadge(
             const Icon(Icons.support_agent),
-            chatState.unreadCount,
+            unreadCount,
           ),
           label: Text(appLocalizations.onlineSupport),
         ),
@@ -166,4 +171,3 @@ class DesktopNavigationRail extends ConsumerWidget {
     );
   }
 }
-

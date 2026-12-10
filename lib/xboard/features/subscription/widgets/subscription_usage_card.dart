@@ -1,278 +1,383 @@
 import 'dart:io';
-import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
-import 'package:fl_clash/xboard/features/subscription/providers/xboard_subscription_provider.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:math' as math;
+
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart' as fl_models;
 import 'package:fl_clash/xboard/domain/domain.dart';
+import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
+import 'package:fl_clash/xboard/features/subscription/providers/xboard_subscription_provider.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:prism_ui/card.dart' as prism;
+import 'package:prism_ui/common_button.dart' as prism;
+
 import '../services/subscription_status_service.dart';
-import 'package:fl_clash/l10n/l10n.dart';
+
 class SubscriptionUsageCard extends ConsumerWidget {
-  final DomainSubscription? subscriptionInfo;
-  final DomainUser? userInfo;
-  final fl_models.SubscriptionInfo? profileSubscriptionInfo;
   const SubscriptionUsageCard({
     super.key,
     this.subscriptionInfo,
     this.userInfo,
     this.profileSubscriptionInfo,
   });
+
+  final DomainSubscription? subscriptionInfo;
+  final DomainUser? userInfo;
+  final fl_models.SubscriptionInfo? profileSubscriptionInfo;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final userState = ref.watch(xboardUserProvider);
-    SubscriptionStatusResult? subscriptionStatus;
-    if (userState.isAuthenticated && subscriptionInfo != null) {
-      subscriptionStatus = subscriptionStatusService.checkSubscriptionStatus(
-        userState: userState,
-        profileSubscriptionInfo: profileSubscriptionInfo,
+    final labels = AppLocalizations.of(context);
+    final usage = _usage;
+    final status = subscriptionStatusService.checkSubscriptionStatus(
+      userState: userState,
+      profileSubscriptionInfo: usage,
+    );
+
+    if (usage != null &&
+        (status.type == SubscriptionStatusType.valid ||
+            status.type == SubscriptionStatusType.notLoggedIn)) {
+      return prism.Card(
+        radius: 20,
+        padding: const EdgeInsets.fromLTRB(22, 14, 22, 22),
+        inert: true,
+        child: _buildUsage(context, ref, labels, usage, userState.isLoading),
       );
     }
-    if (profileSubscriptionInfo == null && userInfo == null && subscriptionInfo == null) {
-      return _buildEmptyCard(theme, context);
-    }
-    if (subscriptionStatus != null && 
-        (subscriptionStatus.type == SubscriptionStatusType.expired || 
-         subscriptionStatus.type == SubscriptionStatusType.exhausted ||
-         subscriptionStatus.type == SubscriptionStatusType.noSubscription)) {
-      return _buildStatusCard(subscriptionStatus, theme, context);
-    }
-    return _buildUsageCard(theme, context);
-  }
-  Widget _buildEmptyCard(ThemeData theme, BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
-      ),
+
+    return prism.Card(
+      radius: 20,
       padding: const EdgeInsets.all(16),
+      inert: true,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(
-            Icons.cloud_off,
-            size: 40,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-          ),
-          const SizedBox(height: 8),
           Text(
-            AppLocalizations.of(context).xboardNoSubscriptionInfo,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-            ),
+            labels.lemonCurrentPlan,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 2),
-          Text(
-            AppLocalizations.of(context).xboardLoginToViewSubscription,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-            ),
-          ),
+          const SizedBox(height: 14),
+          _buildStatus(context, ref, labels, status, userState.isLoading),
         ],
       ),
     );
   }
-  Widget _buildStatusCard(SubscriptionStatusResult statusResult, ThemeData theme, BuildContext context) {
-    IconData statusIcon;
-    Color statusColor;
-    String statusText;
-    String statusDetail;
-    switch (statusResult.type) {
-      case SubscriptionStatusType.noSubscription:
-        statusIcon = Icons.card_giftcard;
-        statusColor = Colors.blue.shade600;
-        statusText = AppLocalizations.of(context).xboardNoAvailableSubscription;
-        statusDetail = AppLocalizations.of(context).xboardPurchaseSubscriptionToUse;
-        break;
-      case SubscriptionStatusType.expired:
-        statusIcon = Icons.schedule;
-        statusColor = Colors.red.shade600;
-        statusText = AppLocalizations.of(context).xboardSubscriptionExpired;
-        statusDetail = statusResult.getDetailMessage(context) ?? AppLocalizations.of(context).xboardRenewToContinue;
-        break;
-      case SubscriptionStatusType.exhausted:
-        statusIcon = Icons.data_usage;
-        statusColor = Colors.orange.shade600;
-        statusText = AppLocalizations.of(context).xboardTrafficExhausted;
-        statusDetail = statusResult.getDetailMessage(context) ?? AppLocalizations.of(context).xboardBuyMoreTrafficOrUpgrade;
-        break;
-      default:
-        statusIcon = Icons.info;
-        statusColor = theme.colorScheme.primary;
-        statusText = statusResult.getMessage(context);
-        statusDetail = statusResult.getDetailMessage(context) ?? '';
-    }
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            statusColor.withValues(alpha: 0.03),
-            statusColor.withValues(alpha: 0.01),
+
+  fl_models.SubscriptionInfo? get _usage {
+    final profile = profileSubscriptionInfo;
+    final subscription = subscriptionInfo;
+    final user = userInfo;
+    final validPlan = (subscription?.planId ?? user?.planId ?? 0) > 0;
+    if (profile == null && !validPlan) return null;
+
+    final cap = subscription?.transferLimit ?? user?.transferLimit ?? 0;
+    final hasProfileTraffic = profile != null && profile.total > 0;
+    final expires = subscription?.expiredAt ?? user?.expiredAt;
+    return fl_models.SubscriptionInfo(
+      upload: hasProfileTraffic
+          ? profile.upload
+          : subscription?.uploadedBytes ??
+              user?.uploadedBytes ??
+              profile?.upload ??
+              0,
+      download: hasProfileTraffic
+          ? profile.download
+          : subscription?.downloadedBytes ??
+              user?.downloadedBytes ??
+              profile?.download ??
+              0,
+      total: hasProfileTraffic ? profile.total : cap,
+      expire: profile != null && profile.expire > 0
+          ? profile.expire
+          : (expires?.millisecondsSinceEpoch ?? 0) ~/ 1000,
+    );
+  }
+
+  Widget _buildUsage(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations labels,
+    fl_models.SubscriptionInfo usage,
+    bool loading,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final used = math.max(0, usage.upload + usage.download);
+    final total = math.max(0, usage.total);
+    final progress = total == 0 ? 0.0 : (used / total).clamp(0.0, 1.0);
+    final percentage = NumberFormat.percentPattern(
+      Localizations.localeOf(context).toString(),
+    ).format(progress);
+    final expires = usage.expire > 0
+        ? DateTime.fromMillisecondsSinceEpoch(usage.expire * 1000)
+        : null;
+    final days = expires == null
+        ? null
+        : math.max(0, expires.difference(DateTime.now()).inDays);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                total > 0
+                    ? '${labels.xboardUsed} $percentage'
+                    : labels.lemonCurrentPlan,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: colors.onSurface,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            _buildRefreshButton(context, ref, labels, loading),
           ],
         ),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  statusIcon,
-                  color: statusColor,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      statusText,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: statusColor,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      statusDetail,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Consumer(
-                builder: (context, ref, child) {
-                  final userState = ref.watch(xboardUserProvider);
-                  return IconButton(
-                    onPressed: userState.isLoading ? null : () async {
-                      await ref.read(xboardUserProvider.notifier).refreshSubscriptionInfo();
-                    },
-                    icon: userState.isLoading
-                      ? SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: statusColor,
-                          ),
-                        )
-                      : Icon(
-                          Icons.refresh,
-                          color: statusColor,
-                          size: 20,
-                        ),
-                    tooltip: '刷新订阅信息',
-                    style: IconButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(20, 20),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                  );
-                },
-              ),
-            ],
+        if (total > 0)
+          LinearProgressIndicator(
+            value: progress,
+            minHeight: 4,
+            borderRadius: BorderRadius.circular(2),
+            trackGap: 0,
+            stopIndicatorRadius: 0,
+            color: colors.primary,
+            backgroundColor: colors.surfaceContainerHighest,
+            semanticsLabel: labels.xboardUsedTraffic,
+            semanticsValue: percentage,
           ),
-          if (statusResult.expiredAt != null) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(8),
-              ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final data = _metric(
+              theme,
+              icon: Icons.file_download_outlined,
+              label: labels.xboardUsedTraffic,
+              value: _formatBytes(context, used),
+              unit: total > 0 ? ' / ${_formatBytes(context, total)}' : null,
+            );
+            final time = _metric(
+              theme,
+              icon: Icons.schedule_rounded,
+              label: labels.xboardValidityPeriod,
+              value: days == null ? '—' : '$days',
+              unit: days == null ? null : ' ${labels.xboardDays}',
+            );
+            if (constraints.maxWidth < 225 ||
+                MediaQuery.textScalerOf(context).scale(20) > 30) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [data, const SizedBox(height: 12), time],
+              );
+            }
+            return IntrinsicHeight(
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.calendar_today,
-                    size: 14,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  Expanded(flex: 3, child: data),
+                  VerticalDivider(
+                    width: 22,
+                    thickness: 1,
+                    indent: 2,
+                    endIndent: 2,
+                    color: colors.outlineVariant,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${AppLocalizations.of(context).xboardExpiryTime}: ${_formatDateTime(statusResult.expiredAt!)}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
-                    ),
-                  ),
+                  Expanded(flex: 2, child: time),
                 ],
               ),
-            ),
-          ],
-          // 续费按钮
-          const SizedBox(height: 12),
-          Consumer(
-            builder: (context, ref, child) {
-              return SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () async {
-                    await _handleRenewAction(context, ref);
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: statusColor,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  icon: const Icon(Icons.shopping_bag, size: 18),
-                  label: Text(_getRenewButtonText(statusResult.type, context)),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
+            );
+          },
+        ),
+      ],
     );
   }
-  
-  String _getRenewButtonText(SubscriptionStatusType type, BuildContext context) {
-    switch (type) {
-      case SubscriptionStatusType.noSubscription:
-        return AppLocalizations.of(context).xboardPurchasePlan;
-      case SubscriptionStatusType.expired:
-        return AppLocalizations.of(context).xboardRenewPlan;
-      case SubscriptionStatusType.exhausted:
-        return AppLocalizations.of(context).xboardPurchaseTraffic;
-      default:
-        return AppLocalizations.of(context).xboardPurchasePlan;
-    }
+
+  Widget _metric(
+    ThemeData theme, {
+    required IconData icon,
+    required String label,
+    required String value,
+    String? unit,
+  }) {
+    final colors = theme.colorScheme;
+    final caption = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 14, color: colors.primary),
+            const SizedBox(width: 5),
+            Flexible(child: Text(label, style: caption)),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text.rich(
+          TextSpan(
+            text: value,
+            children: [
+              if (unit != null) TextSpan(text: unit, style: caption),
+            ],
+          ),
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: colors.onSurface,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
   }
-  
+
+  Widget _buildRefreshButton(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations labels,
+    bool loading,
+  ) {
+    return IconButton(
+      tooltip: labels.refresh,
+      color: Theme.of(context).colorScheme.primary,
+      onPressed: loading
+          ? null
+          : () =>
+              ref.read(xboardUserProvider.notifier).refreshSubscriptionInfo(),
+      icon: loading
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.refresh_rounded, size: 20),
+    );
+  }
+
+  Widget _buildStatus(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations labels,
+    SubscriptionStatusResult status,
+    bool loading,
+  ) {
+    final theme = Theme.of(context);
+    final (title, detail, action, icon) = switch (status.type) {
+      SubscriptionStatusType.expired => (
+          labels.xboardSubscriptionExpired,
+          status.getDetailMessage(context) ?? labels.xboardRenewToContinue,
+          labels.xboardRenewPlan,
+          Icons.schedule_rounded,
+        ),
+      SubscriptionStatusType.exhausted => (
+          labels.xboardTrafficExhausted,
+          status.getDetailMessage(context) ??
+              labels.xboardBuyMoreTrafficOrUpgrade,
+          labels.xboardPurchaseTraffic,
+          Icons.data_usage_rounded,
+        ),
+      SubscriptionStatusType.noSubscription => (
+          labels.xboardNoAvailableSubscription,
+          labels.xboardPurchaseSubscriptionToUse,
+          labels.xboardPurchasePlan,
+          Icons.credit_card_rounded,
+        ),
+      _ => (
+          labels.xboardNoSubscriptionInfo,
+          labels.xboardLoginToViewSubscription,
+          null,
+          Icons.cloud_off_outlined,
+        ),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: theme.colorScheme.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                title,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (action != null)
+              _buildRefreshButton(context, ref, labels, loading),
+          ],
+        ),
+        Text(
+          detail,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        if (status.expiredAt case final expires?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              '${labels.xboardExpiryTime} ${DateFormat.yMMMd().add_jm().format(expires)}',
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        if (action != null) ...[
+          const SizedBox(height: 14),
+          prism.FilledButton(
+            onPressed: () => _handleRenewAction(context, ref),
+            style: const prism.ButtonStyle(
+              backgroundBuilder: crystallineButtonBackground,
+            ),
+            child: Text(action),
+          ),
+        ],
+      ],
+    );
+  }
+
+  String _formatBytes(BuildContext context, int bytes) {
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    var unit = 0;
+    var value = bytes.toDouble();
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit++;
+    }
+    final format = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    )..maximumFractionDigits = unit == 0 || value >= 100 ? 0 : 1;
+    return '${format.format(value)} ${units[unit]}';
+  }
+
   Future<void> _handleRenewAction(BuildContext context, WidgetRef ref) async {
-    final isDesktop = Platform.isLinux || Platform.isWindows || Platform.isMacOS;
-    
+    final isDesktop =
+        Platform.isLinux || Platform.isWindows || Platform.isMacOS;
+
     // 尝试获取用户当前订阅的套餐ID
     final userState = ref.read(xboardUserProvider);
     final currentPlanId = userState.subscriptionInfo?.planId;
-    
+
     if (currentPlanId != null) {
       // 确保套餐列表已加载
       var plans = ref.read(xboardSubscriptionProvider);
       if (plans.isEmpty) {
         await ref.read(xboardSubscriptionProvider.notifier).loadPlans();
+        if (!context.mounted) return;
         plans = ref.read(xboardSubscriptionProvider);
       }
-      
-      DomainPlan? currentPlan;
-      try {
-        currentPlan = plans.firstWhere((plan) => plan.id == currentPlanId);
-      } catch (e) {
-        currentPlan = null;
-      }
-      
+
+      final currentPlan =
+          plans.where((plan) => plan.id == currentPlanId).firstOrNull;
+
       if (currentPlan != null) {
         if (isDesktop) {
           // 桌面端：通过URL参数传递套餐ID，Plans页面内部会显示购买界面
@@ -284,237 +389,12 @@ class SubscriptionUsageCard extends ConsumerWidget {
         return;
       }
     }
-    
+
     // 没找到套餐：跳转到套餐列表页面
     if (isDesktop) {
       context.go('/plans');
     } else {
       context.push('/plans');
     }
-  }
-  Widget _buildUsageCard(ThemeData theme, BuildContext context) {
-    final progress = _getProgressValue();
-    final usedTraffic = _getUsedTraffic();
-    final totalTraffic = _getTotalTraffic();
-    final remainingDays = _calculateRemainingDays();
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            theme.colorScheme.primary.withValues(alpha: 0.03),
-            theme.colorScheme.secondary.withValues(alpha: 0.02),
-          ],
-        ),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                '${(progress * 100).toInt()}% ${AppLocalizations.of(context).xboardUsed}',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-              const Spacer(),
-              Consumer(
-                builder: (context, ref, child) {
-                  final userState = ref.watch(xboardUserProvider);
-                  return IconButton(
-                    onPressed: userState.isLoading ? null : () async {
-                      await ref.read(xboardUserProvider.notifier).refreshSubscriptionInfo();
-                    },
-                    icon: userState.isLoading
-                      ? SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: theme.colorScheme.primary,
-                          ),
-                        )
-                      : Icon(
-                          Icons.refresh,
-                          color: theme.colorScheme.primary,
-                          size: 20,
-                        ),
-                    tooltip: '刷新订阅信息',
-                    style: IconButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(20, 20),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Container(
-            height: 6,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(3),
-              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            ),
-            child: LinearProgressIndicator(
-              value: progress,
-              backgroundColor: Colors.transparent,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                _getProgressColor(progress, theme),
-              ),
-              minHeight: 6,
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: _buildStatItem(
-                  icon: Icons.cloud_download,
-                  label: AppLocalizations.of(context).xboardUsedTraffic,
-                  value: _formatBytes(usedTraffic),
-                  subtitle: '/ ${_formatBytes(totalTraffic)}',
-                  theme: theme,
-                ),
-              ),
-              Container(
-                width: 1,
-                height: 36,
-                color: theme.colorScheme.outline.withValues(alpha: 0.15),
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-              ),
-              Expanded(
-                child: _buildStatItem(
-                  icon: Icons.schedule,
-                  label: AppLocalizations.of(context).xboardValidityPeriod,
-                  value: '$remainingDays',
-                  subtitle: AppLocalizations.of(context).xboardDays,
-                  theme: theme,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-  Widget _buildStatItem({
-    required IconData icon,
-    required String label,
-    required String value,
-    required String subtitle,
-    required ThemeData theme,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: value,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-              TextSpan(
-                text: subtitle,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-  String _formatBytes(double bytes) {
-    if (bytes < 0) return '0 B';
-    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    double size = bytes;
-    int unitIndex = 0;
-    while (size >= 1024 && unitIndex < units.length - 1) {
-      size /= 1024;
-      unitIndex++;
-    }
-    if (size >= 100) {
-      return '${size.toStringAsFixed(0)} ${units[unitIndex]}';
-    } else if (size >= 10) {
-      return '${size.toStringAsFixed(1)} ${units[unitIndex]}';
-    } else {
-      return '${size.toStringAsFixed(2)} ${units[unitIndex]}';
-    }
-  }
-  int _calculateRemainingDays() {
-    DateTime? expiredAt;
-    if (profileSubscriptionInfo?.expire != null && profileSubscriptionInfo!.expire != 0) {
-      expiredAt = DateTime.fromMillisecondsSinceEpoch(profileSubscriptionInfo!.expire * 1000);
-    } else if (subscriptionInfo?.expiredAt != null) {
-      expiredAt = subscriptionInfo!.expiredAt;
-    }
-    if (expiredAt == null) return 0;
-    final now = DateTime.now();
-    final difference = expiredAt.difference(now);
-    return difference.inDays.clamp(0, double.infinity).toInt();
-  }
-  double _getProgressValue() {
-    if (profileSubscriptionInfo != null && profileSubscriptionInfo!.total > 0) {
-      final used = profileSubscriptionInfo!.upload + profileSubscriptionInfo!.download;
-      return (used / profileSubscriptionInfo!.total).clamp(0.0, 1.0);
-    }
-    return 0.0;
-  }
-  double _getUsedTraffic() {
-    if (profileSubscriptionInfo != null) {
-      return (profileSubscriptionInfo!.upload + profileSubscriptionInfo!.download).toDouble();
-    }
-    return 0;
-  }
-  double _getTotalTraffic() {
-    if (profileSubscriptionInfo != null && profileSubscriptionInfo!.total > 0) {
-      return profileSubscriptionInfo!.total.toDouble();
-    }
-    return userInfo?.transferLimit?.toDouble() ?? 0;
-  }
-  Color _getProgressColor(double progress, ThemeData theme) {
-    if (progress >= 0.9) {
-      return Colors.red.shade400;
-    } else if (progress >= 0.7) {
-      return Colors.orange.shade400;
-    } else {
-      return theme.colorScheme.primary;
-    }
-  }
-  String _formatDateTime(DateTime dateTime) {
-    return '${dateTime.year}-${dateTime.month.toString().padLeft(2, '0')}-${dateTime.day.toString().padLeft(2, '0')} '
-           '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
   }
 }

@@ -3944,6 +3944,36 @@ class AppLocalizations {
     return Intl.message('Used', name: 'xboardUsed', desc: '', args: []);
   }
 
+  /// `Announcements`
+  String get lemonAnnouncements {
+    return Intl.message(
+      'Announcements',
+      name: 'lemonAnnouncements',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current plan`
+  String get lemonCurrentPlan {
+    return Intl.message(
+      'Current plan',
+      name: 'lemonCurrentPlan',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subscription rules`
+  String get lemonSubscriptionRules {
+    return Intl.message(
+      'Subscription rules',
+      name: 'lemonSubscriptionRules',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Used`
   String get xboardUsedTraffic {
     return Intl.message('Used', name: 'xboardUsedTraffic', desc: '', args: []);
