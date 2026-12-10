@@ -375,7 +375,7 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('实名认证'),
-          content: const Text('购买独享 IP 前请先完成实名认证。'),
+          content: const Text('请完成实名认证后再购买套餐。'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
