@@ -3944,6 +3944,16 @@ class AppLocalizations {
     return Intl.message('Used', name: 'xboardUsed', desc: '', args: []);
   }
 
+  /// `Announcements`
+  String get lemonAnnouncements {
+    return Intl.message(
+      'Announcements',
+      name: 'lemonAnnouncements',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Current plan`
   String get lemonCurrentPlan {
     return Intl.message(

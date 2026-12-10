@@ -132,6 +132,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
                     : labels.lemonCurrentPlan,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: colors.onSurface,
+                  fontSize: 20,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -151,7 +152,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
             semanticsLabel: labels.xboardUsedTraffic,
             semanticsValue: percentage,
           ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, constraints) {
             final data = _metric(
@@ -214,7 +215,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 15, color: colors.primary),
+            Icon(icon, size: 14, color: colors.primary),
             const SizedBox(width: 5),
             Flexible(child: Text(label, style: caption)),
           ],
@@ -229,6 +230,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
           ),
           style: theme.textTheme.titleLarge?.copyWith(
             color: colors.onSurface,
+            fontSize: 20,
             fontWeight: FontWeight.w700,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

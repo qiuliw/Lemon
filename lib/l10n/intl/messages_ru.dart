@@ -415,6 +415,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "key": MessageLookupByLibrary.simpleMessage("Ключ"),
     "language": MessageLookupByLibrary.simpleMessage("Язык"),
     "layout": MessageLookupByLibrary.simpleMessage("Макет"),
+    "lemonAnnouncements": MessageLookupByLibrary.simpleMessage("Объявления"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("Текущий тариф"),
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
       "Правила подписки",

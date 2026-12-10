@@ -1,5 +1,6 @@
 import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:fl_clash/xboard/widgets/navigation/desktop_navigation_rail.dart';
+import 'package:fl_clash/xboard/widgets/navigation/mobile_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,6 +8,8 @@ class AdaptiveShellLayout extends StatelessWidget {
   const AdaptiveShellLayout({super.key, required this.child});
 
   final StatefulNavigationShell child;
+
+  static const _mobileBranches = [0, 3];
 
   void _selectBranch(int index) {
     child.goBranch(index, initialLocation: true);
@@ -26,6 +29,17 @@ class AdaptiveShellLayout extends StatelessWidget {
       );
     }
 
-    return child;
+    final index = _mobileBranches.indexOf(child.currentIndex);
+    return Scaffold(
+      extendBody: true,
+      body: child,
+      bottomNavigationBar: index < 0
+          ? null
+          : MobileNavigationBar(
+              selectedIndex: index,
+              onDestinationSelected: (tab) =>
+                  _selectBranch(_mobileBranches[tab]),
+            ),
+    );
   }
 }

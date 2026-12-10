@@ -1,6 +1,5 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/xboard/features/invite/providers/invite_provider.dart';
@@ -46,20 +45,13 @@ class _InvitePageState extends ConsumerState<InvitePage>
     super.build(context);  // 必须调用，配合 AutomaticKeepAliveClientMixin
     
     final appLocalizations = AppLocalizations.of(context);
-    final isDesktop = isLemonDesktop(Theme.of(context).platform);
+    // 根据操作系统平台判断设备类型
+    final isDesktop = Platform.isLinux || Platform.isWindows || Platform.isMacOS;
     
     return Scaffold(
       appBar: isDesktop ? null : AppBar(
         title: Text(appLocalizations.invite),
-        leading: BackButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/');
-            }
-          },
-        ),
+        automaticallyImplyLeading: false,
         actions: const [
           UserMenuWidget(),
         ],
@@ -70,7 +62,12 @@ class _InvitePageState extends ConsumerState<InvitePage>
             onRefresh: () => ref.read(inviteProvider.notifier).refresh(),
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                16 + (isDesktop ? 0 : MediaQuery.paddingOf(context).bottom),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

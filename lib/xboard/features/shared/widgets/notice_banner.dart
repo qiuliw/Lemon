@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/xboard/domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_clash/xboard/utils/xboard_notification.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,25 +15,73 @@ import '../styles/html_styles.dart';
 enum NoticeRenderType {
   /// Markdown 渲染
   markdown,
+
   /// HTML 渲染
   html,
 }
 
 /// 全局配置：选择通知内容的渲染方式
-/// 
+///
 /// 可选值：
 /// - null: 自动检测内容格式（默认，推荐）
 /// - NoticeRenderType.markdown: 强制使用 Markdown 渲染
 /// - NoticeRenderType.html: 强制使用 HTML 渲染
-/// 
+///
 /// 设置为 null 时，程序会自动判断内容是 HTML 还是 Markdown
 const NoticeRenderType? kNoticeRenderType = null;
+
+class NoticeBell extends ConsumerWidget {
+  const NoticeBell({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(noticeProvider);
+    return IconButton(
+      tooltip: AppLocalizations.of(context).lemonAnnouncements,
+      onPressed: state.visibleNotices.isEmpty
+          ? null
+          : () => _showNoticeDialog(context, ref),
+      icon: Badge(
+        isLabelVisible: state.unreadNotices.isNotEmpty,
+        child: const Icon(Icons.notifications_none_rounded, size: 20),
+      ),
+    );
+  }
+}
+
+Future<void> _showNoticeDialog(
+  BuildContext context,
+  WidgetRef ref, {
+  DomainNotice? selectedNotice,
+}) async {
+  final state = ref.read(noticeProvider);
+  final notices = state.visibleNotices;
+  if (notices.isEmpty) return;
+
+  final initialNotice =
+      selectedNotice ?? state.unreadNotices.firstOrNull ?? notices.first;
+  final initialIndex =
+      notices.indexOf(initialNotice).clamp(0, notices.length - 1);
+  final notifier = ref.read(noticeProvider.notifier);
+  FocusScope.of(context).unfocus();
+  unawaited(notifier.markAsRead(notices[initialIndex]));
+  await showDialog<void>(
+    context: context,
+    builder: (context) => NoticeDetailDialog(
+      notices: notices,
+      initialIndex: initialIndex,
+      onPageChanged: (index) => unawaited(notifier.markAsRead(notices[index])),
+    ),
+  );
+  if (context.mounted) FocusScope.of(context).unfocus();
+}
 
 class NoticeBanner extends ConsumerStatefulWidget {
   const NoticeBanner({super.key});
   @override
   ConsumerState<NoticeBanner> createState() => _NoticeBannerState();
 }
+
 class _NoticeBannerState extends ConsumerState<NoticeBanner>
     with TickerProviderStateMixin {
   late AnimationController _slideController;
@@ -52,29 +103,31 @@ class _NoticeBannerState extends ConsumerState<NoticeBanner>
       curve: Curves.easeInOut,
     ));
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(noticeProvider.notifier).fetchNotices();
+      if (mounted) ref.read(noticeProvider.notifier).fetchNotices();
     });
   }
+
   @override
   void dispose() {
     _autoScrollTimer?.cancel();
     _slideController.dispose();
     super.dispose();
   }
-  void _startAutoScroll(List<String> notices) {
-    if (notices.isEmpty) return;
+
+  void _startAutoScroll(int noticeCount) {
     _autoScrollTimer?.cancel();
-    if (notices.length == 1) {
+    if (noticeCount == 1) {
       _slideController.forward();
       return;
     }
     _slideController.forward();
     _autoScrollTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
       if (mounted) {
-        _slideToNext(notices.length);
+        _slideToNext(noticeCount);
       }
     });
   }
+
   void _slideToNext(int totalCount) {
     _slideController.reverse().then((_) {
       if (mounted) {
@@ -85,25 +138,27 @@ class _NoticeBannerState extends ConsumerState<NoticeBanner>
       }
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final noticeState = ref.watch(noticeProvider);
-    if (noticeState.isLoading || noticeState.visibleNotices.isEmpty) {
+    final notices = noticeState.unreadNotices;
+    if (noticeState.isLoading || notices.isEmpty) {
+      _autoScrollTimer?.cancel();
       return const SizedBox.shrink();
     }
-    final notices = noticeState.visibleNotices
-        .map((notice) => notice.title)
-        .toList();
+
+    final notice = notices[_currentIndex % notices.length];
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _startAutoScroll(notices);
+      if (mounted) _startAutoScroll(notices.length);
     });
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Container(
       height: 40,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark 
+        color: isDark
             ? Theme.of(context).colorScheme.surfaceContainerHighest
             : Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
@@ -119,76 +174,51 @@ class _NoticeBannerState extends ConsumerState<NoticeBanner>
           ),
         ],
       ),
-      child: Row(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Icon(
-              Icons.campaign_rounded,
-              size: 18,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => _showNoticeDialog(),
-              child: ClipRect(
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => _showNoticeDialog(context, ref, selectedNotice: notice),
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Icon(
+                  Icons.campaign_rounded,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              Expanded(
+                child: ClipRect(
                   child: SlideTransition(
-                  position: _slideAnimation,
-                  child: Container(
-                    height: 40,
-                    alignment: Alignment.centerLeft,
-                    child: notices.isEmpty
-                        ? const SizedBox.shrink()
-                        : MarkdownBody(
-                            data: notices[_currentIndex % notices.length],
-                            styleSheet: MarkdownStyleSheet(
-                              p: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w500,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              textAlign: WrapAlignment.start,
+                    position: _slideAnimation,
+                    child: MarkdownBody(
+                      data: notice.title,
+                      styleSheet: MarkdownStyleSheet(
+                        p: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              fontWeight: FontWeight.w500,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
+                        textAlign: WrapAlignment.start,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                child: Icon(Icons.chevron_right_rounded, size: 18),
+              ),
+            ],
           ),
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, size: 18),
-            tooltip: '公告',
-            onPressed: _showNoticeDialog,
-          ),
-        ],
+        ),
       ),
     );
   }
-  void _showNoticeDialog() {
-    final noticeState = ref.read(noticeProvider);
-    if (noticeState.visibleNotices.isEmpty) return;
-    
-    // 在打开对话框前移除焦点
-    FocusScope.of(context).unfocus();
-    
-    showDialog(
-      context: context,
-      builder: (context) => NoticeDetailDialog(
-        notices: noticeState.visibleNotices,
-        initialIndex: _currentIndex,
-        onPageChanged: (index) {
-          // 更新当前索引以便外部知道
-        },
-      ),
-    ).then((_) {
-      // 对话框关闭后也确保移除焦点
-      if (mounted) {
-        FocusScope.of(context).unfocus();
-      }
-    });
-  }
 }
+
 class NoticeDetailDialog extends StatefulWidget {
   final List<dynamic> notices; // 使用 Notice 类型的列表
   final int initialIndex;

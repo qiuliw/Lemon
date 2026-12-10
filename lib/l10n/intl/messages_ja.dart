@@ -299,6 +299,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "key": MessageLookupByLibrary.simpleMessage("キー"),
     "language": MessageLookupByLibrary.simpleMessage("言語"),
     "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
+    "lemonAnnouncements": MessageLookupByLibrary.simpleMessage("お知らせ"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("現在のプラン"),
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションルール",

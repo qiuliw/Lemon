@@ -104,17 +104,21 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
     final desktop = isLemonDesktop(theme.platform);
 
     return Scaffold(
-      appBar: desktop
-          ? null
-          : AppBar(
-              automaticallyImplyLeading: false,
-              leadingWidth: 120,
-              leading: TextButton.icon(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        toolbarHeight: desktop ? 44 : kToolbarHeight,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leadingWidth: desktop ? null : 120,
+        leading: desktop
+            ? null
+            : TextButton.icon(
                 icon: const Icon(Icons.support_agent, size: 20),
                 label: Text(labels.onlineSupport),
-                onPressed: () {
-                  context.push('/support');
-                },
+                onPressed: () => context.push('/support'),
                 style: TextButton.styleFrom(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -122,28 +126,24 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               ),
-              actions: [
-                TextButton.icon(
-                  icon: const Icon(Icons.card_giftcard, size: 20),
-                  label: Text(labels.xboardPlanInfo),
-                  onPressed: () {
-                    context.push('/plans');
-                  },
-                  style: TextButton.styleFrom(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-                IconButton(
-                  tooltip: labels.invite,
-                  onPressed: () => context.push('/invite'),
-                  icon: const Icon(Icons.person_add_alt_1_outlined),
-                ),
-              ],
+        actions: [
+          if (!desktop)
+            TextButton.icon(
+              icon: const Icon(Icons.card_giftcard, size: 20),
+              label: Text(labels.xboardPlanInfo),
+              onPressed: () => context.push('/plans'),
+              style: TextButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
             ),
+          const NoticeBell(),
+        ],
+      ),
       body: LemonHomeBackdrop(
+        withDock: !desktop,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(vertical: 12),
