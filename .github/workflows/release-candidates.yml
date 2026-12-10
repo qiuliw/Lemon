@@ -65,6 +65,10 @@ jobs:
           if ((Get-FileHash $packagedConfig).Hash -ne $expectedConfig) {
             throw 'The packaged bootstrap configuration differs from the release source'
           }
+          $packagedLogo = Join-Path $output 'data/flutter_assets/assets/images/icon.png'
+          if ((Get-FileHash $packagedLogo).Hash -ne (Get-FileHash 'assets/images/icon.png').Hash) {
+            throw 'The packaged application icon differs from the release artwork'
+          }
           $panel = Invoke-RestMethod -Uri 'https://xboard.admincloudai.com/api/v1/guest/comm/config' `
             -UserAgent 'Lemon/2.6.1 (Panel check)' -TimeoutSec 20
           if ($null -eq $panel.data) {
@@ -107,10 +111,10 @@ jobs:
             }
           }
           New-Item -ItemType Directory -Path artifacts | Out-Null
-          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/Lemon-2.6.1-windows-${{ matrix.arch }}-release.zip'
+          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/Lemon-2.6.1-windows-${{ matrix.arch }}-mili.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: Lemon-2.6.1-windows-${{ matrix.arch }}-release
+          name: Lemon-2.6.1-windows-${{ matrix.arch }}-mili
           path: artifacts/*.zip
           if-no-files-found: error
           retention-days: 7
