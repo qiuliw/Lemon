@@ -146,7 +146,6 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
         ],
       ),
       body: LemonHomeBackdrop(
-        withDock: !desktop,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(vertical: 12),
