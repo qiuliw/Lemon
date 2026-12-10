@@ -156,7 +156,11 @@ class _NoticeBannerState extends ConsumerState<NoticeBanner>
               ),
             ),
           ),
-          const SizedBox(width: 12), // 右侧间距
+          IconButton(
+            icon: const Icon(Icons.notifications_none_rounded, size: 18),
+            tooltip: '公告',
+            onPressed: _showNoticeDialog,
+          ),
         ],
       ),
     );
