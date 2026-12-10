@@ -6,5 +6,5 @@ class RealNameRequiredException implements Exception {
   static bool matches(Object error) =>
       error is ApiException &&
       error.code == 403 &&
-      error.message == '购买独享 IP 前请先实名认证';
+      error.message == '请先完成实名认证再购买套餐';
 }
