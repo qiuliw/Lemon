@@ -19,6 +19,8 @@ import 'xboard/xboard.dart';
 import 'package:flutter_yboard_sdk/flutter_yboard_sdk.dart';
 import 'package:fl_clash/xboard/router/app_router.dart' as xboard_router;
 import 'package:fl_clash/xboard/features/initialization/initialization.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
+import 'package:fl_clash/xboard/ui/prism_localizations.dart';
 
 class Application extends ConsumerStatefulWidget {
   const Application({
@@ -41,13 +43,6 @@ class ApplicationState extends ConsumerState<Application> {
       TargetPlatform.macOS: CommonPageTransitionsBuilder(),
     },
   );
-
-  ColorScheme _getAppColorScheme({
-    required Brightness brightness,
-    int? primaryColor,
-  }) {
-    return ref.read(genColorSchemeProvider(brightness));
-  }
 
   @override
   void initState() {
@@ -250,12 +245,18 @@ class ApplicationState extends ConsumerState<Application> {
                 ref.watch(appSettingProvider.select((state) => state.locale));
             final themeProps = ref.watch(themeSettingProvider);
             final userState = ref.watch(xboardUserProvider);
+            final useDefaultAccent = usesDefaultLemonAccent(themeProps.primaryColor);
+            ColorScheme colors(Brightness brightness) => lemonColorScheme(
+              ref.watch(genColorSchemeProvider(brightness)),
+              useDefaultAccent: useDefaultAccent,
+            );
             
             // 使用 go_router 的路由系统
             return MaterialApp.router(
               debugShowCheckedModeBanner: false,
               localizationsDelegates: const [
                 AppLocalizations.delegate,
+                LemonPrismLocalizationsDelegate(),
                 GlobalMaterialLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,
                 GlobalWidgetsLocalizations.delegate
@@ -263,7 +264,7 @@ class ApplicationState extends ConsumerState<Application> {
               builder: (_, child) {
                 return AppEnvManager(
                   child: _buildPlatformApp(
-                    _buildApp(child!),
+                    _buildApp(LemonPrismScope(child: child!)),
                   ),
                 );
               },
@@ -273,21 +274,13 @@ class ApplicationState extends ConsumerState<Application> {
               locale: utils.getLocaleForString(locale),
               supportedLocales: AppLocalizations.delegate.supportedLocales,
               themeMode: themeProps.themeMode,
-              theme: ThemeData(
-                useMaterial3: true,
-                pageTransitionsTheme: _pageTransitionsTheme,
-                colorScheme: _getAppColorScheme(
-                  brightness: Brightness.light,
-                  primaryColor: themeProps.primaryColor,
-                ),
+              theme: lemonMaterialTheme(
+                colors(Brightness.light),
+                _pageTransitionsTheme,
               ),
-              darkTheme: ThemeData(
-                useMaterial3: true,
-                pageTransitionsTheme: _pageTransitionsTheme,
-                colorScheme: _getAppColorScheme(
-                  brightness: Brightness.dark,
-                  primaryColor: themeProps.primaryColor,
-                ).toPureBlack(themeProps.pureBlack),
+              darkTheme: lemonMaterialTheme(
+                colors(Brightness.dark).toPureBlack(themeProps.pureBlack),
+                _pageTransitionsTheme,
               ),
             );
           },

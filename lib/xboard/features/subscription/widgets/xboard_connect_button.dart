@@ -5,15 +5,16 @@ import 'package:fl_clash/state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:prism_ui/common_button.dart' as prism;
+
 class XBoardConnectButton extends ConsumerStatefulWidget {
   final bool isFloating; // 是否为浮动按钮模式
-  const XBoardConnectButton({
-    super.key,
-    this.isFloating = false,
-  });
+  const XBoardConnectButton({super.key, this.isFloating = false});
   @override
-  ConsumerState<XBoardConnectButton> createState() => _XBoardConnectButtonState();
+  ConsumerState<XBoardConnectButton> createState() =>
+      _XBoardConnectButtonState();
 }
+
 class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
@@ -32,35 +33,34 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
       parent: _controller,
       curve: Curves.easeOutBack,
     );
-    ref.listenManual(
-      runTimeProvider.select((state) => state != null),
-      (prev, next) {
-        if (next != isStart) {
-          isStart = next;
-          updateController();
-        }
-      },
-      fireImmediately: true,
-    );
+    ref.listenManual(runTimeProvider.select((state) => state != null), (
+      prev,
+      next,
+    ) {
+      if (next != isStart) {
+        isStart = next;
+        updateController();
+      }
+    }, fireImmediately: true);
   }
+
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
+
   handleSwitchStart() {
     isStart = !isStart;
     updateController();
-    debouncer.call(
-      FunctionTag.updateStatus,
-      () {
-        globalState.appController.updateStatus(isStart);
-      },
-      duration: commonDuration,
-    );
+    debouncer.call(FunctionTag.updateStatus, () {
+      globalState.appController.updateStatus(isStart);
+    }, duration: commonDuration);
   }
+
   updateController() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       if (isStart) {
         _controller.forward();
       } else {
@@ -68,6 +68,7 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
       }
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(startButtonSelectorStateProvider);
@@ -80,33 +81,30 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
       return _buildInlineButton(context);
     }
   }
+
   Widget _buildFloatingButton(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     // 暗黑模式使用浅色背景配黑色文字
     final startColor = isDark ? Colors.green.shade200 : Colors.green.shade600;
     final stopColor = isDark ? Colors.blue.shade200 : colorScheme.primary;
-    
+
     return Theme(
       data: Theme.of(context).copyWith(
         floatingActionButtonTheme: FloatingActionButtonThemeData(
           backgroundColor: isStart ? startColor : stopColor,
           foregroundColor: isDark ? Colors.black : Colors.white,
-          sizeConstraints: const BoxConstraints(
-            minWidth: 56,
-            maxWidth: 200,
-          ),
+          sizeConstraints: const BoxConstraints(minWidth: 56, maxWidth: 200),
         ),
       ),
       child: AnimatedBuilder(
         animation: _controller.view,
         builder: (_, child) {
-          final textWidth = globalState.measure
+          final textWidth =
+              globalState.measure
                   .computeTextSize(
                     Text(
-                      utils.getTimeDifference(
-                        DateTime.now(),
-                      ),
+                      utils.getTimeDifference(DateTime.now()),
                       style: context.textTheme.titleMedium?.toSoftBold,
                     ),
                   )
@@ -123,10 +121,7 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
               icon: AnimatedIcons.play_pause,
               progress: _animation,
             ),
-            label: SizedBox(
-              width: textWidth * _animation.value,
-              child: child!,
-            ),
+            label: SizedBox(width: textWidth * _animation.value, child: child!),
           );
         },
         child: Consumer(
@@ -138,91 +133,46 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
               text,
               maxLines: 1,
               overflow: TextOverflow.visible,
-              style: Theme.of(context).textTheme.titleMedium?.toSoftBold.copyWith(
-                color: isDark ? Colors.black : Colors.white,
-              ),
+              style: Theme.of(context).textTheme.titleMedium?.toSoftBold
+                  .copyWith(color: isDark ? Colors.black : Colors.white),
             );
           },
         ),
       ),
     );
   }
+
   Widget _buildInlineButton(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    // 暗黑模式使用浅色背景配黑色文字
-    final startColor = isDark ? Colors.green.shade200 : Colors.green.shade600;
-    final stopColor = isDark ? Colors.blue.shade200 : colorScheme.primary;
-    
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: AnimatedBuilder(
-        animation: _controller.view,
-        builder: (_, child) {
-          return Container(
-            decoration: BoxDecoration(
-              color: isStart ? startColor : stopColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  handleSwitchStart();
-                },
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AnimatedIcon(
-                        icon: AnimatedIcons.play_pause,
-                        progress: _animation,
-                        size: 24,
-                        color: isDark ? Colors.black : Colors.white,
-                      ),
-                      const SizedBox(width: 10),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            isStart
-                              ? AppLocalizations.of(context).xboardStopProxy
-                              : AppLocalizations.of(context).xboardStartProxy,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: isDark ? Colors.black : Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (isStart) ...[
-                            const SizedBox(height: 3),
-                            Consumer(
-                              builder: (_, ref, __) {
-                                final runTime = ref.watch(runTimeProvider);
-                                final text = utils.getTimeText(runTime);
-                                return Text(
-                                  AppLocalizations.of(context).xboardRunningTime(text),
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: isDark 
-                                        ? Colors.black.withValues(alpha: 0.7)
-                                        : Colors.white.withValues(alpha: 0.9),
-                                    fontSize: 12,
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+    final colors = Theme.of(context).colorScheme;
+    final labels = AppLocalizations.of(context);
+    final runTime = ref.watch(runTimeProvider);
+    return AnimatedBuilder(
+      animation: _controller.view,
+      builder: (context, child) {
+        final label = isStart
+            ? labels.xboardStopProxy
+            : labels.xboardStartProxy;
+        final animation = AnimatedIcon(
+          icon: AnimatedIcons.play_pause,
+          progress: _animation,
+          size: 20,
+          color: isStart ? colors.onSurface : colors.onPrimary,
+        );
+        return prism.FilledButton.icon(
+          onPressed: handleSwitchStart,
+          icon: animation,
+          label: Text(
+            !isStart || runTime == null
+                ? label
+                : '$label · ${utils.getTimeText(runTime)}',
+          ),
+          style: prism.ButtonStyle.from(
+            minimumSize: const Size(0, 48),
+            backgroundColor: isStart ? colors.surfaceContainerHigh : null,
+            foregroundColor: isStart ? colors.onSurface : null,
+          ),
+        );
+      },
     );
   }
-} 
+}

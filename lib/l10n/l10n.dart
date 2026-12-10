@@ -3944,6 +3944,81 @@ class AppLocalizations {
     return Intl.message('Used', name: 'xboardUsed', desc: '', args: []);
   }
 
+  /// `Current plan`
+  String get lemonCurrentPlan {
+    return Intl.message(
+      'Current plan',
+      name: 'lemonCurrentPlan',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Data left`
+  String get lemonRemainingData {
+    return Intl.message(
+      'Data left',
+      name: 'lemonRemainingData',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Time left`
+  String get lemonRemainingValidity {
+    return Intl.message(
+      'Time left',
+      name: 'lemonRemainingValidity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subscription rules`
+  String get lemonSubscriptionRules {
+    return Intl.message(
+      'Subscription rules',
+      name: 'lemonSubscriptionRules',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hide password`
+  String get lemonHidePassword {
+    return Intl.message(
+      'Hide password',
+      name: 'lemonHidePassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show password`
+  String get lemonShowPassword {
+    return Intl.message(
+      'Show password',
+      name: 'lemonShowPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No search results`
+  String get lemonNoSearchResults {
+    return Intl.message(
+      'No search results',
+      name: 'lemonNoSearchResults',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Select`
+  String get lemonSelect {
+    return Intl.message('Select', name: 'lemonSelect', desc: '', args: []);
+  }
+
   /// `Used`
   String get xboardUsedTraffic {
     return Intl.message('Used', name: 'xboardUsedTraffic', desc: '', args: []);

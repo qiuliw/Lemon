@@ -1,37 +1,39 @@
-import 'package:flutter/material.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
+import 'package:flutter/widgets.dart';
+import 'package:prism_ui/navigation_dock.dart';
 
-/// 移动端底部导航栏
+import 'navigation_glyphs.dart';
+
 class MobileNavigationBar extends StatelessWidget {
-  final int selectedIndex;
-  final Function(int) onDestinationSelected;
-
   const MobileNavigationBar({
     super.key,
     required this.selectedIndex,
     required this.onDestinationSelected,
   });
 
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+
   @override
   Widget build(BuildContext context) {
-    final appLocalizations = AppLocalizations.of(context);
-    
-    return NavigationBar(
-      selectedIndex: selectedIndex,
-      height: 60,
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      destinations: [
-        NavigationDestination(
-          icon: const Icon(Icons.home, size: 22),
-          label: appLocalizations.xboardHome,
-        ),
-        NavigationDestination(
-          icon: const Icon(Icons.people, size: 22),
-          label: appLocalizations.invite,
-        ),
-      ],
-      onDestinationSelected: onDestinationSelected,
+    final labels = AppLocalizations.of(context);
+    return ColoredBox(
+      color: LemonHomeBackdrop.dockColor(context),
+      child: NavigationDock(
+        selectedIndex: selectedIndex,
+        onSelected: onDestinationSelected,
+        destinations: [
+          NavigationDockDestination(
+            glyph: LemonNavigationGlyphs.home,
+            label: labels.xboardHome,
+          ),
+          NavigationDockDestination(
+            glyph: LemonNavigationGlyphs.invite,
+            label: labels.invite,
+          ),
+        ],
+      ),
     );
   }
 }
-

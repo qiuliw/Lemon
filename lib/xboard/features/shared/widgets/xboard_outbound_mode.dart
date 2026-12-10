@@ -2,6 +2,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/xboard/ui/connected_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -12,6 +13,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 
 // 初始化文件级日志器
 final _logger = FileLogger('xboard_outbound_mode.dart');
+
 class XBoardOutboundMode extends StatelessWidget {
   const XBoardOutboundMode({super.key});
   void _handleModeChange(WidgetRef ref, Mode modeOption) {
@@ -24,7 +26,12 @@ class XBoardOutboundMode extends StatelessWidget {
       });
     }
   }
-  Future<void> _handleTunToggle(BuildContext context, WidgetRef ref, bool selected) async {
+
+  Future<void> _handleTunToggle(
+    BuildContext context,
+    WidgetRef ref,
+    bool selected,
+  ) async {
     if (selected) {
       final storageService = ref.read(storageServiceProvider);
       final hasShownResult = await storageService.hasTunFirstUseShown();
@@ -34,22 +41,23 @@ class XBoardOutboundMode extends StatelessWidget {
           final shouldEnable = await TunIntroductionDialog.show(context);
           if (shouldEnable == true) {
             await storageService.markTunFirstUseShown();
-            ref.read(patchClashConfigProvider.notifier).updateState(
-                  (state) => state.copyWith.tun(enable: true),
-                );
+            ref
+                .read(patchClashConfigProvider.notifier)
+                .updateState((state) => state.copyWith.tun(enable: true));
           }
         }
       } else {
-        ref.read(patchClashConfigProvider.notifier).updateState(
-              (state) => state.copyWith.tun(enable: true),
-            );
+        ref
+            .read(patchClashConfigProvider.notifier)
+            .updateState((state) => state.copyWith.tun(enable: true));
       }
     } else {
-      ref.read(patchClashConfigProvider.notifier).updateState(
-            (state) => state.copyWith.tun(enable: false),
-          );
+      ref
+          .read(patchClashConfigProvider.notifier)
+          .updateState((state) => state.copyWith.tun(enable: false));
     }
   }
+
   void _selectValidProxyForGlobalMode(WidgetRef ref) {
     _logger.debug('[XBoardOutboundMode] 开始选择有效代理节点');
     final groups = ref.read(groupsProvider);
@@ -61,7 +69,9 @@ class XBoardOutboundMode extends StatelessWidget {
       (group) => group.name == GroupName.GLOBAL.name,
       orElse: () => groups.first,
     );
-    _logger.debug('[XBoardOutboundMode] 找到全局组: ${globalGroup.name}, 节点数: ${globalGroup.all.length}');
+    _logger.debug(
+      '[XBoardOutboundMode] 找到全局组: ${globalGroup.name}, 节点数: ${globalGroup.all.length}',
+    );
     if (globalGroup.all.isEmpty) {
       _logger.debug('[XBoardOutboundMode] 全局组没有可用节点');
       return;
@@ -69,7 +79,7 @@ class XBoardOutboundMode extends StatelessWidget {
     Proxy? validProxy;
     for (final proxy in globalGroup.all) {
       _logger.debug('[XBoardOutboundMode] 检查节点: ${proxy.name}');
-      if (proxy.name.toUpperCase() != 'DIRECT' && 
+      if (proxy.name.toUpperCase() != 'DIRECT' &&
           proxy.name.toLowerCase() != 'direct' &&
           proxy.name.toUpperCase() != 'REJECT') {
         validProxy = proxy;
@@ -88,130 +98,126 @@ class XBoardOutboundMode extends StatelessWidget {
       _logger.debug('[XBoardOutboundMode] 没有找到有效的代理节点');
     }
   }
+
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tunSelectedColor = isDark 
-        ? Colors.green.shade800.withValues(alpha: 0.4)
-        : Colors.green.withValues(alpha: 0.2);
-    final tunCheckmarkColor = isDark ? Colors.green.shade300 : Colors.green.shade700;
-    final tunBorderColor = isDark ? Colors.green.shade600 : Colors.green.shade300;
-    
     return Consumer(
       builder: (context, ref, child) {
         final showGlobalMode = ref.watch(
           appSettingProvider.select((state) => state.developerMode),
         );
-        final mode = ref.watch(patchClashConfigProvider.select((state) => state.mode));
-        final tunEnabled = ref.watch(patchClashConfigProvider.select((state) => state.tun.enable));
-        return Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.all(14.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.tune,
-                    color: Theme.of(context).colorScheme.primary,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    AppLocalizations.of(context).xboardProxyMode,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      child: FilterChip(
-                        label: Text(Intl.message(Mode.rule.name)),
-                        selected: mode == Mode.rule,
-                        onSelected: (selected) {
-                          if (selected) {
-                            _handleModeChange(ref, Mode.rule);
-                          }
-                        },
-                        selectedColor: Theme.of(context).colorScheme.primaryContainer,
-                        checkmarkColor: Theme.of(context).colorScheme.onPrimaryContainer,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                        labelStyle: TextStyle(
-                          fontSize: 13,
-                          color: mode == Mode.rule ? Theme.of(context).colorScheme.onPrimaryContainer : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (showGlobalMode)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                        child: FilterChip(
-                          label: Text(Intl.message(Mode.global.name)),
-                          selected: mode == Mode.global,
-                          onSelected: (selected) {
-                            if (selected) {
-                              _handleModeChange(ref, Mode.global);
-                            }
-                          },
-                          selectedColor: Theme.of(context).colorScheme.primaryContainer,
-                          checkmarkColor: Theme.of(context).colorScheme.onPrimaryContainer,
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                          labelStyle: TextStyle(
-                            fontSize: 13,
-                            color: mode == Mode.global ? Theme.of(context).colorScheme.onPrimaryContainer : null,
+        final mode = ref.watch(
+          patchClashConfigProvider.select((state) => state.mode),
+        );
+        final tunEnabled = ref.watch(
+          patchClashConfigProvider.select((state) => state.tun.enable),
+        );
+        final theme = Theme.of(context);
+        final background = theme.colorScheme.surfaceContainerHigh;
+
+        Widget segment({
+          required String label,
+          required IconData icon,
+          required bool selected,
+          required VoidCallback onTap,
+          bool first = false,
+          bool last = false,
+          bool exclusive = true,
+        }) {
+          return Expanded(
+            child: ConnectedButton(
+              first: first,
+              last: last,
+              selected: selected,
+              mutuallyExclusive: exclusive,
+              outer: 26,
+              inner: 8,
+              background: background,
+              onTap: onTap,
+              semanticLabel: label,
+              builder: (foreground) => Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 10,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 28),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 16, color: foreground),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: foreground,
                           ),
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      child: FilterChip(
-                        label: const Text("TUN"),
-                        selected: tunEnabled,
-                        onSelected: (selected) {
-                          _handleTunToggle(context, ref, selected);
-                        },
-                        selectedColor: tunSelectedColor,
-                        checkmarkColor: tunCheckmarkColor,
-                        side: tunEnabled
-                            ? BorderSide(color: tunBorderColor, width: 1)
-                            : null,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                        labelStyle: const TextStyle(fontSize: 13),
-                      ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _getModeDescription(mode, tunEnabled, context),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
-                  fontSize: 12,
                 ),
               ),
-            ],
-          ),
+            ),
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ConnectedButtonGroup(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                segment(
+                  first: true,
+                  label: Intl.message(Mode.rule.name),
+                  icon: Icons.rule_rounded,
+                  selected: mode == Mode.rule,
+                  onTap: () {
+                    if (mode != Mode.rule) _handleModeChange(ref, Mode.rule);
+                  },
+                ),
+                if (showGlobalMode)
+                  segment(
+                    label: Intl.message(Mode.global.name),
+                    icon: Icons.public_rounded,
+                    selected: mode == Mode.global,
+                    onTap: () {
+                      if (mode != Mode.global) {
+                        _handleModeChange(ref, Mode.global);
+                      }
+                    },
+                  ),
+                segment(
+                  last: true,
+                  label: 'TUN',
+                  icon: Icons.hub_outlined,
+                  selected: tunEnabled,
+                  exclusive: false,
+                  onTap: () => _handleTunToggle(context, ref, !tunEnabled),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _getModeDescription(mode, tunEnabled, context),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         );
       },
     );
   }
+
   String _getModeDescription(Mode mode, bool tunEnabled, BuildContext context) {
-    final tunStatus = tunEnabled ? ' | ${AppLocalizations.of(context).xboardTunEnabled}' : '';
+    final tunStatus = tunEnabled
+        ? ' | ${AppLocalizations.of(context).xboardTunEnabled}'
+        : '';
     switch (mode) {
       case Mode.rule:
         return '${AppLocalizations.of(context).xboardProxyModeRuleDescription}$tunStatus';
