@@ -60,6 +60,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $output = 'build/windows/${{ matrix.build_arch }}/runner/Release'
+          $expectedConfig = (Get-FileHash 'assets/config/xboard.yboard.yaml').Hash
+          $packagedConfig = Join-Path $output 'data/flutter_assets/assets/config/xboard.config.yaml'
+          if ((Get-FileHash $packagedConfig).Hash -ne $expectedConfig) {
+            throw 'The packaged bootstrap configuration differs from the release source'
+          }
+          $panel = Invoke-RestMethod -Uri 'https://xboard.admincloudai.com/api/v1/guest/comm/config' `
+            -UserAgent 'Lemon/2.6.1 (Panel check)' -TimeoutSec 20
+          if ($null -eq $panel.data) {
+            throw 'The production panel did not return its public configuration'
+          }
           foreach ($file in @('Flclash.exe', 'FlClashCore.exe', 'FlClashHelperService.exe')) {
             $stream = [IO.File]::OpenRead((Join-Path $output $file))
             try {
@@ -97,10 +107,10 @@ jobs:
             }
           }
           New-Item -ItemType Directory -Path artifacts | Out-Null
-          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/Lemon-2.6.1-stable-windows-${{ matrix.arch }}.zip'
+          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/Lemon-2.6.1-windows-${{ matrix.arch }}-release.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: Lemon-2.6.1-stable-windows-${{ matrix.arch }}
+          name: Lemon-2.6.1-windows-${{ matrix.arch }}-release
           path: artifacts/*.zip
           if-no-files-found: error
           retention-days: 7
