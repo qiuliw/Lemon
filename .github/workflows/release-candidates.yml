@@ -2,103 +2,12 @@ name: Lemon release candidates
 
 on:
   push:
-    branches: [build/lemon-2.6.1]
+    branches: [build/lemon-2.6.1-android]
 
 permissions:
   contents: read
 
 jobs:
-  windows:
-    name: Windows ${{ matrix.arch }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 38
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: windows-2025
-            arch: amd64
-            build_arch: x64
-            rust_arch: x86_64-pc-windows-msvc
-            pe_machine: 34404
-          - runner: windows-11-arm
-            arch: arm64
-            build_arch: arm64
-            rust_arch: aarch64-pc-windows-msvc
-            pe_machine: 43620
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v6
-        with:
-          go-version: '1.27.3'
-          cache-dependency-path: core/go.sum
-      - name: Set up native Flutter
-        shell: pwsh
-        run: |
-          $flutter = Join-Path $env:RUNNER_TEMP 'flutter'
-          git clone --branch 3.47.4 --depth 1 https://github.com/flutter/flutter.git $flutter
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          "$flutter\bin" >> $env:GITHUB_PATH
-          & "$flutter\bin\flutter.bat" precache --windows
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Set up Rust
-        shell: pwsh
-        run: |
-          if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) {
-            $hostArch = if ('${{ matrix.arch }}' -eq 'arm64') { 'aarch64' } else { 'x86_64' }
-            $bootstrap = Join-Path $env:RUNNER_TEMP 'rustup-init.exe'
-            Invoke-WebRequest "https://win.rustup.rs/$hostArch" -OutFile $bootstrap
-            & $bootstrap -y --profile minimal --default-host '${{ matrix.rust_arch }}'
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            "$env:USERPROFILE\.cargo\bin" >> $env:GITHUB_PATH
-          }
-          else {
-            rustup toolchain install stable --profile minimal
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-      - name: Build application and core
-        shell: pwsh
-        run: |
-          Copy-Item assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
-          flutter pub get --enforce-lockfile
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dart setup.dart windows --arch '${{ matrix.arch }}' --out core
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $core = 'libclash/windows/FlClashCore.exe'
-          $env:TOKEN = (Get-FileHash $core -Algorithm SHA256).Hash.ToLowerInvariant()
-          rustup target add '${{ matrix.rust_arch }}'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo build --manifest-path services/helper/Cargo.toml --target '${{ matrix.rust_arch }}' --release --features windows-service
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item 'services/helper/target/${{ matrix.rust_arch }}/release/helper.exe' 'libclash/windows/FlClashHelperService.exe'
-          flutter build windows --release --no-pub --dart-define="CORE_SHA256=$env:TOKEN"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-          $output = 'build/windows/${{ matrix.build_arch }}/runner/Release'
-          foreach ($file in @('Flclash.exe', 'FlClashCore.exe', 'FlClashHelperService.exe')) {
-            $stream = [IO.File]::OpenRead((Join-Path $output $file))
-            try {
-              $reader = [IO.BinaryReader]::new($stream)
-              $stream.Position = 60
-              $stream.Position = $reader.ReadInt32() + 4
-              $machine = $reader.ReadUInt16()
-              if ($machine -ne ${{ matrix.pe_machine }}) {
-                throw "Incorrect architecture for $file ($machine)"
-              }
-            }
-            finally {
-              $stream.Dispose()
-            }
-          }
-          New-Item -ItemType Directory -Path artifacts | Out-Null
-          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/Lemon-2.6.1-windows-${{ matrix.arch }}.zip'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Lemon-2.6.1-windows-${{ matrix.arch }}
-          path: artifacts/*.zip
-          if-no-files-found: error
-          retention-days: 7
-
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 38
@@ -108,6 +17,7 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
+      - uses: android-actions/setup-android@v3
       - uses: actions/setup-go@v6
         with:
           go-version: '1.27.3'
@@ -121,7 +31,7 @@ jobs:
           cp assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
           flutter pub get --enforce-lockfile
           sdkmanager 'platforms;android-35' 'ndk;28.0.13004108'
-          export ANDROID_NDK="$ANDROID_SDK_ROOT/ndk/28.0.13004108"
+          export ANDROID_NDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/28.0.13004108"
           dart setup.dart android --arch arm64 --out core
           flutter build apk --release --no-pub --target-platform android-arm64
           mkdir artifacts
