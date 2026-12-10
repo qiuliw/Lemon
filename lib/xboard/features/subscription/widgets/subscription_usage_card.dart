@@ -43,7 +43,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
             status.type == SubscriptionStatusType.notLoggedIn)) {
       return prism.Card(
         radius: 20,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        padding: const EdgeInsets.fromLTRB(22, 14, 22, 22),
         inert: true,
         child: _buildUsage(context, ref, labels, usage, userState.isLoading),
       );
