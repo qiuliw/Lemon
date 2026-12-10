@@ -268,7 +268,7 @@ class ApplicationState extends ConsumerState<Application> {
               },
               routerConfig: _buildRouter(userState),
               scrollBehavior: BaseScrollBehavior(),
-              title: appName,
+              title: appDisplayName,
               locale: utils.getLocaleForString(locale),
               supportedLocales: AppLocalizations.delegate.supportedLocales,
               themeMode: themeProps.themeMode,
