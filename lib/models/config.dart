@@ -274,6 +274,10 @@ class Config with _$Config {
         }
       }
     } catch (_) {}
+    final currentProfileId = json["currentProfileId"];
+    if (currentProfileId is int) {
+      json = {...json, "currentProfileId": currentProfileId.toString()};
+    }
     final hotKeys = json["hotKeyActions"];
     if (hotKeys is! List) {
       return Config.fromJson(json);
