@@ -34,6 +34,7 @@ class Window {
     final windowHeight = props.height > maxHeight ? maxHeight : props.height.toDouble();
     
     WindowOptions windowOptions = WindowOptions(
+      title: "米粒AI加速器",
       size: Size(windowWidth, windowHeight),
       minimumSize: Size(windowWidth, windowHeight), // 固定最小尺寸等于窗口尺寸
       maximumSize: Size(windowWidth, windowHeight), // 固定最大尺寸等于窗口尺寸，禁用调整大小
