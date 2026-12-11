@@ -521,6 +521,8 @@
   "xboardOneTimePayment": "一回払い",
   "xboardBuyoutPlan": "買い切りプラン",
   "xboardPleaseSelectPaymentPeriod": "支払い期間を選択してください",
+  "xboardIpCountry": "IP の国・地域",
+  "xboardSelectIpCountry": "国・地域を選択してください",
   "xboardOrderCreationFailed": "注文作成に失敗しました",
   "xboardPaymentSuccess": "支払い成功",
   "xboardPaymentCancelled": "支払いがキャンセルされました",
