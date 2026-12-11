@@ -3,6 +3,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/xboard/domain/domain.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/subscription/providers/xboard_subscription_provider.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'plan_purchase_page.dart';
 import '../widgets/plan_description_widget.dart';
 import 'package:flutter/material.dart';
@@ -191,10 +192,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
     );
   }
   void _navigateToPurchase(DomainPlan plan) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = screenWidth > 768;
-    
-    if (isDesktop) {
+    if (isLemonDesktop(Theme.of(context).platform)) {
       // 桌面端：内嵌显示
       setState(() {
         _selectedPlan = plan;
@@ -210,18 +208,13 @@ class _PlansViewState extends ConsumerState<PlansView> {
   }
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = screenWidth > 768;
+    final isDesktop = isLemonDesktop(Theme.of(context).platform);
     
     final scaffold = Scaffold(
       appBar: _selectedPlan != null && isDesktop
           // 桌面端购买页面：显示返回按钮的 AppBar
           ? AppBar(
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: _backToPlans,
-                tooltip: '返回',
-              ),
+              leading: BackButton(onPressed: _backToPlans),
               title: Text(appLocalizations.xboardPurchaseSubscription),
               elevation: 0,
               scrolledUnderElevation: 1,
