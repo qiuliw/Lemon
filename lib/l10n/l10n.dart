@@ -6824,6 +6824,26 @@ class AppLocalizations {
     );
   }
 
+  /// `WeChat support`
+  String get wechatSupport {
+    return Intl.message(
+      'WeChat support',
+      name: 'wechatSupport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Scan with WeChat to add support.`
+  String get wechatSupportScan {
+    return Intl.message(
+      'Scan with WeChat to add support.',
+      name: 'wechatSupportScan',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Successfully connected to support system`
   String get onlineSupportConnected {
     return Intl.message(

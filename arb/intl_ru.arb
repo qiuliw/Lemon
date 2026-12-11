@@ -756,6 +756,8 @@
   },
   "updateCheckServerTemporarilyUnavailable": "Сервер временно недоступен, попробуйте позже",
   "onlineSupportTitle": "Онлайн поддержка",
+  "wechatSupport": "Поддержка в WeChat",
+  "wechatSupportScan": "Отсканируйте код в WeChat, чтобы добавить поддержку.",
   "onlineSupportConnected": "Успешно подключено к системе поддержки",
   "onlineSupportConnecting": "Подключение...",
   "onlineSupportDisconnected": "Отключено",

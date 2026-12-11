@@ -756,6 +756,8 @@
   },
   "updateCheckServerTemporarilyUnavailable": "サーバーが一時的に利用できません。しばらくしてから再試行してください",
   "onlineSupportTitle": "オンラインサポート",
+  "wechatSupport": "WeChat サポート",
+  "wechatSupportScan": "WeChat でコードを読み取り、サポートを追加してください。",
   "onlineSupportConnected": "サポートシステムに正常に接続しました",
   "onlineSupportConnecting": "接続中...",
   "onlineSupportDisconnected": "切断されました",
