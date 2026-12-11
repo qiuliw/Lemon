@@ -1,9 +1,17 @@
+import 'dart:async';
+
+import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_yboard_sdk/flutter_yboard_sdk.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+final realNameApiProvider = Provider<RealNameApi>(
+  (ref) => XBoardSDK.instance.realName,
+);
 
 /// 支付宝实名认证页
 class RealNamePage extends ConsumerStatefulWidget {
@@ -21,6 +29,9 @@ class _RealNamePageState extends ConsumerState<RealNamePage> {
   bool _loading = true;
   bool _submitting = false;
   bool _awaitingVerification = false;
+  Uri? _desktopAuthUrl;
+  Timer? _poll;
+  Future<void>? _statusCheck;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -36,24 +47,31 @@ class _RealNamePageState extends ConsumerState<RealNamePage> {
 
   @override
   void dispose() {
+    _poll?.cancel();
     _lifecycle.dispose();
     _nameController.dispose();
     _certController.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _load() =>
+      _statusCheck ??= _loadStatus().whenComplete(() => _statusCheck = null);
+
+  Future<void> _loadStatus() async {
+    if (_desktopAuthUrl == null) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
-      final status = await XBoardSDK.instance.realName.getStatus();
+      final status = await ref.read(realNameApiProvider).getStatus();
       if (!mounted) return;
       final justVerified = _status?.verified == false && status.verified;
       setState(() {
         _status = status;
-        if (status.verified) _awaitingVerification = false;
+        _error = null;
+        if (status.verified || !status.required) _stopWaiting();
         _loading = false;
       });
       if (justVerified) {
@@ -66,6 +84,27 @@ class _RealNamePageState extends ConsumerState<RealNamePage> {
         _loading = false;
       });
     }
+  }
+
+  void _stopWaiting() {
+    _poll?.cancel();
+    _desktopAuthUrl = null;
+    _awaitingVerification = false;
+  }
+
+  void _schedulePoll(Uri url, DateTime deadline) {
+    _poll = Timer(const Duration(seconds: 3), () async {
+      if (!mounted || _desktopAuthUrl != url) return;
+      if (!DateTime.now().isBefore(deadline)) {
+        setState(() {
+          _stopWaiting();
+          _error = '认证等待超时，请重新发起';
+        });
+        return;
+      }
+      await _load();
+      if (mounted && _desktopAuthUrl == url) _schedulePoll(url, deadline);
+    });
   }
 
   Future<void> _submit() async {
@@ -81,10 +120,10 @@ class _RealNamePageState extends ConsumerState<RealNamePage> {
       _error = null;
     });
     try {
-      final result = await XBoardSDK.instance.realName.preconsult(
-        realName: realName,
-        certNo: certNo,
-      );
+      final result = await ref.read(realNameApiProvider).preconsult(
+            realName: realName,
+            certNo: certNo,
+          );
       if (!mounted) return;
       if (result.verified) {
         _certController.clear();
@@ -101,6 +140,12 @@ class _RealNamePageState extends ConsumerState<RealNamePage> {
       }
       _awaitingVerification = true;
       _certController.clear();
+      if (system.isDesktop) {
+        setState(() => _desktopAuthUrl = uri);
+        _schedulePoll(uri, DateTime.now().add(const Duration(minutes: 10)));
+        return;
+      }
+
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!ok) {
         throw Exception('无法打开支付宝认证页');
@@ -155,7 +200,30 @@ class _RealNamePageState extends ConsumerState<RealNamePage> {
                     const SizedBox(height: 8),
                     Text('证件：${_status!.idNumberMask}'),
                   ],
-                  if (_status?.required == true &&
+                  if (_desktopAuthUrl case final url?) ...[
+                    const SizedBox(height: 24),
+                    const Center(child: Text('请用手机支付宝扫一扫')),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: QrImageView(
+                        data: url.toString(),
+                        size: 220,
+                        backgroundColor: Colors.white,
+                        semanticsLabel: '支付宝实名认证二维码',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Center(child: Text('等待认证结果…')),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => setState(() {
+                          _stopWaiting();
+                          _error = null;
+                        }),
+                        child: const Text('重新发起认证'),
+                      ),
+                    ),
+                  ] else if (_status?.required == true &&
                       _status?.verified != true) ...[
                     const SizedBox(height: 24),
                     TextField(
