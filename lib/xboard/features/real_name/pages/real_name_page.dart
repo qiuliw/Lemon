@@ -1,4 +1,5 @@
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_yboard_sdk/flutter_yboard_sdk.dart';
@@ -147,8 +148,8 @@ class _RealNamePageState extends ConsumerState<RealNamePage> {
                       status.verified
                           ? '已完成实名认证'
                           : status.required
-                          ? '尚未完成实名认证'
-                          : '当前面板未开启实名认证',
+                              ? '尚未完成实名认证'
+                              : '当前面板未开启实名认证',
                     ),
                   if (_status?.idNumberMask != null) ...[
                     const SizedBox(height: 8),
@@ -178,6 +179,10 @@ class _RealNamePageState extends ConsumerState<RealNamePage> {
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: _submitting ? null : _submit,
+                      clipBehavior: Clip.antiAlias,
+                      style: const ButtonStyle(
+                        backgroundBuilder: crystallineButtonBackground,
+                      ),
                       child: Text(_submitting ? '提交中…' : '去支付宝认证'),
                     ),
                   ],
