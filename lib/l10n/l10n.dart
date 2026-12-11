@@ -4164,6 +4164,26 @@ class AppLocalizations {
     );
   }
 
+  /// `IP location`
+  String get xboardIpCountry {
+    return Intl.message(
+      'IP location',
+      name: 'xboardIpCountry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a country or region`
+  String get xboardSelectIpCountry {
+    return Intl.message(
+      'Choose a country or region',
+      name: 'xboardSelectIpCountry',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Order creation failed`
   String get xboardOrderCreationFailed {
     return Intl.message(

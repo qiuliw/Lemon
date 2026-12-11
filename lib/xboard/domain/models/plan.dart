@@ -26,6 +26,8 @@ class DomainPlan with _$DomainPlan {
     
     /// 标签列表
     @Default([]) List<String> tags,
+
+    @Default({}) Map<String, String> ipCountries,
     
     /// 速度限制（Mbps）
     int? speedLimit,

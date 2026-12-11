@@ -1352,6 +1352,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Invalid response format from server",
     ),
     "xboardInviteCode": MessageLookupByLibrary.simpleMessage("Invite Code"),
+    "xboardIpCountry": MessageLookupByLibrary.simpleMessage("IP location"),
     "xboardKeepSubscriptionLinkSafe": MessageLookupByLibrary.simpleMessage(
       "Please keep your subscription link safe and don\'t share with others",
     ),
@@ -1582,6 +1583,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "xboardRunningTime": m34,
     "xboardSecureEncryption": MessageLookupByLibrary.simpleMessage(
       "Secure encryption",
+    ),
+    "xboardSelectIpCountry": MessageLookupByLibrary.simpleMessage(
+      "Choose a country or region",
     ),
     "xboardSelectPaymentMethod": MessageLookupByLibrary.simpleMessage(
       "Select payment method",

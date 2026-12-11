@@ -522,6 +522,8 @@
   "xboardOneTimePayment": "One-time",
   "xboardBuyoutPlan": "Buyout plan",
   "xboardPleaseSelectPaymentPeriod": "Please select payment period",
+  "xboardIpCountry": "IP location",
+  "xboardSelectIpCountry": "Choose a country or region",
   "xboardOrderCreationFailed": "Order creation failed",
   "xboardPaymentSuccess": "Payment successful",
   "xboardPaymentCancelled": "Payment cancelled",

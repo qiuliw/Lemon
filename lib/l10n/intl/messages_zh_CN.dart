@@ -335,8 +335,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "invite": MessageLookupByLibrary.simpleMessage("邀请"),
     "inviteCode": MessageLookupByLibrary.simpleMessage("邀请码"),
     "inviteCodeGenFailed": MessageLookupByLibrary.simpleMessage("邀请码生成失败"),
+    "inviteCodeIncorrect": MessageLookupByLibrary.simpleMessage(
+      "邀请码可能不正确，请检查后重新输入",
+    ),
     "inviteCodeOptional": MessageLookupByLibrary.simpleMessage("邀请码（可选）"),
-    "inviteCodeIncorrect": MessageLookupByLibrary.simpleMessage("邀请码可能不正确，请检查后重新输入"),
     "inviteCodeRequired": MessageLookupByLibrary.simpleMessage("需要邀请码"),
     "inviteCodeRequiredMessage": MessageLookupByLibrary.simpleMessage(
       "注册需要邀请码，请联系已注册用户获取邀请码后再进行注册。",
@@ -940,6 +942,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "服务器返回数据格式错误",
     ),
     "xboardInviteCode": MessageLookupByLibrary.simpleMessage("邀请码"),
+    "xboardIpCountry": MessageLookupByLibrary.simpleMessage("IP 所在国家或地区"),
     "xboardKeepSubscriptionLinkSafe": MessageLookupByLibrary.simpleMessage(
       "请妥善保管您的订阅链接，不要分享给他人",
     ),
@@ -1097,6 +1100,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "xboardRunningTime": m34,
     "xboardSecureEncryption": MessageLookupByLibrary.simpleMessage("安全加密"),
+    "xboardSelectIpCountry": MessageLookupByLibrary.simpleMessage("请选择国家或地区"),
     "xboardSelectPaymentMethod": MessageLookupByLibrary.simpleMessage("选择支付方式"),
     "xboardSelectPaymentPeriod": MessageLookupByLibrary.simpleMessage("选择购买周期"),
     "xboardSelectPeriod": MessageLookupByLibrary.simpleMessage("请选择购买周期"),

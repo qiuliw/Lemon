@@ -45,6 +45,7 @@ class PlanPurchasePage extends ConsumerStatefulWidget {
 class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
   // 周期选择
   String? _selectedPeriod;
+  String? _selectedCountry;
 
   // 优惠券相关
   final _couponController = TextEditingController();
@@ -64,6 +65,9 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
   @override
   void initState() {
     super.initState();
+    if (widget.plan.ipCountries.length == 1) {
+      _selectedCountry = widget.plan.ipCountries.keys.single;
+    }
     // 确保 PaymentProvider 被初始化，以便开始加载支付方式
     ref.read(xboardPaymentProvider);
     
@@ -295,6 +299,11 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
       return;
     }
 
+    if (widget.plan.ipCountries.isNotEmpty && _selectedCountry == null) {
+      XBoardNotification.showError(AppLocalizations.of(context).xboardSelectIpCountry);
+      return;
+    }
+
     try {
       String? tradeNo;
       _logger.debug('[购买] 开始购买流程，套餐ID: ${widget.plan.id}, 周期: $_selectedPeriod');
@@ -314,6 +323,7 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
         planId: widget.plan.id,
         period: _selectedPeriod!,
         couponCode: _couponCode,
+        ipCountry: _selectedCountry,
       );
 
       if (tradeNo == null) {
@@ -586,6 +596,26 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
               // 套餐信息卡片
               PlanHeaderCard(plan: widget.plan),
               const SizedBox(height: 20),
+
+              if (widget.plan.ipCountries.isNotEmpty) ...[
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedCountry,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).xboardIpCountry,
+                    border: const OutlineInputBorder(),
+                  ),
+                  hint: Text(AppLocalizations.of(context).xboardSelectIpCountry),
+                  items: widget.plan.ipCountries.entries
+                      .map((country) => DropdownMenuItem(
+                            value: country.key,
+                            child: Text(country.value),
+                          ))
+                      .toList(),
+                  onChanged: (country) => setState(() => _selectedCountry = country),
+                ),
+                const SizedBox(height: 20),
+              ],
 
               // 周期选择器
               PeriodSelector(

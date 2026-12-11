@@ -137,6 +137,7 @@ class XBoardPaymentNotifier extends Notifier<void> {
     required int planId,
     required String period,
     String? couponCode,
+    String? ipCountry,
   }) async {
     final userAuthState = ref.read(xboardUserAuthProvider);
     if (!userAuthState.isAuthenticated) {
@@ -157,6 +158,7 @@ class XBoardPaymentNotifier extends Notifier<void> {
         planId,
         period,
         couponCode: couponCode,
+        ipCountry: ipCountry,
       );
       if (tradeNo != null && tradeNo.isNotEmpty) {
         ref.read(paymentProcessStateProvider.notifier).state = PaymentProcessState(

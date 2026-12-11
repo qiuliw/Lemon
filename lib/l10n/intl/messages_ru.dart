@@ -1131,6 +1131,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Неверный формат ответа от сервера",
     ),
     "xboardInviteCode": MessageLookupByLibrary.simpleMessage("Код приглашения"),
+    "xboardIpCountry": MessageLookupByLibrary.simpleMessage(
+      "Страна или регион IP",
+    ),
     "xboardKeepSubscriptionLinkSafe": MessageLookupByLibrary.simpleMessage(
       "Храните ссылку на подписку в безопасности и не делитесь ею с другими",
     ),
@@ -1366,6 +1369,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "xboardRunningTime": m34,
     "xboardSecureEncryption": MessageLookupByLibrary.simpleMessage(
       "Безопасное шифрование",
+    ),
+    "xboardSelectIpCountry": MessageLookupByLibrary.simpleMessage(
+      "Выберите страну или регион",
     ),
     "xboardSelectPaymentPeriod": MessageLookupByLibrary.simpleMessage(
       "Выберите период оплаты",
