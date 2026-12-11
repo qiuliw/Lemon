@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:fl_clash/xboard/utils/xboard_notification.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +12,7 @@ import 'package:fl_clash/xboard/core/core.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/payment/providers/xboard_payment_provider.dart';
 import 'package:fl_clash/xboard/features/real_name/real_name_required.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import '../widgets/payment_waiting_overlay.dart';
 import '../widgets/payment_method_selector_dialog.dart';
 import '../widgets/plan_header_card.dart';
@@ -579,9 +579,6 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
   Widget build(BuildContext context) {
     final periods = _getAvailablePeriods(context);
     final currentPrice = _getCurrentPrice();
-    // 用于判断平台类型
-    final isPlatformDesktop = Platform.isLinux || Platform.isWindows || Platform.isMacOS;
-
     final content = Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -716,9 +713,11 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
       return content;
     }
 
-    // 移动端全屏或独立页面：带 AppBar 的 Scaffold
     return Scaffold(
-      appBar: isPlatformDesktop ? null : AppBar(
+      appBar: AppBar(
+        leading: isLemonDesktop(Theme.of(context).platform)
+            ? BackButton(onPressed: () => context.go('/plans'))
+            : null,
         title: Text(AppLocalizations.of(context).xboardPurchaseSubscription),
       ),
       body: content,
