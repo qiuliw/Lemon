@@ -274,7 +274,19 @@ class Config with _$Config {
         }
       }
     } catch (_) {}
-    return Config.fromJson(json);
+    final currentProfileId = json["currentProfileId"];
+    if (currentProfileId is int) {
+      json = {...json, "currentProfileId": currentProfileId.toString()};
+    }
+    final hotKeys = json["hotKeyActions"];
+    if (hotKeys is! List) {
+      return Config.fromJson(json);
+    }
+    final supportedActions = {for (final action in HotAction.values) action.name};
+    final compatibleHotKeys = hotKeys.where((binding) {
+      return binding is Map && supportedActions.contains(binding["action"]);
+    }).toList();
+    return Config.fromJson({...json, "hotKeyActions": compatibleHotKeys});
   }
 }
 
