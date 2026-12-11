@@ -521,6 +521,8 @@
   "xboardOneTimePayment": "Однократно",
   "xboardBuyoutPlan": "План выкупа",
   "xboardPleaseSelectPaymentPeriod": "Выберите период оплаты",
+  "xboardIpCountry": "Страна или регион IP",
+  "xboardSelectIpCountry": "Выберите страну или регион",
   "xboardOrderCreationFailed": "Создание заказа не удалось",
   "xboardPaymentSuccess": "Платёж успешен",
   "xboardPaymentCancelled": "Платёж отменён",

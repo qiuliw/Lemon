@@ -833,8 +833,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "xboardInvalidResponseFormat": MessageLookupByLibrary.simpleMessage(
       "サーバーからの無効なレスポンス形式",
     ),
-    "inviteCodeIncorrect": MessageLookupByLibrary.simpleMessage("招待コードが正しくない可能性があります。確認して再入力してください"),
     "xboardInviteCode": MessageLookupByLibrary.simpleMessage("招待コード"),
+    "xboardIpCountry": MessageLookupByLibrary.simpleMessage("IP の国・地域"),
     "xboardKeepSubscriptionLinkSafe": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションリンクを安全に保管し、他人と共有しないでください",
     ),
@@ -1022,6 +1022,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "xboardRunningTime": m34,
     "xboardSecureEncryption": MessageLookupByLibrary.simpleMessage("セキュア暗号化"),
+    "xboardSelectIpCountry": MessageLookupByLibrary.simpleMessage(
+      "国・地域を選択してください",
+    ),
     "xboardSelectPaymentPeriod": MessageLookupByLibrary.simpleMessage(
       "支払い期間を選択",
     ),

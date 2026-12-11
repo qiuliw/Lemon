@@ -525,6 +525,8 @@
   "xboardOneTimePayment": "一次性",
   "xboardBuyoutPlan": "买断制",
   "xboardPleaseSelectPaymentPeriod": "请选择购买周期",
+  "xboardIpCountry": "IP 所在国家或地区",
+  "xboardSelectIpCountry": "请选择国家或地区",
   "xboardOrderCreationFailed": "创建订单失败",
   "xboardPaymentSuccess": "支付成功",
   "xboardPaymentCancelled": "支付已取消",

@@ -134,6 +134,7 @@ DomainPlan _mapPlan(PlanModel plan) {
     transferQuota: plan.transferEnable.toInt(),
     description: plan.content,
     tags: plan.tags ?? [],
+    ipCountries: plan.ipCountries,
     speedLimit: plan.speedLimit,
     deviceLimit: plan.deviceLimit,
     isVisible: plan.show,
