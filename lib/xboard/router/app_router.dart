@@ -1,11 +1,34 @@
-/// XBoard 应用路由系统
-/// 
-/// 基于 go_router 实现的类型安全、声明式路由系统
-/// - 支持桌面端和移动端适配
-/// - 支持嵌套路由
-/// - 自动处理返回按钮
-/// - URL 路由支持
+import 'package:fl_clash/state.dart';
+import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'routes.dart';
 
 export 'routes.dart';
 export 'shell_layout.dart';
 
+final appRouterProvider = Provider.autoDispose<GoRouter>((ref) {
+  final router = GoRouter(
+    navigatorKey: globalState.navigatorKey,
+    initialLocation: '/',
+    routes: routes,
+    redirect: (context, state) {
+      final auth = ref.read(xboardUserProvider);
+      final isLoginPage = state.uri.path == '/login';
+
+      if (!auth.isInitialized) return '/loading';
+      if (!auth.isAuthenticated && !isLoginPage) return '/login';
+      if (auth.isAuthenticated && isLoginPage) return '/';
+      return null;
+    },
+  );
+
+  ref.listen(
+    xboardUserProvider
+        .select((auth) => (auth.isInitialized, auth.isAuthenticated)),
+    (previous, next) => router.refresh(),
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

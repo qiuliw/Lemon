@@ -12,7 +12,6 @@ import 'package:fl_clash/state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'controller.dart';
 import 'xboard/xboard.dart';
@@ -107,18 +106,9 @@ class ApplicationState extends ConsumerState<Application> {
         final userNotifier = ref.read(xboardUserProvider.notifier);
         await userNotifier.quickAuth();
         
-        // 强制刷新UI，确保路由能够响应最新的认证状态
-        if (mounted) {
-          setState(() {});
-        }
-        
         debugPrint('[Application] 快速认证检查完成');
       } catch (e) {
         debugPrint('[Application] 快速认证检查失败: $e');
-        // 即使认证检查失败，也要确保UI能正常显示
-        if (mounted) {
-          setState(() {});
-        }
       }
     });
   }
@@ -243,7 +233,6 @@ class ApplicationState extends ConsumerState<Application> {
             final locale =
                 ref.watch(appSettingProvider.select((state) => state.locale));
             final themeProps = ref.watch(themeSettingProvider);
-            final userState = ref.watch(xboardUserProvider);
             final useDefaultAccent = usesDefaultLemonAccent(themeProps.primaryColor);
             ColorScheme colors(Brightness brightness) => lemonColorScheme(
               ref.watch(genColorSchemeProvider(brightness)),
@@ -266,7 +255,7 @@ class ApplicationState extends ConsumerState<Application> {
                   ),
                 );
               },
-              routerConfig: _buildRouter(userState),
+              routerConfig: ref.watch(xboard_router.appRouterProvider),
               scrollBehavior: BaseScrollBehavior(),
               title: appDisplayName,
               locale: utils.getLocaleForString(locale),
@@ -284,37 +273,6 @@ class ApplicationState extends ConsumerState<Application> {
           },
         ),
       ),
-    );
-  }
-
-  // 构建带认证重定向的路由器
-  GoRouter _buildRouter(UserAuthState userState) {
-    return GoRouter(
-      navigatorKey: globalState.navigatorKey,
-      initialLocation: '/',
-      routes: xboard_router.routes,
-      redirect: (context, state) {
-        final isAuthenticated = userState.isAuthenticated;
-        final isInitialized = userState.isInitialized;
-        final isLoginPage = state.uri.path == '/login';
-
-        // 初始化中，显示加载页面
-        if (!isInitialized) {
-          return '/loading';
-        }
-
-        // 未认证且不在登录页，跳转到登录页
-        if (!isAuthenticated && !isLoginPage) {
-          return '/login';
-        }
-
-        // 已认证且在登录页，跳转到首页
-        if (isAuthenticated && isLoginPage) {
-          return '/';
-        }
-
-        return null; // 不重定向
-      },
     );
   }
 
@@ -343,6 +301,3 @@ class ApplicationState extends ConsumerState<Application> {
     super.dispose();
   }
 }
-
-// ✅ 旧的 _AppHomeRouter 已被 go_router 替代
-// go_router 通过 redirect 函数自动处理认证重定向
