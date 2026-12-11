@@ -2,7 +2,7 @@ name: Lemon release candidates
 
 on:
   push:
-    branches: [build/mili-265-packages]
+    branches: [build/mili-265-config-compat]
 
 permissions:
   contents: read
