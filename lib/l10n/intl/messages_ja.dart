@@ -690,6 +690,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "vpnTip": MessageLookupByLibrary.simpleMessage("変更はVPN再起動後に有効"),
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV設定"),
+    "wechatSupport": MessageLookupByLibrary.simpleMessage("WeChat サポート"),
+    "wechatSupportScan": MessageLookupByLibrary.simpleMessage(
+      "WeChat でコードを読み取り、サポートを追加してください。",
+    ),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("ホワイトリストモード"),
     "xboard24HourCustomerService": MessageLookupByLibrary.simpleMessage(
       "24時間カスタマーサービスサポート",

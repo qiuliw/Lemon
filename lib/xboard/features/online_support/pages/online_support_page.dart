@@ -203,12 +203,38 @@ class _OnlineSupportPageState extends ConsumerState<OnlineSupportPage> {
       ),
       body: Column(
         children: [
+          if (chatState.isLoading || chatState.messages.isNotEmpty)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                icon: const Icon(Icons.qr_code),
+                label: Text(appLocalizations.wechatSupport),
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    scrollable: true,
+                    content: const _WeChatSupportQr(),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(appLocalizations.close),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           // 消息列表
           Expanded(
             child: chatState.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : chatState.messages.isEmpty
-                    ? Center(child: Text(appLocalizations.onlineSupportNoMessages))
+                    ? const Center(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.all(16),
+                          child: _WeChatSupportQr(),
+                        ),
+                      )
                     : CustomScrollView(
                         controller: scrollController,
                         // 反转滚动视图，使最新消息在底部
@@ -361,5 +387,37 @@ class _OnlineSupportPageState extends ConsumerState<OnlineSupportPage> {
         child: scaffold,
       );
     }
+  }
+}
+
+class _WeChatSupportQr extends StatelessWidget {
+  const _WeChatSupportQr();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 216,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            appLocalizations.wechatSupport,
+            style: Theme.of(context).textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          Image.asset(
+            'assets/images/wechat-support.jpg',
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            appLocalizations.wechatSupportScan,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
   }
 }

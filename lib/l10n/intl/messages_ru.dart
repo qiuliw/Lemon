@@ -933,6 +933,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage(
       "Конфигурация WebDAV",
     ),
+    "wechatSupport": MessageLookupByLibrary.simpleMessage("Поддержка в WeChat"),
+    "wechatSupportScan": MessageLookupByLibrary.simpleMessage(
+      "Отсканируйте код в WeChat, чтобы добавить поддержку.",
+    ),
     "whitelistMode": MessageLookupByLibrary.simpleMessage(
       "Режим белого списка",
     ),

@@ -986,6 +986,8 @@
   },
   "updateCheckServerTemporarilyUnavailable": "服务器暂时不可用，请稍后重试",
   "onlineSupportTitle": "在线客服",
+  "wechatSupport": "微信客服",
+  "wechatSupportScan": "用微信扫码添加客服。",
   "onlineSupportConnected": "成功连接客服系统",
   "onlineSupportConnecting": "连接中...",
   "onlineSupportDisconnected": "已断开",

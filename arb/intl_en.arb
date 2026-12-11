@@ -1018,6 +1018,8 @@
   },
   "updateCheckServerTemporarilyUnavailable": "Server temporarily unavailable, please try again later",
   "onlineSupportTitle": "Online Support",
+  "wechatSupport": "WeChat support",
+  "wechatSupportScan": "Scan with WeChat to add support.",
   "onlineSupportConnected": "Successfully connected to support system",
   "onlineSupportConnecting": "Connecting...",
   "onlineSupportDisconnected": "Disconnected",
