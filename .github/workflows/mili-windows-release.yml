@@ -2,7 +2,7 @@ name: Lemon release candidates
 
 on:
   push:
-    branches: [build/mili-264-packages]
+    branches: [build/mili-264-windows-arm64-retry]
 
 permissions:
   contents: read
@@ -17,11 +17,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: windows-2025
-            arch: amd64
-            build_arch: x64
-            rust_arch: x86_64-pc-windows-msvc
-            pe_machine: 34404
           - runner: windows-11-arm
             arch: arm64
             build_arch: arm64
@@ -79,7 +74,7 @@ jobs:
             throw 'The packaged application icon differs from the release artwork'
           }
           $panel = Invoke-RestMethod -Uri 'https://www.wafvpn.com/api/v1/guest/comm/config' `
-            -UserAgent 'Lemon/2.6.1 (Panel check)' -TimeoutSec 20
+            -UserAgent 'Lemon/2.6.1 (Panel check)' -TimeoutSec 20 -MaximumRetryCount 4 -RetryIntervalSec 5
           if ($null -eq $panel.data) {
             throw 'The production panel did not return its public configuration'
           }
