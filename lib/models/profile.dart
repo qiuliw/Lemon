@@ -63,10 +63,9 @@ class Profile with _$Profile {
     bool isUpdating,
   }) = _Profile;
 
-  factory Profile.fromJson(Map<String, Object?> json) {
-    final id = json['id'];
-    return _$ProfileFromJson(id is int ? {...json, 'id': id.toString()} : json);
-  }
+  factory Profile.fromJson(Map<String, Object?> json) => _$ProfileFromJson(
+        json['id'] is int ? {...json, 'id': json['id'].toString()} : json,
+      );
 
   factory Profile.normal({
     String? label,
