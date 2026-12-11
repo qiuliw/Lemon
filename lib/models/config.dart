@@ -274,15 +274,7 @@ class Config with _$Config {
         }
       }
     } catch (_) {}
-    final hotKeys = json["hotKeyActions"];
-    if (hotKeys is! List) {
-      return Config.fromJson(json);
-    }
-    final supportedActions = {for (final action in HotAction.values) action.name};
-    final compatibleHotKeys = hotKeys.where((binding) {
-      return binding is Map && supportedActions.contains(binding["action"]);
-    }).toList();
-    return Config.fromJson({...json, "hotKeyActions": compatibleHotKeys});
+    return Config.fromJson(json);
   }
 }
 
