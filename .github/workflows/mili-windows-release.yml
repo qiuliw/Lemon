@@ -1,8 +1,8 @@
-name: Lemon release candidates
+name: Mili desktop release candidates
 
 on:
   push:
-    branches: [build/mili-266-country]
+    branches: [build/mili-267-desktop]
 
 permissions:
   contents: read
@@ -103,7 +103,19 @@ jobs:
             if ($process.MainWindowHandle -eq 0) {
               throw 'Lemon did not render a main window'
             }
-            Write-Host 'The final Windows archive rendered its startup window.'
+            Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class MiliWindowStyle {
+              [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+              public static extern int GetWindowLong(IntPtr hWnd, int index);
+          }
+          '@
+            $style = [MiliWindowStyle]::GetWindowLong($process.MainWindowHandle, -16)
+            if (($style -band 0x00040000) -eq 0) {
+              throw 'The startup window has no resizable frame'
+            }
+            Write-Host 'The final Windows archive rendered a resizable startup window.'
           }
           finally {
             if (-not $process.HasExited) {
@@ -111,10 +123,10 @@ jobs:
             }
           }
           New-Item -ItemType Directory -Path artifacts | Out-Null
-          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/mili-2.6.6-windows-${{ matrix.arch }}.zip'
+          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/mili-2.6.7-windows-${{ matrix.arch }}.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.6-windows-${{ matrix.arch }}
+          name: mili-2.6.7-windows-${{ matrix.arch }}
           path: artifacts/*.zip
           if-no-files-found: error
           retention-days: 7
