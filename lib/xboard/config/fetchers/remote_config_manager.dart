@@ -111,25 +111,25 @@ abstract class IHttpClient {
 class SimpleHttpClient implements IHttpClient {
   @override
   Future<String?> getString(String url, {Duration? timeout}) async {
-    HttpClient? client;
+    final client = HttpClient();
     try {
-      client = HttpClient();
-      client.badCertificateCallback = (cert, host, port) => true;
-      client.connectionTimeout = timeout ?? const Duration(seconds: 10);
-
-      final request = await client.getUrl(Uri.parse(url));
-      final response = await request.close();
-
-      if (response.statusCode == 200) {
-        return await response.transform(utf8.decoder).join();
-      }
-
-      return null;
+      return await _readResponse(client, Uri.parse(url)).timeout(
+        timeout ?? const Duration(seconds: 10),
+      );
     } catch (e) {
       return null;
     } finally {
-      client?.close();
+      client.close(force: true);
     }
+  }
+
+  Future<String?> _readResponse(HttpClient client, Uri uri) async {
+    final request = await client.getUrl(uri);
+    final response = await request.close();
+    if (response.statusCode == 200) {
+      return response.transform(utf8.decoder).join();
+    }
+    return null;
   }
 }
 
@@ -370,12 +370,12 @@ class RemoteConfigManager {
     }
 
     // 查找重定向和Gitee配置源
-    ConfigSource? redirectSource;
+    final redirectSources = <ConfigSource>[];
     ConfigSource? giteeSource;
 
     for (final source in _configSources) {
       if (source.sourceName == 'redirect') {
-        redirectSource = source;
+        redirectSources.add(source);
       } else if (source.sourceName == 'gitee') {
         giteeSource = source;
       }
@@ -385,24 +385,24 @@ class RemoteConfigManager {
     late ConfigResult<Map<String, dynamic>> redirectResult;
     late ConfigResult<Map<String, dynamic>> giteeResult;
 
-    if (_enableConcurrentFetch && redirectSource != null && giteeSource != null) {
+    if (_enableConcurrentFetch && redirectSources.isNotEmpty && giteeSource != null) {
       // 并发请求
       final results = await Future.wait([
-        _fetchWithRetry(redirectSource),
-        _fetchWithRetry(giteeSource),
+        _fetchWithRetry(redirectSources),
+        _fetchWithRetry([giteeSource]),
       ]);
       redirectResult = results[0];
       giteeResult = results[1];
     } else {
       // 串行请求
-      if (redirectSource != null) {
-        redirectResult = await _fetchWithRetry(redirectSource);
+      if (redirectSources.isNotEmpty) {
+        redirectResult = await _fetchWithRetry(redirectSources);
       } else {
         redirectResult = ConfigResult.failure('重定向配置源未注册', 'redirect');
       }
 
       if (giteeSource != null) {
-        giteeResult = await _fetchWithRetry(giteeSource);
+        giteeResult = await _fetchWithRetry([giteeSource]);
       } else {
         giteeResult = ConfigResult.failure('Gitee配置源未注册', 'gitee');
       }
@@ -416,11 +416,7 @@ class RemoteConfigManager {
 
   /// 只获取重定向配置源的结果
   Future<ConfigResult<Map<String, dynamic>>> getRedirectConfig() async {
-    final redirectSource = _configSources.firstWhere(
-      (source) => source.sourceName == 'redirect',
-      orElse: () => throw Exception('重定向配置源未注册'),
-    );
-    return await _fetchWithRetry(redirectSource);
+    return fetchFromSource('redirect');
   }
 
   /// 只获取Gitee配置源的结果
@@ -429,17 +425,17 @@ class RemoteConfigManager {
       (source) => source.sourceName == 'gitee',
       orElse: () => throw Exception('Gitee配置源未注册'),
     );
-    return await _fetchWithRetry(giteeSource);
+    return await _fetchWithRetry([giteeSource]);
   }
 
   /// 从指定配置源获取配置
   Future<ConfigResult<Map<String, dynamic>>> fetchFromSource(String sourceName) async {
-    final source = _configSources.firstWhere(
-      (s) => s.sourceName == sourceName,
-      orElse: () => throw ArgumentError('Unknown source: $sourceName'),
-    );
+    final sources = _configSources.where((s) => s.sourceName == sourceName).toList();
+    if (sources.isEmpty) {
+      throw ArgumentError('Unknown source: $sourceName');
+    }
     
-    return await _fetchWithRetry(source);
+    return await _fetchWithRetry(sources);
   }
 
   /// 获取第一个可用的配置
@@ -457,14 +453,15 @@ class RemoteConfigManager {
   }
 
   /// 带重试的获取
-  Future<ConfigResult<Map<String, dynamic>>> _fetchWithRetry(ConfigSource source) async {
+  Future<ConfigResult<Map<String, dynamic>>> _fetchWithRetry(List<ConfigSource> sources) async {
     ConfigResult<Map<String, dynamic>>? lastResult;
     
     for (int attempt = 0; attempt <= _maxRetries; attempt++) {
-      lastResult = await source.fetchConfig();
-      
-      if (lastResult.isSuccess) {
-        return lastResult;
+      for (final source in sources) {
+        lastResult = await source.fetchConfig();
+        if (lastResult.isSuccess) {
+          return lastResult;
+        }
       }
       
       // 如果不是最后一次尝试，等待后重试

@@ -118,7 +118,14 @@ class ApplicationState extends ConsumerState<Application> {
   void _checkForUpdates() {
     // 延迟5秒后检查更新，确保应用完全启动
     Future.delayed(const Duration(seconds: 5), () async {
+      if (!mounted || !ref.read(appSettingProvider).autoCheckUpdate) return;
+
       try {
+        if (XBoardConfig.updateUrl?.isNotEmpty != true) {
+          await globalState.appController.autoCheckUpdate();
+          return;
+        }
+
         debugPrint('[Application] 开始自动检查更新...');
         final updateNotifier = ref.read(updateCheckProvider.notifier);
         await updateNotifier.checkForUpdates();
@@ -127,7 +134,7 @@ class ApplicationState extends ConsumerState<Application> {
         final updateState = ref.read(updateCheckProvider);
         if (updateState.hasUpdate && mounted) {
           final currentContext = globalState.navigatorKey.currentContext;
-          if (currentContext != null) {
+          if (currentContext != null && currentContext.mounted) {
             debugPrint('[Application] 发现新版本，显示更新弹窗');
             // 显示更新弹窗
             showDialog(
