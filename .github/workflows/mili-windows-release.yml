@@ -2,7 +2,7 @@ name: Mili desktop release candidates
 
 on:
   push:
-    branches: [build/mili-267-desktop]
+    branches: [build/mili-268-support]
 
 permissions:
   contents: read
@@ -69,6 +69,10 @@ jobs:
           if ((Get-FileHash $packagedLogo).Hash -ne (Get-FileHash 'assets/images/icon.png').Hash) {
             throw 'The packaged application icon differs from the release artwork'
           }
+          $qr = Join-Path $output 'data/flutter_assets/assets/images/wechat-support.jpg'
+          if ((Get-FileHash $qr).Hash -ne (Get-FileHash 'assets/images/wechat-support.jpg').Hash) {
+            throw 'The packaged support QR differs from the release asset'
+          }
           $panel = Invoke-RestMethod -Uri 'https://www.wafvpn.com/api/v1/guest/comm/config' `
             -UserAgent 'Lemon/2.6.1 (Panel check)' -TimeoutSec 20 -MaximumRetryCount 4 -RetryIntervalSec 5
           if ($null -eq $panel.data) {
@@ -123,10 +127,10 @@ jobs:
             }
           }
           New-Item -ItemType Directory -Path artifacts | Out-Null
-          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/mili-2.6.7-windows-${{ matrix.arch }}.zip'
+          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/mili-2.6.8-windows-${{ matrix.arch }}.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.7-windows-${{ matrix.arch }}
+          name: mili-2.6.8-windows-${{ matrix.arch }}
           path: artifacts/*.zip
           if-no-files-found: error
           retention-days: 7
