@@ -2,7 +2,7 @@ name: Lemon release candidates
 
 on:
   push:
-    branches: [build/lemon-2.6.3-packages]
+    branches: [build/mili-264-packages]
 
 permissions:
   contents: read
@@ -120,10 +120,10 @@ jobs:
             }
           }
           New-Item -ItemType Directory -Path artifacts | Out-Null
-          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/mili-2.6.3-windows-${{ matrix.arch }}.zip'
+          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/mili-2.6.4-windows-${{ matrix.arch }}.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.3-windows-${{ matrix.arch }}
+          name: mili-2.6.4-windows-${{ matrix.arch }}
           path: artifacts/*.zip
           if-no-files-found: error
           retention-days: 7
