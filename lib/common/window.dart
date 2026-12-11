@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/state.dart';
@@ -19,25 +20,21 @@ class Window {
       protocol.register("flclash");
     }
     await windowManager.ensureInitialized();
-    
-    // 获取主屏幕信息
+
     final primaryDisplay = await screenRetriever.getPrimaryDisplay();
     final screenSize = primaryDisplay.size;
-    
-    // 计算合适的窗口尺寸
-    // 1. 如果配置的尺寸小于屏幕的60%，使用配置的尺寸
-    // 2. 如果配置的尺寸过大，则使用屏幕的60%（留出足够空间给任务栏和其他窗口）
-    final maxWidth = screenSize.width * 0.55;
-    final maxHeight = screenSize.height * 0.55;
-    
-    final windowWidth = props.width > maxWidth ? maxWidth : props.width.toDouble();
-    final windowHeight = props.height > maxHeight ? maxHeight : props.height.toDouble();
-    
-    WindowOptions windowOptions = WindowOptions(
+
+    // 启动尺寸维持在主屏幕尺寸的 55% 以内。
+    final windowWidth = math.min(props.width, screenSize.width * 0.55);
+    final windowHeight = math.min(props.height, screenSize.height * 0.55);
+
+    final windowOptions = WindowOptions(
       title: appDisplayName,
       size: Size(windowWidth, windowHeight),
-      minimumSize: Size(windowWidth, windowHeight), // 固定最小尺寸等于窗口尺寸
-      maximumSize: Size(windowWidth, windowHeight), // 固定最大尺寸等于窗口尺寸，禁用调整大小
+      minimumSize: Size(
+        math.min(windowWidth, 480),
+        math.min(windowHeight, 420),
+      ),
     );
     if (!Platform.isMacOS || version > 10) {
       await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
@@ -73,10 +70,9 @@ class Window {
         }
       }
     }
-    await windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.setPreventClose(true);
-      await windowManager.setResizable(false); // 禁用窗口缩放
-    });
+    await windowManager.waitUntilReadyToShow(windowOptions);
+    await windowManager.setPreventClose(true);
+    await windowManager.setResizable(true);
   }
 
   show() async {
