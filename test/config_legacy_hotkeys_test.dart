@@ -26,4 +26,17 @@ void main() {
       ),
     ]);
   });
+
+  test('preserves the selected profile when legacy IDs are integers', () {
+    final config = Config.compatibleFromJson({
+      'themeProps': <String, Object?>{},
+      'currentProfileId': 42,
+      'profiles': [
+        {'id': 42, 'autoUpdateDuration': 3600000000},
+      ],
+    });
+
+    expect(config.currentProfileId, '42');
+    expect(config.currentProfile?.id, '42');
+  });
 }
