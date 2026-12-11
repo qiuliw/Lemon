@@ -282,7 +282,7 @@ class _WindowHeaderState extends State<WindowHeader> {
           ),
           if (Platform.isMacOS)
             const Text(
-              appName,
+              appDisplayName,
             )
           else ...[
             const Positioned(
@@ -321,7 +321,7 @@ class AppIcon extends StatelessWidget {
             width: 8,
           ),
           Text(
-            appName,
+            appDisplayName,
           ),
         ],
       ),
