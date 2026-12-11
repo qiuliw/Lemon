@@ -2,7 +2,7 @@ name: mili Android release candidate
 
 on:
   push:
-    branches: [build/mili-264-packages]
+    branches: [build/mili-265-packages]
 
 permissions:
   contents: read
@@ -100,13 +100,13 @@ jobs:
           fi
           tail -n 14 /tmp/mili-android-build.log
           mkdir -p artifacts
-          cp build/app/outputs/flutter-apk/app-release.apk artifacts/mili-2.6.4-android-arm64-candidate.apk
+          cp build/app/outputs/flutter-apk/app-release.apk artifacts/mili-2.6.5-android-arm64-candidate.apk
           "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/35.0.0/aapt" dump badging artifacts/*.apk | grep -E "^package:|^application-label:|^native-code:"
           python3 - <<'PY'
           from pathlib import Path
           import zipfile
 
-          with zipfile.ZipFile('artifacts/mili-2.6.4-android-arm64-candidate.apk') as apk:
+          with zipfile.ZipFile('artifacts/mili-2.6.5-android-arm64-candidate.apk') as apk:
               assert apk.testzip() is None
               assert 'lib/arm64-v8a/libclash.so' in apk.namelist()
               for asset in ['assets/config/xboard.config.yaml', 'assets/images/icon.png']:
@@ -115,7 +115,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.4-android-arm64-candidate
+          name: mili-2.6.5-android-arm64-candidate
           path: artifacts/*.apk
           if-no-files-found: error
           retention-days: 7
