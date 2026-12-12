@@ -55,7 +55,10 @@ class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
       );
       
       // 触发域名检查
-      await ref.read(domainStatusProvider.notifier).checkDomain();
+      await ref.read(domainStatusProvider.notifier).checkDomain().timeout(
+        const Duration(seconds: 20),
+        onTimeout: () => throw Exception('连接面板超时'),
+      );
       
       // 获取域名检查结果
       final domainStatus = ref.read(domainStatusProvider);
@@ -80,7 +83,10 @@ class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
       );
       
       // 等待 SDK 初始化完成
-      await ref.read(xboardSdkProvider.future);
+      await ref.read(xboardSdkProvider.future).timeout(
+        const Duration(seconds: 10),
+        onTimeout: () => throw Exception('初始化面板连接超时'),
+      );
       
       _logger.info('[Initialization] ✅ SDK 初始化完成');
       
@@ -110,7 +116,10 @@ class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
   /// 
   /// 重置状态并重新执行完整的初始化流程
   Future<void> refresh() async {
+    if (state.isInitializing) return;
+
     _logger.info('[Initialization] 🔄 刷新初始化状态');
+    ref.invalidate(xboardSdkProvider);
     
     // 重置状态
     state = const InitializationState();
