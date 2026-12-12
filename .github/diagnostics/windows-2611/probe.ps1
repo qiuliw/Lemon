@@ -271,7 +271,12 @@ function Await-AuthenticatedHome([string]$Scenario) {
             [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
             $windowRaised = $true
         }
-        $log = [IO.File]::ReadAllText($logPath, [Text.Encoding]::UTF8)
+        $log = ''
+        try {
+            $stream = [IO.File]::Open($logPath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+            $reader = New-Object IO.StreamReader($stream, [Text.Encoding]::UTF8)
+            try { $log = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        } catch [IO.IOException] {}
         if ($log -match '快速认证成功' -and $log -match '用户已登录，使用现有订阅状态进行检查') {
             Capture-State "$Scenario-authenticated-home"
             Write-Evidence "$Scenario authenticated homepage was mounted and evaluated subscription status"
