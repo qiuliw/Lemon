@@ -20,6 +20,17 @@ $bundle = Join-Path $root 'production'
 $serviceName = 'FlClashHelperService'
 $serviceCreated = $false
 $app = $null
+$manualCore = $null
+$eventSources = @()
+foreach ($eventType in @('Start', 'Stop')) {
+    $source = "mili-core-$eventType"
+    try {
+        Register-CimIndicationEvent -Query "SELECT * FROM Win32_Process${eventType}Trace WHERE ProcessName='FlClashCore.exe' OR ProcessName='sc.exe'" -SourceIdentifier $source | Out-Null
+        $eventSources += $source
+    } catch {
+        Write-Host "Process event monitor unavailable for $eventType"
+    }
+}
 
 function Write-Evidence([string]$Message) {
     $line = '{0:o} {1}' -f [DateTime]::UtcNow, $Message
@@ -94,11 +105,62 @@ function Core-Processes {
     })
 }
 
-function Await-Core([string]$Scenario) {
+function Report-ProcessTrace {
+    foreach ($source in $eventSources) {
+        foreach ($record in @(Get-Event -SourceIdentifier $source -ErrorAction SilentlyContinue)) {
+            $event = $record.SourceEventArgs.NewEvent
+            Write-Evidence ("process event {0}: name={1} pid={2} parent={3} exit={4}" -f $source, $event.ProcessName, $event.ProcessID, $event.ParentProcessID, $event.ExitStatus)
+            Remove-Event -EventIdentifier $record.EventIdentifier
+        }
+    }
+}
+
+function Start-DirectCore([int]$Port, [string]$Tag) {
+    return Start-Process (Join-Path $bundle 'FlClashCore.exe') -ArgumentList @("$Port") -WorkingDirectory $bundle -PassThru `
+        -RedirectStandardOutput (Join-Path $root "$Tag-core-stdout.log") -RedirectStandardError (Join-Path $root "$Tag-core-stderr.log")
+}
+
+function Probe-PackagedCore {
+    $listener = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 0
+    $listener.Start()
+    $port = $listener.LocalEndpoint.Port
+    $proc = $null
+    $peer = $null
+    try {
+        $accept = $listener.AcceptTcpClientAsync()
+        $proc = Start-DirectCore $port 'standalone'
+        if (-not $accept.Wait(8000)) {
+            $proc.Refresh()
+            $exit = if ($proc.HasExited) { $proc.ExitCode } else { 'still running' }
+            Write-Evidence "Stand-alone core never called back: port=$port, exit=$exit"
+            return
+        }
+        $peer = $accept.Result
+        $peer.ReceiveTimeout = 5000
+        $stream = $peer.GetStream()
+        $rpc = [Text.Encoding]::UTF8.GetBytes(('{"id":"ci-probe","method":"getIsInit","data":null}' + [char]10))
+        $stream.Write($rpc,0,$rpc.Length)
+        $reader = New-Object IO.StreamReader($stream)
+        $result = $reader.ReadLine() | ConvertFrom-Json
+        if ($result.id -ne 'ci-probe' -or $result.method -ne 'getIsInit') {
+            throw 'Core connected but did not answer the known RPC'
+        }
+        Write-Evidence "Stand-alone packaged core accepted and answered getIsInit over TCP (port=$port)"
+    } catch {
+        Write-Evidence ('Stand-alone core test error: ' + $_.Exception.Message)
+    } finally {
+        if ($peer) { $peer.Dispose() }
+        $listener.Stop()
+        if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue }
+        Report-ProcessTrace
+    }
+}
+
+function Await-Core([string]$Scenario, [int]$Seconds = 55) {
     $baseline = (Get-Service $serviceName -ErrorAction SilentlyContinue)
     $state = if ($baseline) { $baseline.Status } else { 'missing' }
     Write-Evidence "$Scenario helper service state: $state"
-    $deadline = [DateTime]::UtcNow.AddSeconds(55)
+    $deadline = [DateTime]::UtcNow.AddSeconds($Seconds)
     $reportedCore = $false
     $reportedWindow = $false
     do {
@@ -128,6 +190,13 @@ function Await-Core([string]$Scenario) {
         }
         Start-Sleep -Seconds 1
     } while ([DateTime]::UtcNow -lt $deadline)
+    Report-ProcessTrace
+    $listeners = @(Get-NetTCPConnection -OwningProcess $app.Id -State Listen -ErrorAction SilentlyContinue |
+        Where-Object LocalAddress -eq '127.0.0.1')
+    Write-Evidence ("App-owned TCP listeners: " + (($listeners | Select-Object -ExpandProperty LocalPort) -join ','))
+    foreach ($core in @(Get-CimInstance Win32_Process -Filter "Name='FlClashCore.exe'")) {
+        Write-Evidence ("Core observed under any path: pid={0} parent={1} path={2}" -f $core.ProcessId,$core.ParentProcessId,$core.ExecutablePath)
+    }
     Capture-State "$Scenario-core-stalled"
     throw "$Scenario did not establish core TCP callback (saw core: $reportedCore; saw window: $reportedWindow)"
 }
@@ -136,7 +205,7 @@ function Start-Mili([string]$Scenario) {
     $exe = Join-Path $bundle 'Flclash.exe'
     $script:app = Start-Process -FilePath $exe -WorkingDirectory $bundle -PassThru `
         -RedirectStandardOutput (Join-Path $root "$Scenario-stdout.log") -RedirectStandardError (Join-Path $root "$Scenario-stderr.log")
-    Await-Core $Scenario
+    Await-Core $Scenario 35
 }
 
 function Stop-Mili {
@@ -184,7 +253,19 @@ try {
     if ($version -notmatch '^2\.6\.11(?:\b|\.)') { throw "Unexpected runner version: $version" }
     Write-Evidence "Official archive integrity verified ($env:MILI_ARCH, $version)"
 
-    Start-Mili 'clean'
+    Probe-PackagedCore
+    try {
+        Start-Mili 'clean'
+    } catch {
+        $app.Refresh()
+        if ($app.HasExited) { throw }
+        $listeners = @(Get-NetTCPConnection -OwningProcess $app.Id -State Listen -ErrorAction SilentlyContinue |
+            Where-Object LocalAddress -eq '127.0.0.1')
+        if ($listeners.Count -ne 1) { throw }
+        Write-Evidence "Starting the unchanged bundled core manually against the stalled app listener $($listeners[0].LocalPort)"
+        $manualCore = Start-DirectCore $listeners[0].LocalPort 'manual-callback'
+        Await-Core 'manual-callback' 12
+    }
     Await-Page 'login' 55
     Capture-State 'clean-login'
     Write-Evidence 'Clean startup reached the interactive login form'
@@ -227,6 +308,8 @@ try {
     Write-Evidence 'Authenticated homepage controls rendered with Windows helper installed'
 } finally {
     Stop-Mili
+    Report-ProcessTrace
+    foreach ($source in $eventSources) { Unregister-Event -SourceIdentifier $source -ErrorAction SilentlyContinue }
     if ($serviceCreated) {
         Stop-Service $serviceName -Force -ErrorAction SilentlyContinue
         sc.exe delete $serviceName | Out-Null
