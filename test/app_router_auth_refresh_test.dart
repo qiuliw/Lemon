@@ -33,7 +33,7 @@ class _TestAuthNotifier extends XBoardUserAuthNotifier {
 }
 
 void main() {
-  testWidgets('Windows restores a cached login from the startup loading page',
+  testWidgets('restores a cached login from the startup loading page',
       (tester) async {
     final auth = _TestAuthNotifier();
     final container = ProviderContainer(
@@ -58,7 +58,12 @@ void main() {
     expect(await redirectFrom('/'), '/loading');
     auth.finishCachedLogin();
     expect(await redirectFrom('/loading'), '/');
-  }, variant: TargetPlatformVariant({TargetPlatform.windows}));
+  },
+      variant: TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+      }));
 
   testWidgets(
       'account refresh preserves sidebar navigation and sign-out refreshes the router',
