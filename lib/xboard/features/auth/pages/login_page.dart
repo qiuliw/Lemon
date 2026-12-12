@@ -350,9 +350,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           statusIcon = Icons.check_circle;
           break;
         case InitializationStatus.failed:
-          statusColor = Colors.red;
-          statusIcon = Icons.error;
-          break;
+          return IconButton(
+            tooltip: '面板连接失败，点击重试',
+            icon: const Icon(Icons.refresh, size: 16),
+            onPressed: () async {
+              try {
+                await ref.read(initializationProvider.notifier).refresh();
+              } catch (_) {
+                // 初始化状态会继续显示重试入口。
+              }
+            },
+          );
         case InitializationStatus.idle:
           statusColor = Colors.grey;
           statusIcon = Icons.dns;

@@ -1,3 +1,4 @@
+import 'package:fl_clash/xboard/features/initialization/initialization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/xboard/features/auth/auth.dart';
 import 'package:fl_clash/xboard/services/services.dart';
@@ -23,6 +24,21 @@ class XBoardUserAuthNotifier extends Notifier<UserAuthState> {
     _storageService = ref.read(storageServiceProvider);
     return const UserAuthState();
   }
+  Future<void> initializeForStartup() async {
+    try {
+      await ref.read(initializationProvider.notifier).initialize();
+      if (ref.read(initializationProvider).isReady) {
+        await quickAuth();
+      }
+    } catch (error) {
+      _logger.info('启动时无法连接面板: $error');
+    } finally {
+      if (!state.isInitialized) {
+        state = state.copyWith(isInitialized: true);
+      }
+    }
+  }
+
   Future<bool> quickAuth() async {
     try {
       _logger.info('快速认证检查：检查登录状态...');
