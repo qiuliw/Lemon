@@ -17,7 +17,7 @@ $evidence = (Resolve-Path evidence).Path
 $accountPath = Join-Path $root 'account.json'
 $account = Get-Content -Raw $accountPath | ConvertFrom-Json
 $archive = Join-Path $root 'production.zip'
-$bundle = Join-Path $root 'production'
+$bundle = if ($env:MILI_BUNDLE) { (Resolve-Path $env:MILI_BUNDLE).Path } else { Join-Path $root 'production' }
 $serviceName = 'FlClashHelperService'
 $serviceCreated = $false
 $app = $null
@@ -42,7 +42,14 @@ function Write-Evidence([string]$Message) {
 function Redact([string]$Value) {
     $safe = $Value.Replace($account.email, '[test account]').Replace($account.password, '[test password]')
     if ($script:authToken) { $safe = $safe.Replace($script:authToken, '[test authorization]') }
+    $safe = [regex]::Replace($safe, '(?i)(https?://[^/\s]+/s/)[A-Za-z0-9_-]+', '$1[redacted]')
     return [regex]::Replace($safe, '(?i)(token=)[^&\s"\)]+', '$1[redacted]')
+}
+
+function Read-SharedText([string]$Path) {
+    $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+    $reader = New-Object IO.StreamReader($stream, [Text.Encoding]::UTF8)
+    try { $reader.ReadToEnd() } finally { $reader.Dispose() }
 }
 
 function Window-Elements {
@@ -273,11 +280,10 @@ function Await-AuthenticatedHome([string]$Scenario) {
         }
         $log = ''
         try {
-            $stream = [IO.File]::Open($logPath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
-            $reader = New-Object IO.StreamReader($stream, [Text.Encoding]::UTF8)
-            try { $log = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            $log = Read-SharedText $logPath
         } catch [IO.IOException] {}
         if ($log -match '快速认证成功' -and $log -match '用户已登录，使用现有订阅状态进行检查') {
+            Start-Sleep -Seconds 2
             Capture-State "$Scenario-authenticated-home"
             Write-Evidence "$Scenario authenticated homepage was mounted and evaluated subscription status"
             return
@@ -289,12 +295,16 @@ function Await-AuthenticatedHome([string]$Scenario) {
 }
 
 try {
-    Invoke-WebRequest -UseBasicParsing $env:MILI_SOURCE_URL -OutFile $archive
-    if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:MILI_SOURCE_HASH) { throw 'Official archive checksum mismatch' }
-    Expand-Archive $archive $bundle
+    if (-not $env:MILI_BUNDLE) {
+        Invoke-WebRequest -UseBasicParsing $env:MILI_SOURCE_URL -OutFile $archive
+        if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:MILI_SOURCE_HASH) { throw 'Official archive checksum mismatch' }
+        Expand-Archive $archive $bundle
+    }
     $version = (Get-Item (Join-Path $bundle 'Flclash.exe')).VersionInfo.ProductVersion
-    if ($version -notmatch '^2\.6\.11(?:\b|\.)') { throw "Unexpected runner version: $version" }
-    Write-Evidence "Official archive integrity verified ($env:MILI_ARCH, $version)"
+    $expected = if ($env:MILI_EXPECTED_VERSION) { $env:MILI_EXPECTED_VERSION } else { '2.6.11' }
+    if ($version.Split('+')[0] -ne $expected) { throw "Unexpected runner version: $version" }
+    $source = if ($env:MILI_BUNDLE) { 'Installed setup package' } else { 'Checksum-verified official archive' }
+    Write-Evidence "$source ($env:MILI_ARCH, $version)"
 
     Probe-PackagedCore
     Prepare-AuthenticatedProfile
@@ -318,7 +328,7 @@ try {
         sc.exe delete $serviceName | Out-Null
     }
     foreach ($log in (Get-ChildItem $root -Filter '*.log')) {
-        Redact ([IO.File]::ReadAllText($log.FullName)) | Set-Content -Encoding UTF8 (Join-Path $evidence $log.Name)
+        Redact (Read-SharedText $log.FullName) | Set-Content -Encoding UTF8 (Join-Path $evidence $log.Name)
         Remove-Item -LiteralPath $log.FullName -Force
     }
     Remove-Item -LiteralPath $accountPath -Force -ErrorAction SilentlyContinue
