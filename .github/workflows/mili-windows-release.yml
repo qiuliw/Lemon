@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 38
     concurrency:
       group: mili-windows-installer-${{ matrix.build_arch }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
@@ -164,6 +164,12 @@ jobs:
               throw "Installed file differs from the tested bundle: $file"
             }
           }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mili-2.6.13-windows-${{ matrix.build_arch }}-setup
+          path: artifacts/*.exe
+          if-no-files-found: error
+          retention-days: 7
       - name: Verify core TCP callback and signed-in homepage from the installed app
         shell: powershell
         env:
@@ -177,10 +183,3 @@ jobs:
           path: evidence/
           if-no-files-found: warn
           retention-days: 7
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mili-2.6.13-windows-${{ matrix.build_arch }}-setup
-          path: artifacts/*.exe
-          if-no-files-found: error
-          retention-days: 7
-

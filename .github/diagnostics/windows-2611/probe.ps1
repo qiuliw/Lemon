@@ -224,12 +224,22 @@ function Start-Mili([string]$Scenario) {
     Await-Core $Scenario 35
 }
 
-function Stop-Mili {
-    if ($null -ne $app) {
-        $app.Refresh()
-        if (-not $app.HasExited) { Stop-Process -Id $app.Id -ErrorAction SilentlyContinue }
+function Stop-RunnerProcess([Diagnostics.Process]$Process) {
+    if ($null -eq $Process) { return }
+    try {
+        $Process.Refresh()
+        if (-not $Process.HasExited) {
+            $Process.Kill()
+            $Process.WaitForExit(5000) | Out-Null
+        }
+    } catch {
+        Write-Evidence "Runner cleanup for process $($Process.Id): $($_.Exception.GetType().Name)"
     }
-    foreach ($core in (Core-Processes)) { Stop-Process -Id $core.Id -ErrorAction SilentlyContinue }
+}
+
+function Stop-Mili {
+    Stop-RunnerProcess $app
+    foreach ($core in (Core-Processes)) { Stop-RunnerProcess $core }
 }
 
 function Await-Account {
@@ -328,8 +338,12 @@ try {
         sc.exe delete $serviceName | Out-Null
     }
     foreach ($log in (Get-ChildItem $root -Filter '*.log')) {
-        Redact (Read-SharedText $log.FullName) | Set-Content -Encoding UTF8 (Join-Path $evidence $log.Name)
-        Remove-Item -LiteralPath $log.FullName -Force
+        try {
+            Redact (Read-SharedText $log.FullName) | Set-Content -Encoding UTF8 (Join-Path $evidence $log.Name)
+        } catch [IO.IOException] {
+            Write-Evidence "Runner could not read $($log.Name) during cleanup"
+        }
+        Remove-Item -LiteralPath $log.FullName -Force -ErrorAction SilentlyContinue
     }
     Remove-Item -LiteralPath $accountPath -Force -ErrorAction SilentlyContinue
     if ($script:prefsPath) { Remove-Item -LiteralPath $script:prefsPath -Force -ErrorAction SilentlyContinue }
