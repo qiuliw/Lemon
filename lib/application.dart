@@ -17,7 +17,6 @@ import 'controller.dart';
 import 'xboard/xboard.dart';
 import 'package:flutter_yboard_sdk/flutter_yboard_sdk.dart';
 import 'package:fl_clash/xboard/router/app_router.dart' as xboard_router;
-import 'package:fl_clash/xboard/features/initialization/initialization.dart';
 import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 
 class Application extends ConsumerStatefulWidget {
@@ -49,17 +48,11 @@ class ApplicationState extends ConsumerState<Application> {
     _autoUpdateProfilesTask();
     globalState.appController = AppController(context, ref);
     
-    // ✅ 后台预热：统一初始化服务（不阻塞 UI）
-    // 这样快速认证和登录页都能使用已初始化的 SDK
-    Future.microtask(() async {
-      try {
-        await ref.read(initializationProvider.notifier).initialize();
-      } catch (e) {
-        // 初始化失败，登录页会处理
-        debugPrint('[Application] 预热初始化失败: $e');
-      }
-    });
-    
+    unawaited(Future<void>.microtask(() async {
+      if (!mounted) return;
+      await ref.read(xboardUserProvider.notifier).initializeForStartup();
+    }));
+
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       final currentContext = globalState.navigatorKey.currentContext;
       if (currentContext != null) {
@@ -69,50 +62,11 @@ class ApplicationState extends ConsumerState<Application> {
       globalState.appController.initLink();
       app?.initShortcuts();
       
-      // ✅ 等待初始化完成后再执行快速认证
-      _performQuickAuthWithDomainService();
-      
       // 启动后检查更新
       _checkForUpdates();
       
     });
   }
-
-  /// 使用新域名服务架构进行快速认证检查
-  void _performQuickAuthWithDomainService() {
-    // 等待初始化完成后再检查
-    Future.microtask(() async {
-      try {
-        debugPrint('[Application] 开始快速认证检查...');
-        
-        // ✅ 等待初始化完成
-        final initState = ref.read(initializationProvider);
-        if (!initState.isReady) {
-          debugPrint('[Application] 等待初始化完成...');
-          // 等待初始化完成（最多 30 秒）
-          final deadline = DateTime.now().add(const Duration(seconds: 30));
-          while (!ref.read(initializationProvider).isReady && 
-                 DateTime.now().isBefore(deadline)) {
-            await Future.delayed(const Duration(milliseconds: 500));
-          }
-          
-          if (!ref.read(initializationProvider).isReady) {
-            debugPrint('[Application] 初始化超时，跳过快速认证');
-            return;
-          }
-        }
-        
-        // SDK 已初始化，执行快速认证
-        final userNotifier = ref.read(xboardUserProvider.notifier);
-        await userNotifier.quickAuth();
-        
-        debugPrint('[Application] 快速认证检查完成');
-      } catch (e) {
-        debugPrint('[Application] 快速认证检查失败: $e');
-      }
-    });
-  }
-
 
   /// 检查应用更新
   void _checkForUpdates() {
