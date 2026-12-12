@@ -1,4 +1,4 @@
-name: Mili desktop release candidates
+name: Mili Windows installers
 
 on:
   push:
@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   windows:
+    env:
+      MILI_VERSION: 2.6.12
+      MILI_BUILD: 2026121201
     name: Windows ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 38
@@ -22,11 +25,13 @@ jobs:
             build_arch: x64
             rust_arch: x86_64-pc-windows-msvc
             pe_machine: 34404
+            setup_arch: x64os
           - runner: windows-11-arm
             arch: arm64
             build_arch: arm64
             rust_arch: aarch64-pc-windows-msvc
             pe_machine: 43620
+            setup_arch: arm64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -56,7 +61,7 @@ jobs:
           Copy-Item previous/FlClashCore.exe libclash/windows/
           Copy-Item previous/FlClashHelperService.exe libclash/windows/
           $sha = (Get-FileHash 'libclash/windows/FlClashCore.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
-          flutter build windows --release --no-pub --dart-define=APP_ENV=stable --dart-define="CORE_SHA256=$sha"
+          flutter build windows --release --no-pub --build-name=$env:MILI_VERSION --build-number=$env:MILI_BUILD --dart-define=APP_ENV=stable --dart-define="CORE_SHA256=$sha"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $output = 'build/windows/${{ matrix.build_arch }}/runner/Release'
@@ -93,7 +98,33 @@ jobs:
               $stream.Dispose()
             }
           }
-          $exe = Resolve-Path (Join-Path $output 'Flclash.exe')
+      - name: Build and install the Windows setup package
+        shell: pwsh
+        run: |
+          $source = (Resolve-Path 'build/windows/${{ matrix.build_arch }}/runner/Release').Path
+          $innoInstaller = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $innoInstaller
+          if ((Get-AuthenticodeSignature $innoInstaller).Status -ne 'Valid') {
+            throw 'Inno Setup download signature could not be verified'
+          }
+          $inno = Start-Process $innoInstaller -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$innoDir`"") -Wait -PassThru
+          if ($inno.ExitCode -ne 0) { throw "Inno Setup installation failed ($($inno.ExitCode))" }
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          $artifacts = (Resolve-Path artifacts).Path
+          $name = "mili-$env:MILI_VERSION-windows-${{ matrix.build_arch }}-setup"
+          & (Join-Path $innoDir 'ISCC.exe') "/DAppVersion=$env:MILI_VERSION" "/DSetupArch=${{ matrix.setup_arch }}" "/DAppSource=$source" "/O$artifacts" "/F$name" 'windows/packaging/exe/mili_setup.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $installer = Join-Path $artifacts "$name.exe"
+          $installed = Join-Path $env:RUNNER_TEMP 'mili-installed'
+          $install = Start-Process $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$installed`"") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Mili setup failed ($($install.ExitCode))" }
+          foreach ($file in @('Flclash.exe', 'FlClashCore.exe', 'FlClashHelperService.exe', 'data/app.so', 'data/flutter_assets/assets/config/xboard.config.yaml')) {
+            if ((Get-FileHash (Join-Path $installed $file)).Hash -ne (Get-FileHash (Join-Path $source $file)).Hash) {
+              throw "Installed file differs from the tested bundle: $file"
+            }
+          }
+          $exe = Resolve-Path (Join-Path $installed 'Flclash.exe')
           $process = Start-Process -FilePath $exe.Path -WorkingDirectory (Split-Path $exe.Path) -PassThru
           try {
             $deadline = [DateTime]::UtcNow.AddSeconds(70)
@@ -126,12 +157,10 @@ jobs:
               Stop-Process -Id $process.Id -ErrorAction SilentlyContinue
             }
           }
-          New-Item -ItemType Directory -Path artifacts | Out-Null
-          Compress-Archive -Path "$output/*" -DestinationPath 'artifacts/mili-2.6.11-windows-${{ matrix.arch }}.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.11-windows-${{ matrix.arch }}
-          path: artifacts/*.zip
+          name: mili-2.6.12-windows-${{ matrix.build_arch }}-setup
+          path: artifacts/*.exe
           if-no-files-found: error
           retention-days: 7
 
