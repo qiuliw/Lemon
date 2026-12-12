@@ -28,6 +28,7 @@ class DomainPlan with _$DomainPlan {
     @Default([]) List<String> tags,
 
     @Default({}) Map<String, String> ipCountries,
+    @Default({}) Map<String, Map<String, double>> ipCountryPrices,
     
     /// 速度限制（Mbps）
     int? speedLimit,
@@ -105,18 +106,14 @@ class DomainPlan with _$DomainPlan {
 
   /// 获取最低价格
   double? get lowestPrice {
-    final prices = [
-      onetimePrice,
-      monthlyPrice,
-      quarterlyPrice,
-      halfYearlyPrice,
-      yearlyPrice,
-      twoYearPrice,
-      threeYearPrice,
-    ].where((p) => p != null && p > 0).toList();
+    final prices = PlanPeriod.values
+        .where((period) => period != PlanPeriod.reset)
+        .map((period) => getPriceByPeriod(period))
+        .whereType<double>()
+        .where((price) => price > 0);
 
     if (prices.isEmpty) return null;
-    return prices.reduce((a, b) => a! < b! ? a : b);
+    return prices.reduce((a, b) => a < b ? a : b);
   }
 
   /// 获取所有可用的支付周期
@@ -149,25 +146,28 @@ class DomainPlan with _$DomainPlan {
   }
 
   /// 根据周期获取价格
-  double? getPriceByPeriod(PlanPeriod period) {
-    switch (period) {
-      case PlanPeriod.onetime:
-        return onetimePrice;
-      case PlanPeriod.monthly:
-        return monthlyPrice;
-      case PlanPeriod.quarterly:
-        return quarterlyPrice;
-      case PlanPeriod.halfYearly:
-        return halfYearlyPrice;
-      case PlanPeriod.yearly:
-        return yearlyPrice;
-      case PlanPeriod.twoYear:
-        return twoYearPrice;
-      case PlanPeriod.threeYear:
-        return threeYearPrice;
-      case PlanPeriod.reset:
-        return resetPrice;
+  double? getPriceByPeriod(PlanPeriod period, {String? country}) {
+    final basePrice = switch (period) {
+      PlanPeriod.onetime => onetimePrice,
+      PlanPeriod.monthly => monthlyPrice,
+      PlanPeriod.quarterly => quarterlyPrice,
+      PlanPeriod.halfYearly => halfYearlyPrice,
+      PlanPeriod.yearly => yearlyPrice,
+      PlanPeriod.twoYear => twoYearPrice,
+      PlanPeriod.threeYear => threeYearPrice,
+      PlanPeriod.reset => resetPrice,
+    };
+    if (basePrice == null || period == PlanPeriod.reset ||
+        ipCountries.isEmpty || ipCountryPrices.isEmpty) {
+      return basePrice;
     }
+
+    final key = '${period.value}_price';
+    if (country != null) return ipCountryPrices[country]?[key] ?? basePrice;
+
+    return ipCountries.keys
+        .map((code) => ipCountryPrices[code]?[key] ?? basePrice)
+        .reduce((a, b) => a < b ? a : b);
   }
 
   /// 格式化流量显示

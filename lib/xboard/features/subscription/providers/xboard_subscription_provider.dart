@@ -135,6 +135,7 @@ DomainPlan _mapPlan(PlanModel plan) {
     description: plan.content,
     tags: plan.tags ?? [],
     ipCountries: plan.ipCountries,
+    ipCountryPrices: plan.ipCountryPrices,
     speedLimit: plan.speedLimit,
     deviceLimit: plan.deviceLimit,
     isVisible: plan.show,
