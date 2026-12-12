@@ -1,5 +1,6 @@
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,7 +20,12 @@ final appRouterProvider = Provider.autoDispose<GoRouter>((ref) {
 
       if (!auth.isInitialized) return '/loading';
       if (!auth.isAuthenticated && !isLoginPage) return '/login';
-      if (auth.isAuthenticated && isLoginPage) return '/';
+      final isWindowsStartupLoader =
+          defaultTargetPlatform == TargetPlatform.windows &&
+              state.uri.path == '/loading';
+      if (auth.isAuthenticated && (isLoginPage || isWindowsStartupLoader)) {
+        return '/';
+      }
       return null;
     },
   );

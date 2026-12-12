@@ -1,6 +1,7 @@
 import 'package:fl_clash/xboard/features/auth/models/auth_state.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/router/app_router.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,14 @@ class _TestAuthNotifier extends XBoardUserAuthNotifier {
   @override
   UserAuthState build() =>
       const UserAuthState(isAuthenticated: true, isInitialized: true);
+
+  void beginStartup() {
+    state = const UserAuthState();
+  }
+
+  void finishCachedLogin() {
+    state = const UserAuthState(isInitialized: true, isAuthenticated: true);
+  }
 
   void setLoading(bool loading) {
     state = state.copyWith(isLoading: loading);
@@ -24,6 +33,33 @@ class _TestAuthNotifier extends XBoardUserAuthNotifier {
 }
 
 void main() {
+  testWidgets('Windows restores a cached login from the startup loading page',
+      (tester) async {
+    final auth = _TestAuthNotifier();
+    final container = ProviderContainer(
+      overrides: [xboardUserProvider.overrideWith(() => auth)],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(appRouterProvider, (_, __) {});
+    final router = subscription.read();
+
+    await tester.pumpWidget(const SizedBox());
+    final context = tester.element(find.byType(SizedBox));
+    Future<String> redirectFrom(String path) async {
+      final result = await router.configuration.redirect(
+        context,
+        router.configuration.findMatch(Uri.parse(path)),
+        redirectHistory: [],
+      );
+      return result.uri.path;
+    }
+
+    auth.beginStartup();
+    expect(await redirectFrom('/'), '/loading');
+    auth.finishCachedLogin();
+    expect(await redirectFrom('/loading'), '/');
+  }, variant: TargetPlatformVariant({TargetPlatform.windows}));
+
   testWidgets(
       'account refresh preserves sidebar navigation and sign-out refreshes the router',
       (tester) async {
