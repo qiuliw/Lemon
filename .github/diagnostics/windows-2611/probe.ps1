@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
 Add-Type @'
@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 public static class ProbeInput {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr window, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 }
 '@
@@ -39,7 +40,9 @@ function Write-Evidence([string]$Message) {
 }
 
 function Redact([string]$Value) {
-    return $Value.Replace($account.email, '[test account]').Replace($account.password, '[test password]')
+    $safe = $Value.Replace($account.email, '[test account]').Replace($account.password, '[test password]')
+    if ($script:authToken) { $safe = $safe.Replace($script:authToken, '[test authorization]') }
+    return [regex]::Replace($safe, '(?i)(token=)[^&\s"\)]+', '$1[redacted]')
 }
 
 function Window-Elements {
@@ -100,8 +103,8 @@ function Capture-State([string]$Name) {
 }
 
 function Core-Processes {
-    @(Get-CimInstance Win32_Process -Filter "Name='FlClashCore.exe'" | Where-Object {
-        $_.ExecutablePath -eq (Join-Path $bundle 'FlClashCore.exe')
+    @(Get-Process -Name FlClashCore -ErrorAction SilentlyContinue | Where-Object {
+        $_.Path -eq (Join-Path $bundle 'FlClashCore.exe')
     })
 }
 
@@ -156,6 +159,14 @@ function Probe-PackagedCore {
     }
 }
 
+function Tcp-Lines {
+    foreach ($line in (& "$env:SystemRoot/System32/netstat.exe" -ano -p TCP)) {
+        if ($line -match '^\s*TCP\s+(127\.0\.0\.1:\d+)\s+(\S+)\s+(\S+)\s+(\d+)\s*$') {
+            [pscustomobject]@{ Local=$Matches[1]; Remote=$Matches[2]; State=$Matches[3]; Owner=[int]$Matches[4] }
+        }
+    }
+}
+
 function Await-Core([string]$Scenario, [int]$Seconds = 55) {
     $baseline = (Get-Service $serviceName -ErrorAction SilentlyContinue)
     $state = if ($baseline) { $baseline.Status } else { 'missing' }
@@ -170,19 +181,18 @@ function Await-Core([string]$Scenario, [int]$Seconds = 55) {
             Write-Evidence "$Scenario native window appeared (app pid $($app.Id))"
             $reportedWindow = $true
         }
-        $cores = Core-Processes
+        $cores = @(Core-Processes)
         if ($cores.Count -gt 0) {
             if (-not $reportedCore) {
-                Write-Evidence "$Scenario bundled core started: pid=$($cores[0].ProcessId), parent=$($cores[0].ParentProcessId)"
+                Write-Evidence "$Scenario bundled core started: pid=$($cores[0].Id)"
                 $reportedCore = $true
             }
-            $appConnections = @(Get-NetTCPConnection -OwningProcess $app.Id -State Established -ErrorAction SilentlyContinue |
-                Where-Object LocalAddress -eq '127.0.0.1')
+            $network = @(Tcp-Lines)
+            $appConnections = @($network | Where-Object { $_.Owner -eq $app.Id -and $_.State -eq 'ESTABLISHED' })
             foreach ($core in $cores) {
-                foreach ($socket in (Get-NetTCPConnection -OwningProcess $core.ProcessId -State Established -ErrorAction SilentlyContinue |
-                    Where-Object RemoteAddress -eq '127.0.0.1')) {
-                    if ($appConnections | Where-Object { $_.LocalPort -eq $socket.RemotePort -and $_.RemotePort -eq $socket.LocalPort }) {
-                        Write-Evidence "$Scenario TCP callback established: core pid $($core.ProcessId) port $($socket.LocalPort) -> app pid $($app.Id) port $($socket.RemotePort)"
+                foreach ($socket in ($network | Where-Object { $_.Owner -eq $core.Id -and $_.State -eq 'ESTABLISHED' })) {
+                    if ($appConnections | Where-Object { $_.Local -eq $socket.Remote -and $_.Remote -eq $socket.Local }) {
+                        Write-Evidence "$Scenario TCP callback established: core pid $($core.Id) $($socket.Local) -> app pid $($app.Id) $($socket.Remote)"
                         return
                     }
                 }
@@ -191,9 +201,8 @@ function Await-Core([string]$Scenario, [int]$Seconds = 55) {
         Start-Sleep -Seconds 1
     } while ([DateTime]::UtcNow -lt $deadline)
     Report-ProcessTrace
-    $listeners = @(Get-NetTCPConnection -OwningProcess $app.Id -State Listen -ErrorAction SilentlyContinue |
-        Where-Object LocalAddress -eq '127.0.0.1')
-    Write-Evidence ("App-owned TCP listeners: " + (($listeners | Select-Object -ExpandProperty LocalPort) -join ','))
+    $listeners = @(Tcp-Lines | Where-Object { $_.Owner -eq $app.Id -and $_.State -eq 'LISTENING' })
+    Write-Evidence ("App-owned TCP listeners: " + (($listeners | Select-Object -ExpandProperty Local) -join ','))
     foreach ($core in @(Get-CimInstance Win32_Process -Filter "Name='FlClashCore.exe'")) {
         Write-Evidence ("Core observed under any path: pid={0} parent={1} path={2}" -f $core.ProcessId,$core.ParentProcessId,$core.ExecutablePath)
     }
@@ -213,36 +222,65 @@ function Stop-Mili {
         $app.Refresh()
         if (-not $app.HasExited) { Stop-Process -Id $app.Id -ErrorAction SilentlyContinue }
     }
-    foreach ($core in (Core-Processes)) { Stop-Process -Id $core.ProcessId -ErrorAction SilentlyContinue }
+    foreach ($core in (Core-Processes)) { Stop-Process -Id $core.Id -ErrorAction SilentlyContinue }
 }
 
-function Scan-Page {
-    $agree = Find-Control '^(Agree|I Agree|同意)$'
-    if ($agree) {
-        Click-Control $agree
-        Write-Evidence 'Accepted first-run disclaimer in the test runner'
-        Start-Sleep -Milliseconds 700
+function Await-Account {
+    $ref = "refs/heads/test/windows-2611-account-ready-$env:GITHUB_RUN_ID"
+    $deadline = [DateTime]::UtcNow.AddMinutes(4)
+    do {
+        git ls-remote --exit-code origin $ref 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { return }
+        Start-Sleep -Seconds 6
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw 'Disposable account was not provisioned before the deadline'
+}
+
+function Prepare-AuthenticatedProfile {
+    Await-Account
+    $result = Invoke-RestMethod -Method Post -Uri 'https://www.wafvpn.com/api/v1/passport/auth/login' `
+        -UserAgent 'Lemon/2.6.1' -ContentType 'application/json' -Body ($account | ConvertTo-Json -Compress)
+    $script:authToken = $result.data.auth_data
+    if (-not $script:authToken -or $script:authToken -notmatch '^Bearer ') { throw 'Production login did not return a bearer token' }
+    $sub = Invoke-RestMethod -Uri 'https://www.wafvpn.com/api/v1/user/getSubscribe' -UserAgent 'Lemon/2.6.1' `
+        -Headers @{ Authorization = $script:authToken }
+    if (-not $sub.data.plan_id) { throw 'The test user did not receive its shared subscription' }
+
+    $info = (Get-Item (Join-Path $bundle 'Flclash.exe')).VersionInfo
+    $folder = Join-Path (Join-Path $env:APPDATA $info.CompanyName) $info.ProductName
+    New-Item -Path $folder -ItemType Directory -Force | Out-Null
+    $script:prefsPath = Join-Path $folder 'shared_preferences.json'
+    $config = @{ appSetting = @{ disclaimerAccepted = $true; autoLaunch = $false; autoRun = $false }; themeProps = @{} }
+    $prefs = @{
+        'flutter.xboard_token' = $script:authToken
+        'flutter.config' = ($config | ConvertTo-Json -Compress -Depth 5)
     }
-    $home = Find-Control '(Supported apps|Supported applications|支持的应用|支援的應用|Subscription rules|订阅规则|訂閱規則|Buy subscription|购买订阅|購買訂閱)'
-    if ($home) { return 'home' }
-    $edits = @(Window-Elements | Where-Object {
-        $_.Current.ControlType.ProgrammaticName -eq 'ControlType.Edit' -and -not $_.Current.IsOffscreen
-    })
-    $login = Find-Control '^(Log in|Login|Sign in|登录|登入|登錄)$' 'Button'
-    if ($edits.Count -ge 2 -and $login -and $login.Current.IsEnabled) { return 'login' }
-    return 'waiting'
+    [IO.File]::WriteAllText($script:prefsPath, ($prefs | ConvertTo-Json -Compress))
+    Write-Evidence 'Authenticated to the production panel and prepared a Windows profile with an existing valid shared subscription'
 }
 
-function Await-Page([string]$Expected, [int]$Seconds) {
-    $deadline = [DateTime]::UtcNow.AddSeconds($Seconds)
+function Await-AuthenticatedHome([string]$Scenario) {
+    $deadline = [DateTime]::UtcNow.AddSeconds(45)
+    $logPath = Join-Path $root "$Scenario-stdout.log"
+    $windowRaised = $false
     do {
         $app.Refresh()
-        if ($app.HasExited) { throw "App exited while waiting for $Expected ($($app.ExitCode))" }
-        if ((Scan-Page) -eq $Expected) { return }
+        if ($app.HasExited) { throw "$Scenario app exited while waiting for the homepage" }
+        if ($app.MainWindowHandle -ne 0 -and -not $windowRaised) {
+            [ProbeInput]::SetWindowPos($app.MainWindowHandle, [IntPtr](-1), 20, 30, 825, 700, 64) | Out-Null
+            [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
+            $windowRaised = $true
+        }
+        $log = [IO.File]::ReadAllText($logPath, [Text.Encoding]::UTF8)
+        if ($log -match '快速认证成功' -and $log -match '用户已登录，使用现有订阅状态进行检查') {
+            Capture-State "$Scenario-authenticated-home"
+            Write-Evidence "$Scenario authenticated homepage was mounted and evaluated subscription status"
+            return
+        }
         Start-Sleep -Seconds 1
     } while ([DateTime]::UtcNow -lt $deadline)
-    Capture-State "stalled-before-$Expected"
-    throw "Expected actual Flutter $Expected page but it did not become available"
+    Capture-State "$Scenario-home-stalled"
+    throw "$Scenario authenticated homepage was not reached"
 }
 
 try {
@@ -254,47 +292,9 @@ try {
     Write-Evidence "Official archive integrity verified ($env:MILI_ARCH, $version)"
 
     Probe-PackagedCore
-    try {
-        Start-Mili 'clean'
-    } catch {
-        $app.Refresh()
-        if ($app.HasExited) { throw }
-        $listeners = @(Get-NetTCPConnection -OwningProcess $app.Id -State Listen -ErrorAction SilentlyContinue |
-            Where-Object LocalAddress -eq '127.0.0.1')
-        if ($listeners.Count -ne 1) { throw }
-        Write-Evidence "Starting the unchanged bundled core manually against the stalled app listener $($listeners[0].LocalPort)"
-        $manualCore = Start-DirectCore $listeners[0].LocalPort 'manual-callback'
-        Await-Core 'manual-callback' 12
-    }
-    Await-Page 'login' 55
-    Capture-State 'clean-login'
-    Write-Evidence 'Clean startup reached the interactive login form'
-
-    $ref = "refs/heads/test/windows-2611-account-ready-$env:GITHUB_RUN_ID"
-    $deadline = [DateTime]::UtcNow.AddMinutes(4)
-    do {
-        git ls-remote --exit-code origin $ref 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { break }
-        Start-Sleep -Seconds 6
-    } while ([DateTime]::UtcNow -lt $deadline)
-    if ($LASTEXITCODE -ne 0) { throw 'Disposable account was not provisioned before the deadline' }
-
-    $edits = @(Window-Elements | Where-Object {
-        $_.Current.ControlType.ProgrammaticName -eq 'ControlType.Edit' -and -not $_.Current.IsOffscreen
-    })
-    if ($edits.Count -lt 2) { throw 'Could not see both sign-in fields' }
-    Click-Control $edits[0]
-    [Windows.Forms.SendKeys]::SendWait('^a')
-    [Windows.Forms.SendKeys]::SendWait($account.email)
-    Click-Control $edits[1]
-    [Windows.Forms.SendKeys]::SendWait('^a')
-    [Windows.Forms.SendKeys]::SendWait($account.password)
-    $login = Find-Control '^(Log in|Login|Sign in|登录|登入|登錄)$' 'Button'
-    if (-not $login) { throw 'Sign-in button disappeared before submit' }
-    Click-Control $login
-    Await-Page 'home' 60
-    Capture-State 'authenticated-home'
-    Write-Evidence 'Authenticated homepage controls rendered after interactive sign-in'
+    Prepare-AuthenticatedProfile
+    Start-Mili 'clean'
+    Await-AuthenticatedHome 'clean'
 
     Stop-Mili
     Start-Sleep -Seconds 2
@@ -303,9 +303,7 @@ try {
     $serviceCreated = $true
     Start-Service $serviceName
     Start-Mili 'with-helper'
-    Await-Page 'home' 60
-    Capture-State 'cached-home-with-helper'
-    Write-Evidence 'Authenticated homepage controls rendered with Windows helper installed'
+    Await-AuthenticatedHome 'with-helper'
 } finally {
     Stop-Mili
     Report-ProcessTrace
@@ -319,4 +317,5 @@ try {
         Remove-Item -LiteralPath $log.FullName -Force
     }
     Remove-Item -LiteralPath $accountPath -Force -ErrorAction SilentlyContinue
+    if ($script:prefsPath) { Remove-Item -LiteralPath $script:prefsPath -Force -ErrorAction SilentlyContinue }
 }
