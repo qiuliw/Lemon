@@ -1,0 +1,64 @@
+name: Diagnose production Windows 2.6.11
+
+on:
+  push:
+    branches: [test/windows-2611-home]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-2025
+            url: https://www.wafvpn.com/client-downloads/969193d6-de69-4399-a7aa-116f30d51f1c/mili-2.6.11-windows-x64.zip
+            sha256: 43986f15d082289cca9e2c32c000545f5b67914aa60c0e86fe94381e2489b2c3
+          - arch: arm64
+            runner: windows-11-arm
+            url: https://www.wafvpn.com/client-downloads/a6df1448-1193-4374-92c8-41e70174f57d/mili-2.6.11-windows-arm64.zip
+            sha256: f7e468d8a7b9d8498b792f71bfc8fddaf86e5a7bd8425a4a3576a02e6d6c1052
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 16
+    env:
+      MILI_ARCH: ${{ matrix.arch }}
+      MILI_SOURCE_URL: ${{ matrix.url }}
+      MILI_SOURCE_HASH: ${{ matrix.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable account request
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mili-2611-probe'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          $bytes = [Security.Cryptography.RandomNumberGenerator]::GetBytes(18)
+          $token = [Convert]::ToHexString($bytes).ToLowerInvariant()
+          $account = @{
+            email = "mili-ci-$env:GITHUB_RUN_ID-$env:MILI_ARCH-$($token.Substring(0, 8))@example.test"
+            password = $token
+          } | ConvertTo-Json -Compress
+          [IO.File]::WriteAllText((Join-Path $root 'account.json'), $account)
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $rsa.ImportFromPem([IO.File]::ReadAllText('.github/diagnostics/windows-2611/probe-public.pem'))
+          $payload = $rsa.Encrypt([Text.Encoding]::UTF8.GetBytes($account), [Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+          [IO.File]::WriteAllBytes((Join-Path $root 'account.enc'), $payload)
+          $rsa.Dispose()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-request-${{ matrix.arch }}
+          path: ${{ runner.temp }}/mili-2611-probe/account.enc
+          retention-days: 1
+      - name: Run exact production archive and verify the core and homepage
+        shell: powershell
+        run: .github/diagnostics/windows-2611/probe.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-2611-diagnostics-${{ matrix.arch }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
