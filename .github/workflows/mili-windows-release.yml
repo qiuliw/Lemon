@@ -16,6 +16,9 @@ jobs:
     name: Windows ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 38
+    concurrency:
+      group: mili-windows-installer-${{ matrix.build_arch }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -102,6 +105,14 @@ jobs:
         shell: pwsh
         run: |
           $source = (Resolve-Path 'build/windows/${{ matrix.build_arch }}/runner/Release').Path
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vsHome = & $vswhere -latest -products '*' -property installationPath | Select-Object -First 1
+          $crt = Get-ChildItem (Join-Path $vsHome 'VC/Redist/MSVC') -Directory -Recurse -Filter 'Microsoft.VC*.CRT' |
+            Where-Object { $_.Parent.Name -eq '${{ matrix.build_arch }}' -and (Test-Path (Join-Path $_.FullName 'msvcp140.dll')) } |
+            Sort-Object { [version] $_.Parent.Parent.Name } -Descending |
+            Select-Object -First 1
+          if (-not $crt) { throw 'Visual C++ runtime files for this architecture were not found' }
+          Copy-Item (Join-Path $crt.FullName '*.dll') $source
           $innoInstaller = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
           $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
           Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $innoInstaller
@@ -119,7 +130,7 @@ jobs:
           $installed = Join-Path $env:RUNNER_TEMP 'mili-installed'
           $install = Start-Process $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$installed`"") -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Mili setup failed ($($install.ExitCode))" }
-          foreach ($file in @('Flclash.exe', 'FlClashCore.exe', 'FlClashHelperService.exe', 'data/app.so', 'data/flutter_assets/assets/config/xboard.config.yaml')) {
+          foreach ($file in @('Flclash.exe', 'FlClashCore.exe', 'FlClashHelperService.exe', 'msvcp140.dll', 'vcruntime140.dll', 'data/app.so', 'data/flutter_assets/assets/config/xboard.config.yaml')) {
             if ((Get-FileHash (Join-Path $installed $file)).Hash -ne (Get-FileHash (Join-Path $source $file)).Hash) {
               throw "Installed file differs from the tested bundle: $file"
             }
