@@ -245,7 +245,7 @@ class Build {
 
       final fileName = isLib
           ? "$libName${item.target.dynamicLibExtensionName}"
-          : "$coreName${item.target.executableExtensionName}";
+          : "${item.target == Target.linux ? coreName : 'MiliCore'}${item.target.executableExtensionName}";
       final outPath = join(
         outFileDir,
         fileName,
@@ -309,7 +309,7 @@ class Build {
     final targetPath = join(
       outDir,
       target.name,
-      "FlClashHelperService${target.executableExtensionName}",
+      "MiliHelperService${target.executableExtensionName}",
     );
     await File(outPath).copy(targetPath);
   }
