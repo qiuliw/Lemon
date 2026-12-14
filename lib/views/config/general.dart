@@ -502,7 +502,7 @@ class _PortDialogState extends ConsumerState<_PortDialog> {
     }
     ref.read(patchClashConfigProvider.notifier).updateState(
           (state) => state.copyWith(
-            mixedPort: 7890,
+            mixedPort: defaultMixedPort,
             port: 0,
             socksPort: 0,
             redirPort: 0,

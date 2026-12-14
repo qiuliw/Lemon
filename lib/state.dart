@@ -19,6 +19,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'common/common.dart';
+import 'common/local_proxy_port.dart';
 import 'controller.dart';
 import 'models/models.dart';
 
@@ -94,6 +95,15 @@ class GlobalState {
           themeProps: defaultThemeProps,
         );
     await globalState.migrateOldData(config);
+    if (system.isDesktop) {
+      final port = config.patchClashConfig.mixedPort;
+      final preferredPort = port == 7890 ? defaultMixedPort : port;
+      if (preferredPort > 0) {
+        config = config.copyWith.patchClashConfig(
+          mixedPort: await availableMixedPort(preferredPort),
+        );
+      }
+    }
     await AppLocalizations.load(
       utils.getLocaleForString(config.appSetting.locale) ??
           WidgetsBinding.instance.platformDispatcher.locale,

@@ -13,6 +13,7 @@ import 'package:flutter/cupertino.dart';
 class Request {
   late final Dio _dio;
   late final Dio _clashDio;
+  late final Dio _subscriptionDio;
   String? userAgent;
 
   Request() {
@@ -24,6 +25,13 @@ class Request {
       ),
     );
     _clashDio = Dio();
+    _subscriptionDio = Dio(BaseOptions(
+      connectTimeout: httpTimeoutDuration,
+      receiveTimeout: const Duration(seconds: 30),
+    ));
+    _subscriptionDio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () => HttpClient()..findProxy = (_) => 'DIRECT',
+    );
     _clashDio.httpClientAdapter = IOHttpClientAdapter(createHttpClient: () {
       final client = HttpClient();
       client.findProxy = (Uri uri) {
@@ -35,10 +43,11 @@ class Request {
   }
 
   Future<Response> getFileResponseForUrl(String url) async {
-    final response = await _clashDio.get(
+    final response = await _subscriptionDio.get(
       url,
       options: Options(
         responseType: ResponseType.bytes,
+        headers: {HttpHeaders.userAgentHeader: globalState.ua},
       ),
     );
     return response;
@@ -95,7 +104,7 @@ class Request {
     var failureCount = 0;
     final futures = _ipInfoSources.entries.map((source) async {
       final Completer<Result<IpInfo?>> completer = Completer();
-      final future = Dio().get<Map<String, dynamic>>(
+      final future = _clashDio.get<Map<String, dynamic>>(
         source.key,
         cancelToken: cancelToken,
         options: Options(

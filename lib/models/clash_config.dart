@@ -15,7 +15,7 @@ const defaultTun = Tun(enable: true);
 const defaultDns = Dns();
 const defaultGeoXUrl = GeoXUrl();
 
-const defaultMixedPort = 7890;
+const defaultMixedPort = 17990;
 const defaultKeepAliveInterval = 30;
 
 const defaultBypassPrivateRouteAddress = [
