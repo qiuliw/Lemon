@@ -95,7 +95,6 @@ class Windows {
         "sc",
         "delete",
         appHelperService,
-        "/force",
         "&&",
       ],
       "sc",

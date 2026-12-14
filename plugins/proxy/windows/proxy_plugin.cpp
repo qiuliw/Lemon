@@ -51,7 +51,7 @@ bool updateProxyForConnection(
   if (options[1].Value.pszValue) GlobalFree(options[1].Value.pszValue);
   const auto owner = owned_proxies.find(connection);
   const bool ours = owner != owned_proxies.end() && owner->second == address;
-  if (flags & (PROXY_TYPE_AUTO_PROXY_URL | PROXY_TYPE_AUTO_DETECT)) return false;
+  if (flags & PROXY_TYPE_AUTO_PROXY_URL) return false;
   if ((flags & PROXY_TYPE_PROXY) && !ours) return false;
   if (!enable && !ours) return true;
 
