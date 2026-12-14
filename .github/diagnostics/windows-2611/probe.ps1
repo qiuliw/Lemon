@@ -353,7 +353,7 @@ function Read-Egress([string]$Proxy) {
     return ($out | Where-Object { $_ -match '^ip=' } | Select-Object -First 1)
 }
 
-function Measure([string]$Scenario) {
+function Invoke-WindowsProxyScenario([string]$Scenario) {
     Start-Mili $Scenario
     Await-AuthenticatedHome $Scenario
     $cores = @(Core-Processes)
@@ -389,10 +389,11 @@ try {
     $script:directIp = Read-Egress ''
     if (-not $script:directIp) { throw 'Could not establish the direct egress control' }
     [WindowsProxyFixture]::SetManual('')
-    Measure 'clean-system-proxy'
+    Invoke-WindowsProxyScenario 'clean-system-proxy'
 
     [WindowsProxyFixture]::SetManual('127.0.0.1:7890')
-    Measure 'existing-manual-proxy'
+    Invoke-WindowsProxyScenario 'existing-manual-proxy'
+    Write-Evidence 'Both Windows system proxy scenarios completed'
 } finally {
     Stop-Mili
     [WindowsProxyFixture]::SetManual('')
