@@ -40,7 +40,8 @@ class AppPath {
   }
 
   String get corePath {
-    return join(executableDirPath, "FlClashCore$executableExtension");
+    final name = Platform.isWindows ? 'MiliCore' : 'FlClashCore';
+    return join(executableDirPath, "$name$executableExtension");
   }
 
   String get helperPath {
