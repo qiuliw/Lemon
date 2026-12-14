@@ -1,0 +1,91 @@
+name: Verify the Mili Windows release installers
+
+on:
+  push:
+    branches: [test/mili-2616-packages]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    env:
+      MILI_ARCH: ${{ matrix.build_arch }}
+      MILI_VERSION: 2.6.16
+      MILI_BUILD: 2026121403
+    name: Windows ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 22
+    concurrency:
+      group: mili-windows-installer-${{ matrix.build_arch }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: amd64
+            build_arch: x64
+            rust_arch: x86_64-pc-windows-msvc
+            pe_machine: 34404
+            setup_arch: x64os
+          - runner: windows-11-arm
+            arch: arm64
+            build_arch: arm64
+            rust_arch: aarch64-pc-windows-msvc
+            pe_machine: 43620
+            setup_arch: arm64
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable account request
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mili-2611-probe'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          $bytes = [Security.Cryptography.RandomNumberGenerator]::GetBytes(18)
+          $token = [Convert]::ToHexString($bytes).ToLowerInvariant()
+          $account = @{
+            email = "mili-ci-$env:GITHUB_RUN_ID-$env:MILI_ARCH-$($token.Substring(0, 8))@example.test"
+            password = $token
+          } | ConvertTo-Json -Compress
+          [IO.File]::WriteAllText((Join-Path $root 'account.json'), $account)
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $rsa.ImportFromPem([IO.File]::ReadAllText('.github/diagnostics/windows-2611/probe-public.pem'))
+          $payload = $rsa.Encrypt([Text.Encoding]::UTF8.GetBytes($account), [Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+          [IO.File]::WriteAllBytes((Join-Path $root 'account.enc'), $payload)
+          $rsa.Dispose()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-request-${{ matrix.build_arch }}
+          path: ${{ runner.temp }}/mili-2611-probe/account.enc
+          retention-days: 1
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49205889108
+          github-token: ${{ github.token }}
+          name: mili-2.6.16-windows-${{ matrix.build_arch }}-setup
+          path: installer
+      - name: Install the exact release candidate
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          $setup = (Get-ChildItem installer -Filter '*.exe' -File | Select-Object -First 1).FullName
+          Write-Host "Installer SHA256 $((Get-FileHash $setup).Hash)"
+          $installed = Join-Path $env:RUNNER_TEMP 'mili-installed'
+          $process = Start-Process $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$installed") -Wait -PassThru
+          if ($process.ExitCode) { throw "The release setup failed ($($process.ExitCode))" }
+      - name: Verify core TCP callback and signed-in homepage from the installed app
+        shell: powershell
+        env:
+          MILI_BUNDLE: ${{ runner.temp }}/mili-installed
+          MILI_EXPECTED_VERSION: ${{ env.MILI_VERSION }}
+        run: .github/diagnostics/windows-2611/probe.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-fixed-home-${{ matrix.build_arch }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7

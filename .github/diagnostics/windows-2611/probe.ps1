@@ -5,6 +5,15 @@ Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public static class ProbeInput {
+    [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+    public static void StartProxyShortcut() {
+        keybd_event(0x11, 0, 0, UIntPtr.Zero);
+        keybd_event(0x12, 0, 0, UIntPtr.Zero);
+        keybd_event(0x77, 0, 0, UIntPtr.Zero);
+        keybd_event(0x77, 0, 2, UIntPtr.Zero);
+        keybd_event(0x12, 0, 2, UIntPtr.Zero);
+        keybd_event(0x11, 0, 2, UIntPtr.Zero);
+    }
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr window, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
@@ -270,7 +279,13 @@ function Prepare-AuthenticatedProfile {
     $folder = Join-Path (Join-Path $env:APPDATA $info.CompanyName) $info.ProductName
     New-Item -Path $folder -ItemType Directory -Force | Out-Null
     $script:prefsPath = Join-Path $folder 'shared_preferences.json'
-    $config = @{ patchClashConfig = @{ 'mixed-port' = 7890 }; appSetting = @{ disclaimerAccepted = $true; autoLaunch = $false; autoRun = $true }; networkProps = @{ systemProxy = $false; autoSetSystemDns = $false }; themeProps = @{} }
+    $config = @{
+        patchClashConfig = @{ 'mixed-port' = 7890; tun = @{ enable = $false } }
+        appSetting = @{ disclaimerAccepted = $true; autoLaunch = $false; autoRun = $false }
+        networkProps = @{ systemProxy = $true; autoSetSystemDns = $false }
+        hotKeyActions = @(@{ action = 'start'; key = 0x00070041; modifiers = @('control','alt') })
+        themeProps = @{}
+    }
     $prefs = @{
         'flutter.xboard_token' = $script:authToken
         'flutter.config' = ($config | ConvertTo-Json -Compress -Depth 5)
@@ -279,17 +294,35 @@ function Prepare-AuthenticatedProfile {
     Write-Evidence 'Authenticated to the production panel and prepared a Windows profile with an existing valid shared subscription'
 }
 
-function Assert-NodeTraffic {
+function Assert-NodeTraffic([string]$Scenario) {
+    $target = '127.0.0.1:7890'
+    [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
+    [ProbeInput]::StartProxyShortcut()
+    $deadline = [DateTime]::UtcNow.AddSeconds(14)
+    do {
+        $settings = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+        if ($settings.ProxyEnable -eq 1 -and $settings.ProxyServer -eq $target) { break }
+        Start-Sleep -Milliseconds 500
+    } while ([DateTime]::UtcNow -lt $deadline)
+    if ($settings.ProxyEnable -ne 1 -or $settings.ProxyServer -ne $target) {
+        throw "$Scenario did not put the original Windows system proxy on $target"
+    }
+    $listenPorts = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+        Where-Object { $_.OwningProcess -in @(Core-Processes).Id } |
+        Select-Object -ExpandProperty LocalPort -Unique)
+    if ($listenPorts -notcontains 7890) { throw "$Scenario Mili core does not own the expected listener" }
+    Write-Evidence "$Scenario Windows system proxy and Mili core agree on $target"
+
     $url = 'https://www.cloudflare.com/cdn-cgi/trace'
     $direct = & curl.exe -fsS --noproxy '*' --max-time 15 --retry 2 $url
     if ($LASTEXITCODE -ne 0) { throw 'Could not measure the runner egress' }
     $directIp = ($direct | Where-Object { $_ -match '^ip=' } | Select-Object -First 1)
     if (-not $directIp) { throw 'The egress endpoint did not return a runner IP' }
     for ($attempt = 1; $attempt -le 6; $attempt++) {
-        $proxied = & curl.exe -fsS --proxy http://127.0.0.1:7890 --max-time 12 $url 2>$null
+        $proxied = & curl.exe -fs --proxy "http://$($settings.ProxyServer)" --max-time 12 $url 2>$null
         $proxyIp = ($proxied | Where-Object { $_ -match '^ip=' } | Select-Object -First 1)
         if ($proxyIp -and $proxyIp -ne $directIp) {
-            Write-Evidence 'HTTPS through the installed app reached Cloudflare with a distinct node egress'
+            Write-Evidence "$Scenario HTTPS through the installed app reached Cloudflare with a distinct node egress"
             return
         }
         Start-Sleep -Seconds 3
@@ -350,6 +383,7 @@ try {
     Prepare-AuthenticatedProfile
     Start-Mili 'clean'
     Await-AuthenticatedHome 'clean'
+    Assert-NodeTraffic 'clean'
 
     Stop-Mili
     Start-Sleep -Seconds 2
@@ -366,7 +400,7 @@ try {
     if ((Get-Service $serviceName).Status -ne 'Running') { Start-Service $serviceName }
     Start-Mili 'with-helper'
     Await-AuthenticatedHome 'with-helper'
-    Assert-NodeTraffic
+    Assert-NodeTraffic 'with-helper'
 } finally {
     Stop-Mili
     if ($legacyHelper) { $legacyHelper.Stop() }
