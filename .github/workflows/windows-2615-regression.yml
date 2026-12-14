@@ -1,0 +1,58 @@
+name: Diagnose the published Windows 2.6.15 installer
+on:
+  push:
+    branches: [test/windows-2615-regression]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: windows-2025
+    timeout-minutes: 24
+    env:
+      MILI_ARCH: x64
+      MILI_EXPECTED_VERSION: 2.6.15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable account request
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mili-2611-probe'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          $bytes = [Security.Cryptography.RandomNumberGenerator]::GetBytes(18)
+          $token = [Convert]::ToHexString($bytes).ToLowerInvariant()
+          $account = @{
+            email = "mili-ci-$env:GITHUB_RUN_ID-$env:MILI_ARCH-$($token.Substring(0, 8))@example.test"
+            password = $token
+          } | ConvertTo-Json -Compress
+          [IO.File]::WriteAllText((Join-Path $root 'account.json'), $account)
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $rsa.ImportFromPem([IO.File]::ReadAllText('.github/diagnostics/windows-2611/probe-public.pem'))
+          $payload = $rsa.Encrypt([Text.Encoding]::UTF8.GetBytes($account), [Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+          [IO.File]::WriteAllBytes((Join-Path $root 'account.enc'), $payload)
+          $rsa.Dispose()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-request-${{ matrix.build_arch }}
+          path: ${{ runner.temp }}/mili-2611-probe/account.enc
+          retention-days: 1
+      - name: Install the checksum-verified production package
+        shell: pwsh
+        run: |
+          $file = Join-Path $env:RUNNER_TEMP 'mili-2.6.15.exe'
+          Invoke-WebRequest 'https://www.wafvpn.com/client-downloads/71067d75-2232-4848-84c6-64cf69eeedfe/mili-2.6.15-windows-x64.exe' -OutFile $file
+          if ((Get-FileHash $file).Hash -ne 'ea2b3fc25f46671b369c40ea83122e49da83d83eb47ea729423dab7d9e231d8f') { throw 'Unexpected installer hash' }
+          $installed = Join-Path $env:RUNNER_TEMP 'mili-installed'
+          $setup = Start-Process $file -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR=' + $installed)) -Wait -PassThru
+          if ($setup.ExitCode) { throw "Installer failed ($($setup.ExitCode))" }
+      - name: Compare actual node traffic and Windows proxy selection
+        shell: powershell
+        env:
+          MILI_BUNDLE: ${{ runner.temp }}/mili-installed
+        run: .github/diagnostics/windows-2611/probe.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-2615-regression-evidence
+          path: evidence/
+          retention-days: 7

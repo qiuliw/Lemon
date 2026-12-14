@@ -4,6 +4,42 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.For
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
+public static class WindowsProxyFixture {
+    [StructLayout(LayoutKind.Sequential)]
+    struct Option {
+        public int Kind;
+        public IntPtr Value;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct List {
+        public int Size;
+        public IntPtr Connection;
+        public int Count;
+        public int Error;
+        public IntPtr Options;
+    }
+    [DllImport("wininet.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool InternetSetOption(IntPtr handle, int option, ref List buffer, int length);
+    [DllImport("wininet.dll", SetLastError=true)]
+    static extern bool InternetSetOption(IntPtr handle, int option, IntPtr buffer, int length);
+    public static void SetManual(string server) {
+        int stride = Marshal.SizeOf(typeof(Option));
+        var address = Marshal.StringToHGlobalUni(server);
+        var options = Marshal.AllocHGlobal(stride * 2);
+        try {
+            Marshal.StructureToPtr(new Option { Kind = 1, Value = (IntPtr)(server.Length == 0 ? 1 : 3) }, options, false);
+            Marshal.StructureToPtr(new Option { Kind = 2, Value = address }, IntPtr.Add(options, stride), false);
+            var list = new List { Size = Marshal.SizeOf(typeof(List)), Count = 2, Options = options };
+            if (!InternetSetOption(IntPtr.Zero, 75, ref list, list.Size))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            InternetSetOption(IntPtr.Zero, 39, IntPtr.Zero, 0);
+            InternetSetOption(IntPtr.Zero, 37, IntPtr.Zero, 0);
+        } finally {
+            Marshal.FreeHGlobal(options);
+            Marshal.FreeHGlobal(address);
+        }
+    }
+}
 public static class ProbeInput {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
@@ -270,7 +306,7 @@ function Prepare-AuthenticatedProfile {
     $folder = Join-Path (Join-Path $env:APPDATA $info.CompanyName) $info.ProductName
     New-Item -Path $folder -ItemType Directory -Force | Out-Null
     $script:prefsPath = Join-Path $folder 'shared_preferences.json'
-    $config = @{ patchClashConfig = @{ 'mixed-port' = 7890 }; appSetting = @{ disclaimerAccepted = $true; autoLaunch = $false; autoRun = $false }; themeProps = @{} }
+    $config = @{ patchClashConfig = @{ 'mixed-port' = 7890; tun = @{ enable = $false } }; appSetting = @{ disclaimerAccepted = $true; autoLaunch = $false; autoRun = $true }; networkProps = @{ systemProxy = $true; autoSetSystemDns = $false }; themeProps = @{} }
     $prefs = @{
         'flutter.xboard_token' = $script:authToken
         'flutter.config' = ($config | ConvertTo-Json -Compress -Depth 5)
@@ -291,17 +327,6 @@ function Await-AuthenticatedHome([string]$Scenario) {
             [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
             $windowRaised = $true
         }
-        if ($peer.Pending()) {
-            $connection = $peer.AcceptTcpClient()
-            $connection.ReceiveTimeout = 1000
-            $buffer = New-Object byte[] 128
-            try {
-                $read = $connection.GetStream().Read($buffer,0,$buffer.Length)
-                $line = [Text.Encoding]::ASCII.GetString($buffer,0,$read).Split([char]10)[0]
-                Write-Evidence ('Traffic observed on the other proxy: ' + (Redact $line))
-            } catch { Write-Evidence 'Connection observed on the other proxy without request bytes' }
-            $connection.Close()
-        }
         $connections = & netstat.exe -ano -p TCP | Where-Object { $_ -match ('\s' + $app.Id + '$') }
         Add-Content -Encoding UTF8 (Join-Path $evidence 'app-connections.txt') $connections
         $log = ''
@@ -320,67 +345,57 @@ function Await-AuthenticatedHome([string]$Scenario) {
     throw "$Scenario authenticated homepage was not reached"
 }
 
-try {
-    if (-not $env:MILI_BUNDLE) {
-        Invoke-WebRequest -UseBasicParsing $env:MILI_SOURCE_URL -OutFile $archive
-        if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:MILI_SOURCE_HASH) { throw 'Official archive checksum mismatch' }
-        Expand-Archive $archive $bundle
+function Read-Egress([string]$Proxy) {
+    $options = @('-fsS', '--max-time', '10')
+    if ($Proxy) { $options += @('--proxy', $Proxy) }
+    else { $options += @('--noproxy', '*') }
+    $out = & curl.exe @options 'https://www.cloudflare.com/cdn-cgi/trace' 2>$null
+    return ($out | Where-Object { $_ -match '^ip=' } | Select-Object -First 1)
+}
+
+function Measure([string]$Scenario) {
+    Start-Mili $Scenario
+    Await-AuthenticatedHome $Scenario
+    $cores = @(Core-Processes)
+    $ports = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+        Where-Object { $_.OwningProcess -in $cores.Id } |
+        Select-Object -ExpandProperty LocalPort -Unique)
+    $settings = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+    Write-Evidence "$Scenario core local listeners: $($ports -join ','); Windows ProxyEnable=$($settings.ProxyEnable); ProxyServer=$($settings.ProxyServer)"
+    $node = $false
+    for ($i = 0; $i -lt 3; $i++) {
+        foreach ($port in $ports) {
+            $ip = Read-Egress "http://127.0.0.1:$port"
+            if ($ip -and $ip -ne $script:directIp) { $node = $true; break }
+        }
+        if ($node) { break }
+        Start-Sleep -Seconds 2
     }
+    Write-Evidence "$Scenario explicit localhost proxy HTTPS via production node: $node"
+    if ($settings.ProxyEnable -eq 1 -and $settings.ProxyServer -match '^127\.0\.0\.1:\d+$') {
+        $osIp = Read-Egress ("http://" + $settings.ProxyServer)
+        $osNode = [bool]($osIp -and $osIp -ne $script:directIp)
+        Write-Evidence "$Scenario HTTPS using Windows proxy address via production node: $osNode"
+    }
+    Stop-Mili
+}
+
+try {
     $version = (Get-Item (Join-Path $bundle 'Mili.exe')).VersionInfo.ProductVersion
-    $expected = if ($env:MILI_EXPECTED_VERSION) { $env:MILI_EXPECTED_VERSION } else { '2.6.11' }
-    if ($version.Split('+')[0] -ne $expected) { throw "Unexpected runner version: $version" }
-    $source = if ($env:MILI_BUNDLE) { 'Installed setup package' } else { 'Checksum-verified official archive' }
-    Write-Evidence "$source ($env:MILI_ARCH, $version)"
-
-    $peer = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Any), 7890
-    $peer.Start()
-    $legacyHelper = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 47890
-    $legacyHelper.Start()
-    $mixedPeer = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Any), 17990
-    $mixedPeer.Start()
-    $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-    Set-ItemProperty $proxyKey ProxyEnable 1
-    Set-ItemProperty $proxyKey ProxyServer '127.0.0.1:7890'
-    $legacyFolder = Join-Path $env:APPDATA 'com.follow/米粒AI加速器'
-    New-Item -ItemType Directory $legacyFolder -Force | Out-Null
-    $legacyFile = Join-Path $legacyFolder 'shared_preferences.json'
-    [IO.File]::WriteAllText($legacyFile, '{"coexistence_probe":"keep"}')
-
+    if ($version.Split('+')[0] -ne '2.6.15') { throw "Unexpected installer version: $version" }
+    Write-Evidence "Checksum-verified production installer ($version)"
     Probe-PackagedCore
     Prepare-AuthenticatedProfile
-    Start-Mili 'clean'
-    Await-AuthenticatedHome 'clean'
+    $script:directIp = Read-Egress ''
+    if (-not $script:directIp) { throw 'Could not establish the direct egress control' }
+    [WindowsProxyFixture]::SetManual('')
+    Measure 'clean-system-proxy'
 
-    Stop-Mili
-    Start-Sleep -Seconds 2
-    $existing = Get-CimInstance Win32_Service -Filter "Name='$serviceName'"
-    $helperPath = Join-Path $bundle 'MiliHelperService.exe'
-    if ($existing) {
-        if ($existing.PathName.Trim('"') -ne $helperPath) {
-            throw 'Existing helper belongs to another install'
-        }
-    } else {
-        New-Service -Name $serviceName -BinaryPathName ('"{0}"' -f $helperPath) -StartupType Manual | Out-Null
-    }
-    $serviceCreated = $true
-    if ((Get-Service $serviceName).Status -ne 'Running') { Start-Service $serviceName }
-    Start-Mili 'with-helper'
-    Await-AuthenticatedHome 'with-helper'
+    [WindowsProxyFixture]::SetManual('127.0.0.1:7890')
+    Measure 'existing-manual-proxy'
 } finally {
     Stop-Mili
-    if ($peer) {
-        $proxy = Get-ItemProperty $proxyKey
-        if ($proxy.ProxyEnable -ne 1 -or $proxy.ProxyServer -ne '127.0.0.1:7890') {
-            throw 'The other proxy settings changed during Mili startup or exit'
-        }
-        if ([IO.File]::ReadAllText($legacyFile) -ne '{"coexistence_probe":"keep"}') {
-            throw 'The old shared profile was modified'
-        }
-        $peer.Stop()
-        $legacyHelper.Stop()
-        $mixedPeer.Stop()
-        Write-Evidence 'Coexisting proxy ports, system proxy settings and shared profile stayed intact'
-    }
+    [WindowsProxyFixture]::SetManual('')
     Report-ProcessTrace
     foreach ($source in $eventSources) { Unregister-Event -SourceIdentifier $source -ErrorAction SilentlyContinue }
     if ($serviceCreated) {
