@@ -353,10 +353,17 @@ try {
 
     Stop-Mili
     Start-Sleep -Seconds 2
-    if (Get-Service $serviceName -ErrorAction SilentlyContinue) { throw 'Runner already has a helper service; no existing service was changed' }
-    New-Service -Name $serviceName -BinaryPathName ('"{0}"' -f (Join-Path $bundle 'MiliHelperService.exe')) -StartupType Manual | Out-Null
+    $existing = Get-CimInstance Win32_Service -Filter "Name='$serviceName'"
+    $helperPath = Join-Path $bundle 'MiliHelperService.exe'
+    if ($existing) {
+        if ($existing.PathName.Trim('"') -ne $helperPath) {
+            throw 'Existing helper belongs to another install'
+        }
+    } else {
+        New-Service -Name $serviceName -BinaryPathName ('"{0}"' -f $helperPath) -StartupType Manual | Out-Null
+    }
     $serviceCreated = $true
-    Start-Service $serviceName
+    if ((Get-Service $serviceName).Status -ne 'Running') { Start-Service $serviceName }
     Start-Mili 'with-helper'
     Await-AuthenticatedHome 'with-helper'
 } finally {

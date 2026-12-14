@@ -7,14 +7,18 @@ permissions:
   actions: read
 jobs:
   verify:
-    runs-on: windows-2025
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     env:
-      MILI_ARCH: x64
+      MILI_ARCH: ${{ matrix.build_arch }}
       MILI_VERSION: 2.6.15
     strategy:
       matrix:
-        build_arch: [x64]
+        include:
+          - runner: windows-2025
+            build_arch: x64
+          - runner: windows-11-arm
+            build_arch: arm64
     steps:
       - uses: actions/checkout@v4
       - name: Prepare disposable account request
@@ -44,7 +48,7 @@ jobs:
         with:
           run-id: 49202149205
           github-token: ${{ github.token }}
-          name: mili-2.6.15-windows-x64-setup
+          name: mili-2.6.15-windows-${{ matrix.build_arch }}-setup
           path: input
       - name: Install final package
         shell: pwsh
@@ -62,6 +66,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: network-evidence-x64
+          name: network-evidence-${{ matrix.build_arch }}
           path: evidence/
           retention-days: 2
