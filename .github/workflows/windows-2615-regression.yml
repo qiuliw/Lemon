@@ -4,6 +4,7 @@ on:
     branches: [test/windows-2615-regression]
 permissions:
   contents: read
+  actions: read
 jobs:
   diagnose:
     runs-on: windows-2025
@@ -33,17 +34,24 @@ jobs:
           $rsa.Dispose()
       - uses: actions/upload-artifact@v4
         with:
-          name: account-request-${{ matrix.build_arch }}
+          name: account-request-x64
           path: ${{ runner.temp }}/mili-2611-probe/account.enc
           retention-days: 1
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49202149205
+          github-token: ${{ github.token }}
+          name: mili-2.6.15-windows-x64-setup
+          path: original-package
       - name: Install the checksum-verified production package
         shell: pwsh
+        timeout-minutes: 3
         run: |
-          $file = Join-Path $env:RUNNER_TEMP 'mili-2.6.15.exe'
-          Invoke-WebRequest 'https://www.wafvpn.com/client-downloads/71067d75-2232-4848-84c6-64cf69eeedfe/mili-2.6.15-windows-x64.exe' -OutFile $file
+          $file = (Get-ChildItem original-package -File -Filter '*.exe' | Select-Object -First 1).FullName
           if ((Get-FileHash $file).Hash -ne 'ea2b3fc25f46671b369c40ea83122e49da83d83eb47ea729423dab7d9e231d8f') { throw 'Unexpected installer hash' }
           $installed = Join-Path $env:RUNNER_TEMP 'mili-installed'
           $setup = Start-Process $file -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR=' + $installed)) -Wait -PassThru
+          Write-Host 'Original installer completed'
           if ($setup.ExitCode) { throw "Installer failed ($($setup.ExitCode))" }
       - name: Compare actual node traffic and Windows proxy selection
         shell: powershell

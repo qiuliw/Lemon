@@ -346,7 +346,7 @@ function Await-AuthenticatedHome([string]$Scenario) {
 }
 
 function Read-Egress([string]$Proxy) {
-    $options = @('-fsS', '--max-time', '10')
+    $options = @('-fs', '--max-time', '10')
     if ($Proxy) { $options += @('--proxy', $Proxy) }
     else { $options += @('--noproxy', '*') }
     $out = & curl.exe @options 'https://www.cloudflare.com/cdn-cgi/trace' 2>$null
