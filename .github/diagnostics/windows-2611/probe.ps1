@@ -243,11 +243,15 @@ function Stop-Mili {
 }
 
 function Await-Account {
-    $ref = "refs/heads/test/windows-2611-account-ready-$env:GITHUB_RUN_ID"
+    [Net.WebRequest]::DefaultWebProxy = $null
     $deadline = [DateTime]::UtcNow.AddMinutes(15)
     do {
-        git ls-remote --exit-code origin $ref 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { return }
+        try {
+            $script:loginResponse = Invoke-RestMethod -Method Post -Uri 'https://www.wafvpn.com/api/v1/passport/auth/login' `
+                -UserAgent 'Lemon/2.6.15' -ContentType 'application/json' -TimeoutSec 12 `
+                -Body ($account | ConvertTo-Json -Compress)
+            if ($script:loginResponse.data.auth_data) { return }
+        } catch {}
         Start-Sleep -Seconds 6
     } while ([DateTime]::UtcNow -lt $deadline)
     throw 'Disposable account was not provisioned before the deadline'
@@ -255,8 +259,7 @@ function Await-Account {
 
 function Prepare-AuthenticatedProfile {
     Await-Account
-    $result = Invoke-RestMethod -Method Post -Uri 'https://www.wafvpn.com/api/v1/passport/auth/login' `
-        -UserAgent 'Lemon/2.6.1' -ContentType 'application/json' -Body ($account | ConvertTo-Json -Compress)
+    $result = $script:loginResponse
     $script:authToken = $result.data.auth_data
     if (-not $script:authToken -or $script:authToken -notmatch '^Bearer ') { throw 'Production login did not return a bearer token' }
     $sub = Invoke-RestMethod -Uri 'https://www.wafvpn.com/api/v1/user/getSubscribe' -UserAgent 'Lemon/2.6.1' `

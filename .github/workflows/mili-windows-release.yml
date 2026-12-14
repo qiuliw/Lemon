@@ -2,7 +2,7 @@ name: Verify Windows startup route and installer
 
 on:
   push:
-    branches: [build/mili-2615-platforms]
+    branches: [build/mili-2615-windows-final]
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 45
     concurrency:
       group: mili-windows-installer-${{ matrix.build_arch }}
-      cancel-in-progress: false
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
