@@ -5,21 +5,21 @@ import 'package:fl_clash/state.dart';
 
 class FlClashHttpOverrides extends HttpOverrides {
   static String handleFindProxy(Uri url) {
-    if ([localhost, 'localhost', '::1'].contains(url.host)) {
+    if ([localhost].contains(url.host)) {
       return "DIRECT";
     }
     final port = globalState.config.patchClashConfig.mixedPort;
     final isStart = globalState.appState.runTime != null;
+    commonPrint.log("find $url proxy:$isStart");
     if (!isStart) return "DIRECT";
-    return "PROXY $localhost:$port";
+    return "PROXY localhost:$port";
   }
 
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     final client = super.createHttpClient(context);
     client.badCertificateCallback = (_, __, ___) => true;
-    // Panel, bootstrap and subscription requests must work before the core does.
-    client.findProxy = (_) => 'DIRECT';
+    client.findProxy = handleFindProxy;
     return client;
   }
 }

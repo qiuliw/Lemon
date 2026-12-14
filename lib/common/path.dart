@@ -40,7 +40,7 @@ class AppPath {
   }
 
   String get corePath {
-    final name = Platform.isWindows ? 'MiliCore' : 'FlClashCore';
+    final name = Platform.isLinux ? 'FlClashCore' : 'MiliCore';
     return join(executableDirPath, "$name$executableExtension");
   }
 
@@ -60,7 +60,7 @@ class AppPath {
 
   Future<String> get lockFilePath async {
     final directory = await dataDir.future;
-    return join(directory.path, "FlClash.lock");
+    return join(directory.path, "Mili.lock");
   }
 
   Future<String> get sharedPreferencesPath async {

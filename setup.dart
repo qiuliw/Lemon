@@ -245,7 +245,7 @@ class Build {
 
       final fileName = isLib
           ? "$libName${item.target.dynamicLibExtensionName}"
-          : "${item.target == Target.windows ? 'MiliCore' : coreName}${item.target.executableExtensionName}";
+          : "${item.target == Target.linux ? coreName : 'MiliCore'}${item.target.executableExtensionName}";
       final outPath = join(
         outFileDir,
         fileName,
