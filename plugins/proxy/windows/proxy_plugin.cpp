@@ -7,6 +7,7 @@
 #include <Ras.h>
 #include <RasError.h>
 #include <vector>
+#include <map>
 #include <iostream>
 
 #pragma comment(lib, "wininet")
@@ -22,124 +23,88 @@
 #include <memory>
 #include <sstream>
 
-void startProxy(const int port, const flutter::EncodableList& bypassDomain)
-{
-  INTERNET_PER_CONN_OPTION_LIST list;
-  DWORD dwBufSize = sizeof(list);
-  list.dwSize = sizeof(list);
-  list.pszConnection = nullptr;
 
-  auto url = "127.0.0.1:" + std::to_string(port);
-  auto wUrl = std::wstring(url.begin(), url.end());
-  auto fullAddr = new WCHAR[url.length() + 1];
-  wcscpy_s(fullAddr, url.length() + 1, wUrl.c_str());
+namespace {
+std::map<std::wstring, std::wstring> owned_proxies;
 
-  std::wstring wBypassList;
+bool updateProxyForConnection(
+    const std::wstring& connection,
+    const std::wstring& server,
+    const std::wstring& bypass,
+    bool enable) {
+  INTERNET_PER_CONN_OPTION options[2] = {};
+  options[0].dwOption = INTERNET_PER_CONN_FLAGS;
+  options[1].dwOption = INTERNET_PER_CONN_PROXY_SERVER;
+  INTERNET_PER_CONN_OPTION_LIST current = {};
+  current.dwSize = sizeof(current);
+  current.pszConnection = connection.empty() ? nullptr
+      : const_cast<wchar_t*>(connection.c_str());
+  current.dwOptionCount = 2;
+  current.pOptions = options;
+  DWORD size = sizeof(current);
+  if (!InternetQueryOption(nullptr, INTERNET_OPTION_PER_CONNECTION_OPTION, &current, &size)) {
+    return false;
+  }
+  const DWORD flags = options[0].Value.dwValue;
+  const std::wstring address = options[1].Value.pszValue
+      ? options[1].Value.pszValue : L"";
+  if (options[1].Value.pszValue) GlobalFree(options[1].Value.pszValue);
+  const auto owner = owned_proxies.find(connection);
+  const bool ours = owner != owned_proxies.end() && owner->second == address;
+  if (flags & (PROXY_TYPE_AUTO_PROXY_URL | PROXY_TYPE_AUTO_DETECT)) return false;
+  if ((flags & PROXY_TYPE_PROXY) && !ours) return false;
+  if (!enable && !ours) return true;
 
-  for (const auto& domain : bypassDomain) {
-    if (!wBypassList.empty()) {
-       wBypassList += L";";
+  INTERNET_PER_CONN_OPTION changes[3] = {};
+  changes[0].dwOption = INTERNET_PER_CONN_FLAGS;
+  changes[0].Value.dwValue = enable
+      ? PROXY_TYPE_DIRECT | PROXY_TYPE_PROXY : PROXY_TYPE_DIRECT;
+  changes[1].dwOption = INTERNET_PER_CONN_PROXY_SERVER;
+  changes[1].Value.pszValue = const_cast<wchar_t*>(server.c_str());
+  changes[2].dwOption = INTERNET_PER_CONN_PROXY_BYPASS;
+  changes[2].Value.pszValue = const_cast<wchar_t*>(bypass.c_str());
+  current.dwOptionCount = enable ? 3 : 1;
+  current.pOptions = changes;
+  if (!InternetSetOption(nullptr, INTERNET_OPTION_PER_CONNECTION_OPTION,
+                         &current, sizeof(current))) {
+    return false;
+  }
+  if (enable) owned_proxies[connection] = server;
+  else owned_proxies.erase(connection);
+  return true;
+}
+
+bool setProxy(bool enable, int port = 0,
+              const flutter::EncodableList& bypass_domains = {}) {
+  const std::wstring address = L"127.0.0.1:" + std::to_wstring(port);
+  std::wstring bypass;
+  for (const auto& item : bypass_domains) {
+    const auto& domain = std::get<std::string>(item);
+    if (!bypass.empty()) bypass += L";";
+    bypass += std::wstring(domain.begin(), domain.end());
+  }
+  bool success = updateProxyForConnection(L"", address, bypass, enable);
+  DWORD count = 0;
+  DWORD size = sizeof(RASENTRYNAME);
+  std::vector<RASENTRYNAME> entries(1);
+  entries[0].dwSize = sizeof(RASENTRYNAME);
+  auto result = RasEnumEntries(nullptr, nullptr, entries.data(), &size, &count);
+  if (result == ERROR_BUFFER_TOO_SMALL) {
+    entries.resize(count);
+    entries[0].dwSize = sizeof(RASENTRYNAME);
+    result = RasEnumEntries(nullptr, nullptr, entries.data(), &size, &count);
+  }
+  if (result == ERROR_SUCCESS) {
+    for (DWORD i = 0; i < count; ++i) {
+      success = updateProxyForConnection(entries[i].szEntryName, address, bypass, enable)
+          && success;
     }
-    wBypassList += std::wstring(std::get<std::string>(domain).begin(), std::get<std::string>(domain).end());
   }
-
-  auto bypassAddr = new WCHAR[wBypassList.length() + 1];
-  wcscpy_s(bypassAddr, wBypassList.length() + 1, wBypassList.c_str());
-
-  list.dwOptionCount = 3;
-  list.pOptions = new INTERNET_PER_CONN_OPTION[3];
-
-  if (!list.pOptions)
-  {
-    return;
-  }
-
-  list.pOptions[0].dwOption = INTERNET_PER_CONN_FLAGS;
-  list.pOptions[0].Value.dwValue = PROXY_TYPE_DIRECT | PROXY_TYPE_PROXY;
-
-  list.pOptions[1].dwOption = INTERNET_PER_CONN_PROXY_SERVER;
-  list.pOptions[1].Value.pszValue = fullAddr;
-
-  list.pOptions[2].dwOption = INTERNET_PER_CONN_PROXY_BYPASS;
-  list.pOptions[2].Value.pszValue = bypassAddr;
-
-  InternetSetOption(nullptr, INTERNET_OPTION_PER_CONNECTION_OPTION, &list, dwBufSize);
-
-  RASENTRYNAME entry;
-  entry.dwSize = sizeof(entry);
-  std::vector<RASENTRYNAME> entries;
-  DWORD size = sizeof(entry), count;
-  LPRASENTRYNAME entryAddr = &entry;
-  auto ret = RasEnumEntries(nullptr, nullptr, entryAddr, &size, &count);
-  if (ret == ERROR_BUFFER_TOO_SMALL)
-  {
-    entries.resize(count);
-    entries[0].dwSize = sizeof(RASENTRYNAME);
-    entryAddr = entries.data();
-    ret = RasEnumEntries(nullptr, nullptr, entryAddr, &size, &count);
-  }
-  if (ret != ERROR_SUCCESS)
-  {
-    return;
-  }
-  for (DWORD i = 0; i < count; i++)
-  {
-    list.pszConnection = entryAddr[i].szEntryName;
-    InternetSetOption(nullptr, INTERNET_OPTION_PER_CONNECTION_OPTION, &list, dwBufSize);
-  }
-
-  delete[] fullAddr;
-  delete[] bypassAddr;
-  delete[] list.pOptions;
-
   InternetSetOption(nullptr, INTERNET_OPTION_SETTINGS_CHANGED, nullptr, 0);
   InternetSetOption(nullptr, INTERNET_OPTION_REFRESH, nullptr, 0);
+  return success;
 }
-
-void stopProxy()
-{
-  INTERNET_PER_CONN_OPTION_LIST list;
-  DWORD dwBufSize = sizeof(list);
-
-  list.dwSize = sizeof(list);
-  list.pszConnection = nullptr;
-  list.dwOptionCount = 1;
-  list.pOptions = new INTERNET_PER_CONN_OPTION[1];
-  if (nullptr == list.pOptions)
-  {
-    return;
-  }
-  list.pOptions[0].dwOption = INTERNET_PER_CONN_FLAGS;
-  list.pOptions[0].Value.dwValue = PROXY_TYPE_DIRECT;
-
-  InternetSetOption(nullptr, INTERNET_OPTION_PER_CONNECTION_OPTION, &list, dwBufSize);
-
-  RASENTRYNAME entry;
-  entry.dwSize = sizeof(entry);
-  std::vector<RASENTRYNAME> entries;
-  DWORD size = sizeof(entry), count;
-  LPRASENTRYNAME entryAddr = &entry;
-  auto ret = RasEnumEntries(nullptr, nullptr, entryAddr, &size, &count);
-  if (ret == ERROR_BUFFER_TOO_SMALL)
-  {
-    entries.resize(count);
-    entries[0].dwSize = sizeof(RASENTRYNAME);
-    entryAddr = entries.data();
-    ret = RasEnumEntries(nullptr, nullptr, entryAddr, &size, &count);
-  }
-  if (ret != ERROR_SUCCESS)
-  {
-    return;
-  }
-  for (DWORD i = 0; i < count; i++)
-  {
-    list.pszConnection = entryAddr[i].szEntryName;
-    InternetSetOption(nullptr, INTERNET_OPTION_PER_CONNECTION_OPTION, &list, dwBufSize);
-  }
-  delete[] list.pOptions;
-  InternetSetOption(nullptr, INTERNET_OPTION_SETTINGS_CHANGED, nullptr, 0);
-  InternetSetOption(nullptr, INTERNET_OPTION_REFRESH, nullptr, 0);
-}
+}  // namespace
 
 namespace proxy
 {
@@ -174,16 +139,14 @@ namespace proxy
   {
     if (method_call.method_name().compare("StopProxy") == 0)
     {
-      stopProxy();
-      result->Success(true);
+      result->Success(setProxy(false));
     }
     else if (method_call.method_name().compare("StartProxy") == 0)
     {
       auto *arguments = std::get_if<flutter::EncodableMap>(method_call.arguments());
       auto port = std::get<int>(arguments->at(flutter::EncodableValue("port")));
       auto bypassDomain = std::get<flutter::EncodableList>(arguments->at(flutter::EncodableValue("bypassDomain")));
-      startProxy(port, bypassDomain);
-      result->Success(true);
+      result->Success(setProxy(true, port, bypassDomain));
     }
     else
     {
