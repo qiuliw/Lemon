@@ -1,0 +1,67 @@
+name: Verify Mili proxy coexistence networking
+on:
+  push:
+    branches: [test/mili-2615-network]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      MILI_ARCH: x64
+      MILI_VERSION: 2.6.15
+    strategy:
+      matrix:
+        build_arch: [x64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable account request
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mili-2611-probe'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          $bytes = [Security.Cryptography.RandomNumberGenerator]::GetBytes(18)
+          $token = [Convert]::ToHexString($bytes).ToLowerInvariant()
+          $account = @{
+            email = "mili-ci-$env:GITHUB_RUN_ID-$env:MILI_ARCH-$($token.Substring(0, 8))@example.test"
+            password = $token
+          } | ConvertTo-Json -Compress
+          [IO.File]::WriteAllText((Join-Path $root 'account.json'), $account)
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $rsa.ImportFromPem([IO.File]::ReadAllText('.github/diagnostics/windows-2611/probe-public.pem'))
+          $payload = $rsa.Encrypt([Text.Encoding]::UTF8.GetBytes($account), [Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+          [IO.File]::WriteAllBytes((Join-Path $root 'account.enc'), $payload)
+          $rsa.Dispose()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-request-${{ matrix.build_arch }}
+          path: ${{ runner.temp }}/mili-2611-probe/account.enc
+          retention-days: 1
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49202149205
+          github-token: ${{ github.token }}
+          name: mili-2.6.15-windows-x64-setup
+          path: input
+      - name: Install final package
+        shell: pwsh
+        run: |
+          $installer=(Get-ChildItem input -Filter '*.exe' | Select-Object -First 1).FullName
+          $installed=Join-Path $env:RUNNER_TEMP 'mili-installed'
+          $p=Start-Process $installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$installed`"") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Installer failed' }
+      - name: Verify subscription import and proxy coexistence
+        shell: powershell
+        env:
+          MILI_BUNDLE: ${{ runner.temp }}/mili-installed
+          MILI_EXPECTED_VERSION: 2.6.15
+        run: .github/diagnostics/windows-2611/probe.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: network-evidence-x64
+          path: evidence/
+          retention-days: 2

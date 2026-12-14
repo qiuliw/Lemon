@@ -291,6 +291,19 @@ function Await-AuthenticatedHome([string]$Scenario) {
             [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
             $windowRaised = $true
         }
+        if ($peer.Pending()) {
+            $connection = $peer.AcceptTcpClient()
+            $connection.ReceiveTimeout = 1000
+            $buffer = New-Object byte[] 128
+            try {
+                $read = $connection.GetStream().Read($buffer,0,$buffer.Length)
+                $line = [Text.Encoding]::ASCII.GetString($buffer,0,$read).Split([char]10)[0]
+                Write-Evidence ('Traffic observed on the other proxy: ' + (Redact $line))
+            } catch { Write-Evidence 'Connection observed on the other proxy without request bytes' }
+            $connection.Close()
+        }
+        $connections = & netstat.exe -ano -p TCP | Where-Object { $_ -match ('\s' + $app.Id + '$') }
+        Add-Content -Encoding UTF8 (Join-Path $evidence 'app-connections.txt') $connections
         $log = ''
         try {
             $log = Read-SharedText $logPath
