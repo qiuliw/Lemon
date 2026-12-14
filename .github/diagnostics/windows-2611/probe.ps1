@@ -388,12 +388,17 @@ try {
     Prepare-AuthenticatedProfile
     $script:directIp = Read-Egress ''
     if (-not $script:directIp) { throw 'Could not establish the direct egress control' }
+    $pristinePreferences = [IO.File]::ReadAllText($script:prefsPath)
     [WindowsProxyFixture]::SetManual('')
-    Invoke-WindowsProxyScenario 'clean-system-proxy'
+    Invoke-WindowsProxyScenario 'fresh-profile-no-manual-proxy'
 
+    [IO.File]::WriteAllText($script:prefsPath, $pristinePreferences)
     [WindowsProxyFixture]::SetManual('127.0.0.1:7890')
-    Invoke-WindowsProxyScenario 'existing-manual-proxy'
-    Write-Evidence 'Both Windows system proxy scenarios completed'
+    Invoke-WindowsProxyScenario 'fresh-profile-existing-manual-proxy'
+
+    [WindowsProxyFixture]::SetManual('')
+    Invoke-WindowsProxyScenario 'existing-profile-no-manual-proxy'
+    Write-Evidence 'All three Windows system proxy scenarios completed'
 } finally {
     Stop-Mili
     [WindowsProxyFixture]::SetManual('')
