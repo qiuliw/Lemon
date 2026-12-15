@@ -8,6 +8,7 @@ AppUpdatesURL=https://www.wafvpn.com/
 DefaultDirName={localappdata}\Programs\Mili
 DefaultGroupName=米粒AI加速器
 DisableProgramGroupPage=yes
+UsePreviousTasks=no
 ArchitecturesAllowed={#SetupArch}
 ArchitecturesInstallIn64BitMode={#SetupArch}
 PrivilegesRequired=lowest
@@ -23,7 +24,7 @@ Name: "chinese"; MessagesFile: "ChineseSimplified.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 
 [Files]
 Source: "{#AppSource}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
