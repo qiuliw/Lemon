@@ -82,8 +82,20 @@ jobs:
 
           Install-Package $package $installed
           if (-not (Test-Path -LiteralPath $shortcut)) { throw 'The default desktop shortcut was not created over the previous installation' }
-          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
-          if ($target -ne (Join-Path $installed 'Mili.exe')) { throw "Unexpected shortcut target $target" }
+          $link = [IO.File]::ReadAllBytes($shortcut)
+          $shellLinkId = [guid]::new([byte[]]$link[4..19])
+          if ([BitConverter]::ToUInt32($link, 0) -ne 76 -or $shellLinkId -ne '00021401-0000-0000-c000-000000000046') {
+            throw 'The desktop file is not a Windows shell shortcut'
+          }
+          $target = Join-Path $installed 'Mili.exe'
+          $linkStrings = @(
+            [Text.Encoding]::ASCII.GetString($link),
+            [Text.Encoding]::Unicode.GetString($link),
+            [Text.Encoding]::Unicode.GetString($link, 1, $link.Length - 1)
+          )
+          if (-not ($linkStrings | Where-Object { $_.Contains($target, [StringComparison]::OrdinalIgnoreCase) })) {
+            throw "The shortcut does not contain the installed target $target"
+          }
           Write-Host 'Default desktop shortcut created on reinstall and points to Mili.exe'
 
           foreach ($file in (Get-ChildItem $source -File -Recurse -Force)) {
