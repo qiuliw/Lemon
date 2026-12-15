@@ -1,0 +1,109 @@
+name: Repack Windows installers with a default desktop shortcut
+
+on:
+  push:
+    branches: [fix/windows-desktop-shortcut-default]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    name: Windows ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-2025
+            setup_arch: x64os
+            original_sha: 4818a1ef75a759c1b68c4cf54825555aa89833ed1925fc2db1b334f3c7239056
+          - arch: arm64
+            runner: windows-11-arm
+            setup_arch: arm64
+            original_sha: 203a8b03078666e5d1b9d76b52ecc68ea743de8ad998e10c4fc91cbbacda22ed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49205889108
+          github-token: ${{ github.token }}
+          name: mili-2.6.16-windows-${{ matrix.arch }}-setup
+          path: published
+      - name: Repack and verify the unchanged application files
+        shell: pwsh
+        run: |
+          function Install-Package([string]$Package, [string]$Destination, [string[]]$Tasks = @()) {
+            $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$Destination") + $Tasks
+            $process = Start-Process $Package -ArgumentList $arguments -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Installer failed ($($process.ExitCode))" }
+          }
+
+          function Uninstall-Fixture([string]$Directory) {
+            $uninstaller = Get-ChildItem $Directory -Filter 'unins*.exe' | Select-Object -First 1
+            if (-not $uninstaller) { throw 'Test uninstaller is missing' }
+            $process = Start-Process $uninstaller.FullName -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Uninstaller failed ($($process.ExitCode))" }
+          }
+
+          $original = (Get-ChildItem published -Filter '*.exe' -File | Select-Object -First 1).FullName
+          if ((Get-FileHash $original).Hash -ne '${{ matrix.original_sha }}') {
+            throw 'The input installer differs from the previously tested official package'
+          }
+          $installed = Join-Path $env:RUNNER_TEMP 'mili-installed'
+          $source = Join-Path $env:RUNNER_TEMP 'mili-payload'
+          $desktop = [Environment]::GetFolderPath('DesktopDirectory')
+          $shortcut = Join-Path $desktop '米粒AI加速器.lnk'
+          Install-Package $original $installed
+          if (Test-Path -LiteralPath $shortcut) { throw 'The original installer did not reproduce the unchecked default' }
+          $oldVersion = (Get-Item (Join-Path $installed 'Mili.exe')).VersionInfo.ProductVersion
+          if ($oldVersion.Split('+')[0] -ne '2.6.16') { throw "Unexpected application version $oldVersion" }
+
+          New-Item $source -ItemType Directory | Out-Null
+          Get-ChildItem $installed -Force | Where-Object { $_.Name -notmatch '^unins\d+\.' } |
+            Copy-Item -Destination $source -Recurse -Force
+
+          $innoInstaller = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $innoInstaller
+          if ((Get-AuthenticodeSignature $innoInstaller).Status -ne 'Valid') {
+            throw 'Inno Setup download signature could not be verified'
+          }
+          Install-Package $innoInstaller $innoDir
+          New-Item artifacts -ItemType Directory | Out-Null
+          $artifacts = (Resolve-Path artifacts).Path
+          $name = 'mili-2.6.16-windows-${{ matrix.arch }}'
+          & (Join-Path $innoDir 'ISCC.exe') '/DAppVersion=2.6.16' '/DSetupArch=${{ matrix.setup_arch }}' "/DAppSource=$source" "/O$artifacts" "/F$name" 'windows/packaging/exe/mili_setup.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $package = Join-Path $artifacts "$name.exe"
+
+          Install-Package $package $installed
+          if (-not (Test-Path -LiteralPath $shortcut)) { throw 'The default desktop shortcut was not created over the previous installation' }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
+          if ($target -ne (Join-Path $installed 'Mili.exe')) { throw "Unexpected shortcut target $target" }
+          Write-Host 'Default desktop shortcut created on reinstall and points to Mili.exe'
+
+          foreach ($file in (Get-ChildItem $source -File -Recurse -Force)) {
+            $relative = [IO.Path]::GetRelativePath($source, $file.FullName)
+            if ((Get-FileHash (Join-Path $installed $relative)).Hash -ne (Get-FileHash $file.FullName).Hash) {
+              throw "Application payload changed: $relative"
+            }
+          }
+          if ((Get-Item (Join-Path $installed 'Mili.exe')).VersionInfo.ProductVersion -ne $oldVersion) { throw 'Application version changed' }
+          Write-Host 'Application payload and version match the original official package'
+
+          Uninstall-Fixture $installed
+          Install-Package $package $installed @('/MERGETASKS=!desktopicon')
+          if (Test-Path -LiteralPath $shortcut) { throw 'The installer ignored the desktop shortcut opt-out' }
+          Write-Host 'Desktop shortcut can still be deselected'
+          Uninstall-Fixture $installed
+          Write-Host "Verified installer SHA256 $((Get-FileHash $package).Hash)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mili-2.6.16-windows-${{ matrix.arch }}-shortcut
+          path: artifacts/*.exe
+          if-no-files-found: error
+          retention-days: 7
