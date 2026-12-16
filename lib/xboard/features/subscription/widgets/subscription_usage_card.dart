@@ -195,8 +195,8 @@ class SubscriptionUsageCard extends ConsumerWidget {
     String? unit,
     bool end = false,
   }) {
-    final caption = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final caption = (theme.textTheme.bodySmall ?? const TextStyle(fontSize: 12))
+        .copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Column(
       crossAxisAlignment:
           end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -207,7 +207,14 @@ class SubscriptionUsageCard extends ConsumerWidget {
         Text.rich(
           TextSpan(
             text: value,
-            children: [if (unit != null) TextSpan(text: unit, style: caption)],
+            children: [
+              if (unit != null)
+                TextSpan(
+                  text: unit,
+                  style:
+                      caption.copyWith(fontSize: (caption.fontSize ?? 12) + 4),
+                ),
+            ],
           ),
           textAlign: end ? TextAlign.end : TextAlign.start,
           style: theme.textTheme.titleLarge?.copyWith(
