@@ -220,15 +220,23 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.circle, size: 6, color: statusColor),
-              const SizedBox(width: 6),
               Flexible(
-                child: Text(
-                  connected
-                      ? labels.onlineSupportConnected
-                      : labels.onlineSupportDisconnected,
-                  style:
-                      theme.textTheme.bodySmall?.copyWith(color: statusColor),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Icon(Icons.circle, size: 6, color: statusColor),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        connected
+                            ? labels.onlineSupportConnected
+                            : labels.onlineSupportDisconnected,
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: statusColor),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
