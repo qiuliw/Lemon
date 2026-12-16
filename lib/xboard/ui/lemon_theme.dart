@@ -1,40 +1,8 @@
 import 'package:fl_clash/common/constant.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gradients/flutter_gradients.dart';
 import 'package:prism_ui/measure.dart';
-import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart' as prism;
 import 'package:prism_ui/view_scope.dart';
-
-final _crystalline = FlutterGradients.crystalline(
-  tileMode: TileMode.clamp,
-) as LinearGradient;
-final _crystallineMint = _crystalline.colors.first;
-final _crystallineMist = _crystalline.colors.last;
-const _mintSeed = Color(0xFF157D6B);
-
-Widget crystallineButtonBackground(
-  BuildContext context,
-  Set<WidgetState> states,
-  Widget? child,
-) {
-  if (states.contains(WidgetState.disabled)) {
-    return child ?? const SizedBox.shrink();
-  }
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: _crystalline.begin,
-        end: _crystalline.end,
-        colors: [
-          _crystallineMint.withValues(alpha: 0.04),
-          _crystallineMist.withValues(alpha: 0.17),
-        ],
-      ),
-    ),
-    child: child,
-  );
-}
 
 ColorScheme lemonColorScheme(
   ColorScheme base, {
@@ -42,26 +10,26 @@ ColorScheme lemonColorScheme(
 }) {
   final dark = base.brightness == Brightness.dark;
   final neutral = base.copyWith(
-    surface: dark ? const Color(0xFF14191A) : const Color(0xFFF5F7F7),
-    surfaceBright: dark ? const Color(0xFF373F40) : Colors.white,
-    surfaceContainerLowest: dark ? const Color(0xFF0D1112) : Colors.white,
-    surfaceContainerLow:
-        dark ? const Color(0xFF191E1F) : const Color(0xFFFAFBFB),
-    surfaceContainer: dark ? const Color(0xFF202627) : const Color(0xFFF1F4F4),
+    surface: dark ? const Color(0xFF161616) : const Color(0xFFF6F6F6),
+    surfaceBright: dark ? const Color(0xFF343434) : Colors.white,
+    surfaceContainerLowest: dark ? const Color(0xFF111111) : Colors.white,
+    surfaceContainerLow: dark ? const Color(0xFF202020) : Colors.white,
+    surfaceContainer: dark ? const Color(0xFF252525) : const Color(0xFFF4F4F4),
     surfaceContainerHigh:
-        dark ? const Color(0xFF2A3132) : const Color(0xFFE9EEEE),
+        dark ? const Color(0xFF313131) : const Color(0xFFEEEEEE),
     surfaceContainerHighest:
-        dark ? const Color(0xFF343C3D) : const Color(0xFFE0E7E6),
-    onSurface: dark ? const Color(0xFFEDF3F2) : const Color(0xFF192524),
-    onSurfaceVariant: dark ? const Color(0xFFB5C2C0) : const Color(0xFF526462),
-    outline: dark ? const Color(0xFF83938F) : const Color(0xFF6C807B),
-    outlineVariant: dark ? const Color(0xFF384442) : const Color(0xFFD9E2DF),
+        dark ? const Color(0xFF3D3D3D) : const Color(0xFFE3E3E3),
+    onSurface: dark ? const Color(0xFFF0F0F0) : const Color(0xFF181818),
+    onSurfaceVariant: dark ? const Color(0xFFBFBFBF) : const Color(0xFF555555),
+    outline: dark ? const Color(0xFF969696) : const Color(0xFF686868),
+    outlineVariant: dark ? const Color(0xFF4C4C4C) : const Color(0xFFCCCCCC),
   );
   if (!useDefaultAccent) return neutral;
 
   final accent = ColorScheme.fromSeed(
-    seedColor: _mintSeed,
+    seedColor: const Color(0xFF222222),
     brightness: base.brightness,
+    dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
   );
   return neutral.copyWith(
     primary: accent.primary,
@@ -75,7 +43,9 @@ ColorScheme lemonColorScheme(
     tertiary: accent.tertiary,
     onTertiary: accent.onTertiary,
     inversePrimary: accent.inversePrimary,
-    surfaceTint: accent.surfaceTint,
+    surfaceTint: Colors.transparent,
+    inverseSurface: accent.inverseSurface,
+    onInverseSurface: accent.onInverseSurface,
   );
 }
 
@@ -92,7 +62,11 @@ ThemeData lemonMaterialTheme(
     cardTheme: CardThemeData(
       elevation: 0,
       color: dark ? colors.surfaceContainer : colors.surfaceBright,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
     ),
   );
 }
@@ -162,50 +136,5 @@ bool isLemonDesktop(TargetPlatform platform) => switch (platform) {
       _ => false,
     };
 
-class LemonHomeBackdrop extends StatelessWidget {
-  const LemonHomeBackdrop({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = prism.ColorScheme.of(context);
-    final page = SurfaceLevel.page.colorOf(colors);
-    final dark = colors.brightness == Brightness.dark;
-    return ColoredBox(
-      color: page,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              PositionedDirectional(
-                top: 0,
-                end: 0,
-                width: constraints.maxWidth.clamp(0, 380).toDouble(),
-                height: 216,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0.63, -1.12),
-                      radius: 0.88,
-                      stops: const [0, 0.44, 1],
-                      colors: [
-                        _crystallineMint.withValues(alpha: dark ? 0.14 : 0.20),
-                        _crystallineMist.withValues(alpha: dark ? 0.07 : 0.11),
-                        _crystallineMist.withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              child,
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-bool usesDefaultLemonAccent(int? value) => value == defaultPrimaryColor;
+bool usesDefaultLemonAccent(int? value) =>
+    value == null || value == defaultPrimaryColor;

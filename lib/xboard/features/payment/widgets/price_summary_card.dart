@@ -18,6 +18,7 @@ class PriceSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final displayFinalPrice = finalPrice ?? originalPrice;
     final hasDiscount = discountAmount != null && discountAmount! > 0;
     final hasBalance = userBalance != null && userBalance! > 0;
@@ -31,13 +32,8 @@ class PriceSummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.indigo.shade50, Colors.blue.shade50],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue.shade200, width: 1),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         children: [
@@ -63,7 +59,7 @@ class PriceSummaryCard extends StatelessWidget {
               label: '优惠后',
               price: displayFinalPrice,
             ),
-            Divider(height: 16, color: Colors.blue.shade200),
+            Divider(height: 16, color: colors.outlineVariant),
           ],
 
           // 实付金额（带余额抵扣信息）
@@ -163,7 +159,7 @@ class _FinalPriceRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Colors.blue.shade700,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             if (balanceInfo != null) ...[

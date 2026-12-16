@@ -156,34 +156,19 @@ class _PeriodCard extends StatelessWidget {
     final verticalSpacing = (3 * scaleFactor).clamp(2.0, 5.0);
     final priceSpacing = (4 * scaleFactor).clamp(3.0, 6.0);
 
+    final colors = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(borderRadius),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: padding, vertical: padding),
         decoration: BoxDecoration(
-          gradient: isSelected
-              ? LinearGradient(
-                  colors: [Colors.blue.shade400, Colors.blue.shade600],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          color: isSelected ? null : Colors.grey.shade50,
+          color: isSelected ? colors.surfaceContainer : colors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(
-            color: isSelected ? Colors.blue.shade600 : Colors.grey.shade300,
+            color: isSelected ? colors.onSurface : colors.outlineVariant,
             width: isSelected ? 1.5 : 1,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Colors.blue.shade200.withValues(alpha: 0.5),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -195,7 +180,7 @@ class _PeriodCard extends StatelessWidget {
               children: [
                 Icon(
                   isSelected ? Icons.check_circle : Icons.circle_outlined,
-                  color: isSelected ? Colors.white : Colors.grey.shade400,
+                  color: isSelected ? colors.onSurface : colors.onSurfaceVariant,
                   size: iconSize,
                 ),
                 SizedBox(width: horizontalSpacing),
@@ -205,7 +190,7 @@ class _PeriodCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: labelFontSize,
                       fontWeight: FontWeight.bold,
-                      color: isSelected ? Colors.white : Colors.grey.shade800,
+                      color: colors.onSurface,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -227,8 +212,8 @@ class _PeriodCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: originalPriceFontSize,
                       decoration: TextDecoration.lineThrough,
-                      decorationColor: Colors.white70,
-                      color: Colors.white70,
+                      decorationColor: colors.onSurfaceVariant,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                   SizedBox(width: priceSpacing),
@@ -237,7 +222,7 @@ class _PeriodCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: priceFontSize,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: colors.onSurface,
                     ),
                   ),
                 ],
@@ -248,7 +233,7 @@ class _PeriodCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: priceFontSize,
                   fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : Colors.blue.shade700,
+                  color: colors.onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),

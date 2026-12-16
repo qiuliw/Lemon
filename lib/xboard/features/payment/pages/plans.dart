@@ -100,6 +100,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
     return '${plan.speedLimit} Mbps';
   }
   Widget _buildPlanCard(DomainPlan plan) {
+    final colors = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth > 768;
     return Card(
@@ -129,15 +130,13 @@ class _PlansViewState extends ConsumerState<PlansView> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.blue.shade400, Colors.blue.shade600],
-                      ),
+                      color: colors.surfaceContainer,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
                       _getLowestPrice(plan),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: colors.onSurface,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
@@ -146,7 +145,9 @@ class _PlansViewState extends ConsumerState<PlansView> {
               ],
             ),
             SizedBox(height: isDesktop ? 8 : 12),
-            Row(
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: 6,
               children: [
                 Icon(Icons.data_usage, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 4),
@@ -171,13 +172,13 @@ class _PlansViewState extends ConsumerState<PlansView> {
             if (plan.hasPrice)
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton.icon(
+                child: OutlinedButton.icon(
                   onPressed: () => _navigateToPurchase(plan),
                   icon: const Icon(Icons.shopping_cart),
                   label: Text(appLocalizations.xboardBuyNow),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: colors.outline),
+                    foregroundColor: colors.onSurface,
                     padding: EdgeInsets.symmetric(vertical: isDesktop ? 8 : 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),

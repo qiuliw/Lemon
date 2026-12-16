@@ -1,12 +1,29 @@
-name: Build and verify the Mili Intel macOS release
+name: Build and verify the Mili macOS release
 on:
   push:
-    branches: [build/mili-2616-macos-intel]
+    branches: [release/mili-2.6.17]
 permissions:
   contents: read
 jobs:
   macos:
-    runs-on: macos-15-intel
+    name: macOS ${{ matrix.package_arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            host_arch: x86_64
+            core_arch: amd64
+            package_arch: x64
+          - runner: macos-15
+            host_arch: arm64
+            core_arch: arm64
+            package_arch: arm64
+    env:
+      MILI_HOST_ARCH: ${{ matrix.host_arch }}
+      MILI_CORE_ARCH: ${{ matrix.core_arch }}
+      MILI_PACKAGE_ARCH: ${{ matrix.package_arch }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -17,15 +34,15 @@ jobs:
           import json, os, secrets
           from pathlib import Path
           token = secrets.token_hex(18)
-          account = {'email': f'mili-ci-{os.environ["GITHUB_RUN_ID"]}-x64-{token[:8]}@example.test', 'password': token}
+          account = {'email': f'mili-ci-{os.environ["GITHUB_RUN_ID"]}-{os.environ["MILI_PACKAGE_ARCH"]}-{token[:8]}@example.test', 'password': token}
           (Path(os.environ['RUNNER_TEMP']) / 'account.json').write_text(json.dumps(account))
           PY
-          openssl pkeyutl -encrypt -pubin -inkey .github/diagnostics/windows-2611/probe-public.pem \
+          openssl pkeyutl -encrypt -pubin -inkey .github/diagnostics/release-probe-public.pem \
             -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
             -in "$RUNNER_TEMP/account.json" -out "$RUNNER_TEMP/account.enc"
       - uses: actions/upload-artifact@v4
         with:
-          name: account-request-macos
+          name: account-request-macos-${{ matrix.package_arch }}
           path: ${{ runner.temp }}/account.enc
           retention-days: 1
       - uses: actions/setup-go@v6
@@ -35,30 +52,30 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.4'
-      - name: Build the Intel release app and image
+      - name: Build the native macOS release image
         run: |
-          test "$(uname -m)" = x86_64
+          test "$(uname -m)" = "$MILI_HOST_ARCH"
           cp assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
           flutter pub get --enforce-lockfile
-          dart setup.dart macos --arch amd64 --out core
-          flutter build macos --release --no-pub --build-name=2.6.16 --build-number=2026121403 --dart-define=APP_ENV=stable
+          dart setup.dart macos --arch "$MILI_CORE_ARCH" --out core
+          flutter build macos --release --no-pub --build-name=2.6.17 --build-number=2026121701 --dart-define=APP_ENV=stable
           app='build/macos/Build/Products/Release/Mili.app'
           test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.wafvpn.mili
           test "$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")" = Mili
-          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 2.6.16
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 2.6.17
           for binary in \
             "$app/Contents/MacOS/Mili" \
             "$app/Contents/Frameworks/App.framework/Versions/A/App" \
             "$app/Contents/Frameworks/FlutterMacOS.framework/Versions/A/FlutterMacOS"; do
-            lipo "$binary" -verify_arch x86_64
+            lipo "$binary" -verify_arch "$MILI_HOST_ARCH"
           done
-          test "$(lipo -archs "$app/Contents/MacOS/MiliCore")" = x86_64
+          test "$(lipo -archs "$app/Contents/MacOS/MiliCore")" = "$MILI_HOST_ARCH"
           codesign --verify --deep --strict "$app"
           mkdir -p image artifacts
           ditto "$app" 'image/米粒AI加速器.app'
           ln -s /Applications image/Applications
-          hdiutil create -volname '米粒AI加速器' -srcfolder image -format UDZO artifacts/mili-2.6.16-macos-x64.dmg
-          hdiutil verify artifacts/mili-2.6.16-macos-x64.dmg
+          hdiutil create -volname '米粒AI加速器' -srcfolder image -format UDZO "artifacts/mili-2.6.17-macos-${MILI_PACKAGE_ARCH}.dmg"
+          hdiutil verify "artifacts/mili-2.6.17-macos-${MILI_PACKAGE_ARCH}.dmg"
       - name: Verify the copy installed from the disk image
         run: |
           mount="$RUNNER_TEMP/mili-image"
@@ -69,7 +86,7 @@ jobs:
           python3 .github/diagnostics/macos/probe.py "$RUNNER_TEMP/Mili.app" "$RUNNER_TEMP/account.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.16-macos-x64-verified
+          name: mili-2.6.17-macos-${{ matrix.package_arch }}-verified
           path: artifacts/*.dmg
           if-no-files-found: error
           retention-days: 7

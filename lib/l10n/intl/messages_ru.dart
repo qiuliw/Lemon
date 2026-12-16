@@ -420,9 +420,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "lemonReportIssue": MessageLookupByLibrary.simpleMessage(
       "Сообщить об ошибке",
     ),
-    "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
-      "Правила подписки",
-    ),
+    "lemonPlanUsage": MessageLookupByLibrary.simpleMessage("Расход трафика"),
+    "lemonProxyConnection": MessageLookupByLibrary.simpleMessage("Подключение к прокси"),
+    "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage("Переопределение подписки"),
     "lemonSupportedApps": MessageLookupByLibrary.simpleMessage(
       "Поддерживаемые приложения",
     ),

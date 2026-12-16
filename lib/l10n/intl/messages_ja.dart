@@ -302,9 +302,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "lemonAnnouncements": MessageLookupByLibrary.simpleMessage("お知らせ"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("現在のプラン"),
     "lemonReportIssue": MessageLookupByLibrary.simpleMessage("問題を報告"),
-    "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプションルール",
-    ),
+    "lemonPlanUsage": MessageLookupByLibrary.simpleMessage("プラン使用量"),
+    "lemonProxyConnection": MessageLookupByLibrary.simpleMessage("プロキシ接続"),
+    "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage("サブスクリプション上書き"),
     "lemonSupportedApps": MessageLookupByLibrary.simpleMessage("対応アプリ"),
     "light": MessageLookupByLibrary.simpleMessage("ライト"),
     "list": MessageLookupByLibrary.simpleMessage("リスト"),

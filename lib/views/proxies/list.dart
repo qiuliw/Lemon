@@ -364,8 +364,6 @@ class _ListHeaderState extends State<ListHeader> {
 
   String get groupName => widget.group.name;
 
-  String get groupType => widget.group.type.name;
-
   bool get isExpand => widget.isExpand;
 
   _delayTest() async {
@@ -485,49 +483,20 @@ class _ListHeaderState extends State<ListHeader> {
                           height: 4,
                         ),
                         Flexible(
-                          flex: 1,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                groupType,
+                          child: Consumer(
+                            builder: (_, ref, __) {
+                              final proxyName = ref.watch(
+                                  getSelectedProxyNameProvider(groupName));
+                              if (proxyName == null || proxyName.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+                              return EmojiText(
+                                proxyName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: context.textTheme.labelMedium?.toLight,
-                              ),
-                              Flexible(
-                                flex: 1,
-                                child: Consumer(
-                                  builder: (_, ref, __) {
-                                    final proxyName = ref
-                                        .watch(getSelectedProxyNameProvider(
-                                          groupName,
-                                        ))
-                                        .getSafeValue("");
-                                    return Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.start,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        if (proxyName.isNotEmpty) ...[
-                                          Flexible(
-                                            flex: 1,
-                                            child: EmojiText(
-                                              overflow: TextOverflow.ellipsis,
-                                              " · $proxyName",
-                                              style: context.textTheme
-                                                  .labelMedium?.toLight,
-                                            ),
-                                          ),
-                                        ]
-                                      ],
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(

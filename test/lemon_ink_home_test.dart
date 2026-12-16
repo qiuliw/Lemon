@@ -1,0 +1,83 @@
+import 'package:fl_clash/xboard/features/subscription/widgets/home_layout.dart';
+import 'package:fl_clash/xboard/features/subscription/widgets/supported_apps_card.dart';
+import 'package:fl_clash/xboard/ui/lemon_icon.dart';
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
+import 'package:fl_clash/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final (width, textScale, brightness) in [
+    (1024.0, 1.0, Brightness.light),
+    (390.0, 1.0, Brightness.light),
+    (320.0, 1.8, Brightness.dark),
+  ]) {
+    testWidgets(
+        'dashboard at ${width.toInt()} px, scale $textScale, $brightness',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 800);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final colors = lemonColorScheme(
+        ColorScheme.fromSeed(seedColor: Colors.blue, brightness: brightness),
+        useDefaultAccent: true,
+      );
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(colorScheme: colors),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.delegate.supportedLocales,
+        locale: const Locale('zh', 'CN'),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: HomeLayout(
+              usage: LayoutBuilder(builder: (_, constraints) {
+                return const Text('套餐用量');
+              }),
+              connection: const Text('代理连接'),
+              mode: const Text('规则  全局  直连'),
+              tun: const Text('TUN'),
+              overrideEntry: const Text('订阅覆写'),
+              apps: const SupportedAppsCard(),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final usage = tester.getTopLeft(find.text('套餐用量'));
+      final connection = tester.getTopLeft(find.text('代理连接'));
+      if (width == 1024) {
+        expect(connection.dx, lessThan(usage.dx));
+        expect(usage.dy, connection.dy);
+      } else {
+        expect(usage.dy, lessThan(connection.dy));
+        expect(usage.dx, connection.dx);
+      }
+
+      final logos = tester
+          .widgetList<SvgPicture>(
+            find.descendant(
+              of: find.byType(SupportedAppsCard),
+              matching: find.byType(SvgPicture),
+            ),
+          )
+          .where((icon) => icon.width == 22 && icon.height == 22);
+      expect(logos.length, 8);
+      expect(find.byType(LemonIcon), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

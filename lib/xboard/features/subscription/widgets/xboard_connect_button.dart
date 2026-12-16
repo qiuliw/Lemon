@@ -2,11 +2,9 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:prism_ui/common_button.dart' as prism;
 
 class XBoardConnectButton extends ConsumerStatefulWidget {
   final bool isFloating; // 是否为浮动按钮模式
@@ -158,9 +156,9 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
           icon: AnimatedIcons.play_pause,
           progress: _animation,
           size: 20,
-          color: isStart ? colors.onSurface : colors.onPrimary,
+          color: colors.onSurface,
         );
-        return prism.FilledButton.icon(
+        return OutlinedButton.icon(
           onPressed: handleSwitchStart,
           icon: animation,
           label: Text(
@@ -168,11 +166,11 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
                 ? label
                 : '$label · ${utils.getTimeText(runTime)}',
           ),
-          style: prism.ButtonStyle.from(
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
-            backgroundColor: isStart ? colors.surfaceContainerHigh : null,
-            foregroundColor: isStart ? colors.onSurface : null,
-            backgroundBuilder: isStart ? null : crystallineButtonBackground,
+            side: BorderSide(color: colors.onSurface),
+            foregroundColor: colors.onSurface,
+            shape: const StadiumBorder(),
           ),
         );
       },

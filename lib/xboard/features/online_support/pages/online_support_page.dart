@@ -305,13 +305,7 @@ class _OnlineSupportPageState extends ConsumerState<OnlineSupportPage> {
             padding: const EdgeInsets.all(8.0),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black12,
-                  offset: Offset(0, -1),
-                  blurRadius: 4,
-                ),
-              ],
+              border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
             ),
             child: Row(
               children: [
@@ -363,7 +357,7 @@ class _OnlineSupportPageState extends ConsumerState<OnlineSupportPage> {
                           ),
                         )
                       : IconButton(
-                          icon: const Icon(Icons.send, color: Colors.white),
+                          icon: Icon(Icons.send, color: Theme.of(context).colorScheme.onPrimary),
                           onPressed: chatState.isSending ? null : sendMessage,
                         ),
                 ),

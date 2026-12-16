@@ -2,7 +2,7 @@ name: Verify Windows startup route and installer
 
 on:
   push:
-    branches: [release/mili-2.6.16]
+    branches: [release/mili-2.6.17]
 
 permissions:
   contents: read
@@ -12,8 +12,8 @@ jobs:
   windows:
     env:
       MILI_ARCH: ${{ matrix.build_arch }}
-      MILI_VERSION: 2.6.16
-      MILI_BUILD: 2026121403
+      MILI_VERSION: 2.6.17
+      MILI_BUILD: 2026121701
     name: Windows ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -52,7 +52,7 @@ jobs:
           } | ConvertTo-Json -Compress
           [IO.File]::WriteAllText((Join-Path $root 'account.json'), $account)
           $rsa = [Security.Cryptography.RSA]::Create()
-          $rsa.ImportFromPem([IO.File]::ReadAllText('.github/diagnostics/windows-2611/probe-public.pem'))
+          $rsa.ImportFromPem([IO.File]::ReadAllText('.github/diagnostics/release-probe-public.pem'))
           $payload = $rsa.Encrypt([Text.Encoding]::UTF8.GetBytes($account), [Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
           [IO.File]::WriteAllBytes((Join-Path $root 'account.enc'), $payload)
           $rsa.Dispose()
@@ -173,7 +173,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.16-windows-${{ matrix.build_arch }}-setup
+          name: mili-2.6.17-windows-${{ matrix.build_arch }}-setup
           path: artifacts/*.exe
           if-no-files-found: error
           retention-days: 7

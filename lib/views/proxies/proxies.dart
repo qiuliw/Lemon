@@ -5,6 +5,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/views/proxies/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/xboard/ui/lemon_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,9 +44,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> with PageMixin {
                   offset: Offset(0, 20),
                 );
               },
-              icon: Icon(
-                Icons.more_vert,
-              ),
+              icon: const LemonIcon(LemonGlyph.menu, size: 24),
             );
           },
           popup: CommonPopupMenu(

@@ -3,8 +3,8 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/profiles/override_profile.dart';
 import 'package:fl_clash/xboard/ui/lemon_theme.dart';
-import 'package:prism_ui/card.dart' as prism;
-import 'package:prism_ui/list_row.dart' as prism;
+import 'package:fl_clash/xboard/ui/ink_card.dart';
+import 'package:fl_clash/xboard/ui/lemon_icon.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +15,7 @@ import 'package:fl_clash/xboard/features/shared/shared.dart';
 import 'package:fl_clash/xboard/features/latency/services/auto_latency_service.dart';
 import 'package:fl_clash/xboard/features/subscription/services/subscription_status_checker.dart';
 import 'package:fl_clash/xboard/features/profile/providers/profile_import_provider.dart';
+import '../widgets/home_layout.dart';
 import '../widgets/subscription_usage_card.dart';
 import '../widgets/supported_apps_card.dart';
 import '../widgets/xboard_connect_button.dart';
@@ -103,12 +104,13 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
     final labels = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final desktop = isLemonDesktop(theme.platform);
+    final profile = ref.watch(currentProfileProvider);
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        toolbarHeight: desktop ? 44 : kToolbarHeight,
+        toolbarHeight: kToolbarHeight,
+        title: desktop ? Text(labels.xboardHome) : null,
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -146,41 +148,36 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
           ),
         ],
       ),
-      body: LemonHomeBackdrop(
-        child: SafeArea(
-          bottom: desktop,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.only(
-              top: 12,
-              bottom: 12 + (desktop ? 0 : MediaQuery.paddingOf(context).bottom),
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1000),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const NoticeBanner(),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildUsageSection(),
-                          const SizedBox(height: 14),
-                          const XBoardOutboundMode(),
-                          const SizedBox(height: 14),
-                          const NodeSelectorBar(),
-                          const SizedBox(height: 14),
-                          const XBoardConnectButton(),
-                          _buildRulesEntry(context, labels),
-                          const SizedBox(height: 14),
-                          const SupportedAppsCard(),
-                        ],
-                      ),
+      body: SafeArea(
+        top: false,
+        bottom: desktop,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            top: 10,
+            bottom: 24 + (desktop ? 0 : MediaQuery.paddingOf(context).bottom),
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1080),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const NoticeBanner(),
+                  Padding(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: desktop ? 24 : 16),
+                    child: HomeLayout(
+                      usage: _buildUsageSection(),
+                      connection: _buildConnection(context, labels),
+                      mode: const XBoardOutboundMode(),
+                      tun: const XBoardTunToggle(),
+                      overrideEntry: profile == null
+                          ? null
+                          : _buildRulesEntry(context, labels, profile.id),
+                      apps: const SupportedAppsCard(),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -202,24 +199,72 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
     );
   }
 
-  Widget _buildRulesEntry(BuildContext context, AppLocalizations labels) {
-    final profile = ref.watch(currentProfileProvider);
-    if (profile == null) return const SizedBox.shrink();
+  Widget _buildConnection(BuildContext context, AppLocalizations labels) {
+    final connected =
+        ref.watch(runTimeProvider.select((value) => value != null));
+    final theme = Theme.of(context);
+    final statusColor =
+        connected ? Colors.green : theme.colorScheme.onSurfaceVariant;
+    return InkCard(
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  labels.lemonProxyConnection,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.circle, size: 6, color: statusColor),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  connected
+                      ? labels.onlineSupportConnected
+                      : labels.onlineSupportDisconnected,
+                  style:
+                      theme.textTheme.bodySmall?.copyWith(color: statusColor),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          const NodeSelectorBar(embedded: true),
+          const SizedBox(height: 15),
+          const XBoardConnectButton(),
+        ],
+      ),
+    );
+  }
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: prism.Card(
-        radius: 18,
-        onPressed: () => BaseNavigator.modal(
+  Widget _buildRulesEntry(
+      BuildContext context, AppLocalizations labels, String profileId) {
+    return InkCard(
+      padding: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () => BaseNavigator.modal(
           context,
-          OverrideProfileView(profileId: profile.id),
+          OverrideProfileView(profileId: profileId),
         ),
-        child: prism.ListRow(
-          leading: const Icon(Icons.list_alt_rounded),
-          title: Text(labels.lemonSubscriptionRules),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          horizontalTitleGap: 10,
-          minHeight: 52,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 60),
+            child: Row(
+              children: [
+                Expanded(
+                    child: Text(labels.lemonSubscriptionRules,
+                        style: Theme.of(context).textTheme.bodyLarge)),
+                const SizedBox(width: 6),
+                const LemonIcon(LemonGlyph.next, size: 18),
+              ],
+            ),
+          ),
         ),
       ),
     );

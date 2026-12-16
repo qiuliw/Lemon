@@ -8,11 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/xboard/features/latency/services/auto_latency_service.dart';
 import 'package:fl_clash/xboard/features/latency/widgets/latency_indicator.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/xboard/ui/lemon_icon.dart';
 import 'package:prism_ui/card.dart' as prism;
 import 'package:prism_ui/list_row.dart' as prism;
 
 class NodeSelectorBar extends ConsumerStatefulWidget {
-  const NodeSelectorBar({super.key});
+  const NodeSelectorBar({super.key, this.embedded = false});
+
+  final bool embedded;
   @override
   ConsumerState<NodeSelectorBar> createState() => _NodeSelectorBarState();
 }
@@ -56,6 +59,13 @@ class _NodeSelectorBarState extends ConsumerState<NodeSelectorBar> {
         });
       }
     });
+    if (mode == Mode.direct && widget.embedded) {
+      return _buildNodeCard(
+        context,
+        icon: Icons.route_outlined,
+        title: AppLocalizations.of(context).direct,
+      );
+    }
     if (groups.isEmpty) {
       return _buildEmptyState(context);
     }
@@ -128,7 +138,11 @@ class _NodeSelectorBarState extends ConsumerState<NodeSelectorBar> {
       context,
       icon: Icons.router_outlined,
       title: currentProxy.name,
-      subtitle: _buildProxyLatency(currentProxy),
+      subtitle: widget.embedded && currentGroup.name != GroupName.GLOBAL.name
+          ? Text(currentGroup.name,
+              maxLines: 2, overflow: TextOverflow.ellipsis)
+          : null,
+      latency: _buildProxyLatency(currentProxy),
     );
   }
 
@@ -136,23 +150,64 @@ class _NodeSelectorBarState extends ConsumerState<NodeSelectorBar> {
     BuildContext context, {
     required IconData icon,
     required String title,
-    required Widget subtitle,
+    Widget? subtitle,
+    Widget? latency,
   }) {
-    return prism.Card(
-      radius: 18,
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => CommonScaffold(
-            title: AppLocalizations.of(context).xboardProxy,
-            body: const ProxiesView(),
+    void openProxies() => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CommonScaffold(
+              title: AppLocalizations.of(context).xboardProxy,
+              body: const ProxiesView(),
+            ),
+          ),
+        );
+    final colors = Theme.of(context).colorScheme;
+    if (widget.embedded) {
+      return InkWell(
+        onTap: openProxies,
+        borderRadius: BorderRadius.circular(7),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            spacing: 8,
+            children: [
+              Icon(icon, size: 22, color: colors.onSurfaceVariant),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall),
+                    if (subtitle != null)
+                      DefaultTextStyle.merge(
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(color: colors.onSurfaceVariant),
+                        child: subtitle,
+                      ),
+                  ],
+                ),
+              ),
+              if (latency != null) latency,
+              const LemonIcon(LemonGlyph.next, size: 16),
+            ],
           ),
         ),
-      ),
+      );
+    }
+
+    return prism.Card(
+      radius: 18,
+      onPressed: openProxies,
       child: prism.ListRow(
         leading: Icon(icon),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: subtitle,
-        trailing: const Icon(Icons.chevron_right_rounded),
+        subtitle: subtitle ?? latency,
+        trailing: const LemonIcon(LemonGlyph.next, size: 20),
         horizontalTitleGap: 10,
         minHeight: 66,
       ),
@@ -169,7 +224,8 @@ class _NodeSelectorBarState extends ConsumerState<NodeSelectorBar> {
     return LatencyIndicator(
       delayValue: delayState,
       onTap: () => _handleManualTest(proxy),
-      showIcon: true,
+      showIcon: !widget.embedded,
+      inline: widget.embedded,
     );
   }
 

@@ -194,6 +194,7 @@ class _PaymentGatewayPageState extends ConsumerState<PaymentGatewayPage> {
   }
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return CommonScaffold(
       title: '支付网关',
       body: _isLoading
@@ -250,14 +251,14 @@ class _PaymentGatewayPageState extends ConsumerState<PaymentGatewayPage> {
                                 child: Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: Colors.blue.shade50,
+                                    color: colors.surfaceContainer,
                                     borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: Colors.blue.shade200),
+                                    border: Border.all(color: colors.outlineVariant),
                                   ),
                                   child: Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Icon(Icons.info, color: Colors.blue),
+                                      Icon(Icons.info, color: colors.onSurfaceVariant),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Column(
@@ -269,21 +270,20 @@ class _PaymentGatewayPageState extends ConsumerState<PaymentGatewayPage> {
                                                   '支付链接',
                                                   style: TextStyle(
                                                     fontWeight: FontWeight.bold,
-                                                    color: Colors.blue,
                                                   ),
                                                 ),
                                                 const Spacer(),
                                                 Icon(
                                                   Icons.copy,
                                                   size: 16,
-                                                  color: Colors.blue.shade600,
+                                                  color: colors.onSurfaceVariant,
                                                 ),
                                                 const SizedBox(width: 4),
                                                 Text(
                                                   '点击复制',
                                                   style: TextStyle(
                                                     fontSize: 10,
-                                                    color: Colors.blue.shade600,
+                                                    color: colors.onSurfaceVariant,
                                                   ),
                                                 ),
                                               ],
@@ -409,8 +409,8 @@ class _PaymentGatewayPageState extends ConsumerState<PaymentGatewayPage> {
                               icon: const Icon(Icons.open_in_browser),
                               label: const Text('重新打开'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.blue,
-                                foregroundColor: Colors.white,
+                                backgroundColor: colors.primary,
+                                foregroundColor: colors.onPrimary,
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                             ),
@@ -422,8 +422,8 @@ class _PaymentGatewayPageState extends ConsumerState<PaymentGatewayPage> {
                               icon: const Icon(Icons.copy),
                               label: const Text('复制链接'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.purple,
-                                foregroundColor: Colors.white,
+                                backgroundColor: colors.surfaceContainerHighest,
+                                foregroundColor: colors.onSurface,
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                             ),

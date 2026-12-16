@@ -35,7 +35,7 @@ class _TransferDialogState extends ConsumerState<TransferDialog> {
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             child: _isSuccess
-                ? const Icon(
+                ? Icon(
                     Icons.check_circle,
                     size: 48,
                     color: Colors.green,
@@ -49,10 +49,10 @@ class _TransferDialogState extends ConsumerState<TransferDialog> {
                           key: ValueKey('loading'),
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.account_balance_wallet,
                         size: 48,
-                        color: Colors.blue,
+                        color: Theme.of(context).colorScheme.onSurface,
                         key: ValueKey('wallet'),
                       ),
           ),

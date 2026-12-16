@@ -1,8 +1,8 @@
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:prism_ui/card.dart' as prism;
-import 'package:prism_ui/shape.dart' as prism;
+import 'package:fl_clash/xboard/ui/ink_card.dart';
+import 'package:fl_clash/xboard/ui/lemon_icon.dart';
 
 enum _SupportedApp {
   google('Google', 'google'),
@@ -61,38 +61,41 @@ class SupportedAppsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final labels = AppLocalizations.of(context);
-    return prism.Card(
-      radius: 20,
-      padding: const EdgeInsets.all(16),
-      onPressed: () => _showAll(context),
+    return InkCard(
+      padding: const EdgeInsets.fromLTRB(12, 11, 12, 18),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  labels.lemonSupportedApps,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: theme.colorScheme.onSurface,
+          TextButton(
+            onPressed: () => _showAll(context),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              foregroundColor: theme.colorScheme.onSurface,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    labels.lemonSupportedApps,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ],
+                const LemonIcon(LemonGlyph.next, size: 16),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final app in _SupportedApp.values.take(4))
-                Expanded(child: _AppBadge(app: app)),
-            ],
-          ),
+          const SizedBox(height: 8),
+          for (var row = 0; row < 2; row++) ...[
+            if (row > 0) const SizedBox(height: 19),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final app in _SupportedApp.values.skip(row * 4).take(4))
+                  Expanded(child: _AppBadge(app: app)),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -111,23 +114,13 @@ class _AppBadge extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox.square(
-          dimension: 38,
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: colors.surfaceContainer,
-              shape: prism.AppShape.md,
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                'assets/images/services/${app.icon}.svg',
-                width: 22,
-                height: 22,
-                theme: SvgTheme(currentColor: colors.onSurface),
-                excludeFromSemantics: true,
-              ),
-            ),
-          ),
+        SvgPicture.asset(
+          'assets/images/services/${app.icon}.svg',
+          width: 22,
+          height: 22,
+          theme: SvgTheme(currentColor: colors.onSurface),
+          colorFilter: ColorFilter.mode(colors.onSurface, BlendMode.srcIn),
+          excludeFromSemantics: true,
         ),
         const SizedBox(height: 5),
         Text(

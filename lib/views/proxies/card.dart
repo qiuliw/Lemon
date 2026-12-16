@@ -171,16 +171,7 @@ class ProxyCard extends StatelessWidget {
                       children: [
                         Flexible(
                           flex: 1,
-                          child: TooltipText(
-                            text: Text(
-                              proxy.type,
-                              style: context.textTheme.bodySmall?.copyWith(
-                                overflow: TextOverflow.ellipsis,
-                                color: context
-                                    .textTheme.bodySmall?.color?.opacity80,
-                              ),
-                            ),
-                          ),
+                          child: _ProxyDesc(proxy: proxy),
                         ),
                         delayText,
                       ],
@@ -213,11 +204,12 @@ class _ProxyDesc extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final desc = ref.watch(
-      getProxyDescProvider(proxy),
-    );
+    final isGroup = GroupType.values.any((type) => type.name == proxy.type);
+    if (!isGroup) return const SizedBox.shrink();
+    final target = ref.watch(getProxyCardStateProvider(proxy.name)).proxyName;
+    if (target.isEmpty || target == proxy.name) return const SizedBox.shrink();
     return EmojiText(
-      desc,
+      target,
       overflow: TextOverflow.ellipsis,
       style: context.textTheme.bodySmall?.copyWith(
         color: context.textTheme.bodySmall?.color?.opacity80,

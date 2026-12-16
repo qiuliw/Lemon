@@ -28,18 +28,13 @@ class PlanHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.blue.shade600,
+        color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Row(
         children: [
@@ -47,12 +42,12 @@ class PlanHeaderCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: colors.surfaceContainer,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.workspace_premium,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onSurface,
               size: 28,
             ),
           ),
@@ -65,24 +60,27 @@ class PlanHeaderCard extends StatelessWidget {
                 // 第一行：套餐名字（稍大，居中）
                 Text(
                   plan.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 // 第二行：流量 + 速率（居中）
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     _buildCompactInfo(
+                      context,
                       Icons.cloud_download_outlined,
                       _getTrafficDisplay(context),
                     ),
-                    const SizedBox(width: 10),
                     _buildCompactInfo(
+                      context,
                       Icons.speed,
                       _getSpeedLimitDisplay(context),
                     ),
@@ -96,24 +94,24 @@ class PlanHeaderCard extends StatelessWidget {
     );
   }
 
-  Widget _buildCompactInfo(IconData icon, String text) {
+  Widget _buildCompactInfo(BuildContext context, IconData icon, String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
+        color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white, size: 14),
+          Icon(icon, color: Theme.of(context).colorScheme.onSurface, size: 14),
           const SizedBox(width: 5),
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],

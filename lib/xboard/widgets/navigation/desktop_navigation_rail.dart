@@ -1,4 +1,5 @@
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/xboard/ui/lemon_icon.dart';
 import 'package:fl_clash/xboard/features/online_support/providers/chat_provider.dart';
 import 'package:fl_clash/xboard/features/online_support/services/service_config.dart';
 import 'package:fl_clash/xboard/features/shared/shared.dart';
@@ -25,30 +26,13 @@ class DesktopNavigationRail extends ConsumerWidget {
         ? ref.watch(chatProvider.select((state) => state.unreadCount))
         : 0;
     final colorScheme = Theme.of(context).colorScheme;
-    final isDark = colorScheme.brightness == Brightness.dark;
 
     return Container(
       width: 88,
       decoration: BoxDecoration(
-        // 浅色模式使用纯色，深色模式使用渐变色
-        gradient: isDark
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  colorScheme.surfaceContainer,
-                  colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                ],
-              )
-            : null,
-        color: isDark ? null : colorScheme.surfaceContainer,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(2, 0),
-          ),
-        ],
+        color: colorScheme.surfaceContainer,
+        border: BorderDirectional(
+            end: BorderSide(color: colorScheme.outlineVariant)),
       ),
       child: Column(
         children: [
@@ -71,15 +55,7 @@ class DesktopNavigationRail extends ConsumerWidget {
     return Container(
       width: 40,
       height: 1,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.transparent,
-            colorScheme.outline.withValues(alpha: 0.3),
-            Colors.transparent,
-          ],
-        ),
-      ),
+      color: colorScheme.outlineVariant,
     );
   }
 
@@ -118,8 +94,8 @@ class DesktopNavigationRail extends ConsumerWidget {
       ),
       destinations: [
         NavigationRailDestination(
-          icon: const Icon(Icons.home_outlined),
-          selectedIcon: const Icon(Icons.home),
+          icon: const LemonIcon(LemonGlyph.home),
+          selectedIcon: const LemonIcon(LemonGlyph.home),
           label: Text(appLocalizations.xboardHome),
         ),
         NavigationRailDestination(

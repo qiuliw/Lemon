@@ -3984,10 +3984,19 @@ class AppLocalizations {
     );
   }
 
-  /// `Subscription rules`
+  /// `Proxy connection`
+  String get lemonProxyConnection => Intl.message(
+    'Proxy connection', name: 'lemonProxyConnection', args: [],
+  );
+
+  /// `Plan usage`
+  String get lemonPlanUsage =>
+    Intl.message('Plan usage', name: 'lemonPlanUsage', args: []);
+
+  /// `Subscription overrides`
   String get lemonSubscriptionRules {
     return Intl.message(
-      'Subscription rules',
+      'Subscription overrides',
       name: 'lemonSubscriptionRules',
       desc: '',
       args: [],
