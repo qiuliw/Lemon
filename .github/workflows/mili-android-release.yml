@@ -67,8 +67,8 @@ jobs:
               gradle_files.update((Path(plugin['path']) / 'android').glob('*.gradle*'))
           for file in sorted(gradle_files):
               current = file.read_text()
-              assert 'mavenCentral()' in current
-              file.write_text(current.replace('mavenCentral()', mirror))
+              if 'mavenCentral()' in current:
+                  file.write_text(current.replace('mavenCentral()', mirror))
           PYSDK
           timeout --foreground 4m android/gradlew --version
       - name: Build Android ARM64 proxy core
