@@ -1,5 +1,6 @@
 import 'package:fl_clash/xboard/features/subscription/widgets/home_layout.dart';
 import 'package:fl_clash/xboard/features/subscription/widgets/supported_apps_card.dart';
+import 'package:fl_clash/xboard/ui/ink_card.dart';
 import 'package:fl_clash/xboard/ui/lemon_icon.dart';
 import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -76,6 +77,18 @@ void main() {
           )
           .where((icon) => icon.width == 22 && icon.height == 22);
       expect(logos.length, 8);
+      final appsCard = find.descendant(
+        of: find.byType(SupportedAppsCard),
+        matching: find.byType(InkCard),
+      );
+      expect(appsCard, findsOneWidget);
+      expect(
+        find.descendant(
+          of: appsCard,
+          matching: find.text(AppLocalizations.current.lemonSupportedApps),
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(LemonIcon), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

@@ -62,7 +62,7 @@ class SupportedAppsCard extends StatelessWidget {
     final theme = Theme.of(context);
     final labels = AppLocalizations.of(context);
     return InkCard(
-      padding: const EdgeInsets.fromLTRB(12, 11, 12, 18),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -77,7 +77,7 @@ class SupportedAppsCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     labels.lemonSupportedApps,
-                    style: theme.textTheme.titleSmall
+                    style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -85,9 +85,9 @@ class SupportedAppsCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           for (var row = 0; row < 2; row++) ...[
-            if (row > 0) const SizedBox(height: 19),
+            if (row > 0) const SizedBox(height: 12),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
