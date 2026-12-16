@@ -93,7 +93,7 @@ class DesktopNavigationRail extends ConsumerWidget {
       ),
       destinations: [
         NavigationRailDestination(
-          icon: const Icon(Icons.home_outlined),
+          icon: const LemonIcon(LemonGlyph.homeOutline),
           selectedIcon: const LemonIcon(LemonGlyph.home),
           label: Text(appLocalizations.xboardHome),
         ),

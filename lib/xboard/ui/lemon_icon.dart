@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 enum LemonGlyph {
   home('home'),
+  homeOutline('home-outline'),
   next('chevron.right'),
   back('chevron.left'),
   search('appbar.search'),
