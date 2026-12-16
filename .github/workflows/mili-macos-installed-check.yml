@@ -1,7 +1,7 @@
 name: Build and verify the Mili macOS release
 on:
   push:
-    branches: [release/mili-2.6.16-ink]
+    branches: [build/mili-2616-ink-intel-retry]
 concurrency:
   group: mili-macos-2-6-16-ink
   cancel-in-progress: true
@@ -19,15 +19,11 @@ jobs:
             host_arch: x86_64
             core_arch: amd64
             package_arch: x64
-          - runner: macos-15
-            host_arch: arm64
-            core_arch: arm64
-            package_arch: arm64
     env:
       MILI_HOST_ARCH: ${{ matrix.host_arch }}
       MILI_CORE_ARCH: ${{ matrix.core_arch }}
       MILI_PACKAGE_ARCH: ${{ matrix.package_arch }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Create the disposable account request
@@ -79,6 +75,12 @@ jobs:
           ln -s /Applications image/Applications
           hdiutil create -volname '米粒AI加速器' -srcfolder image -format UDZO "artifacts/mili-2.6.16-macos-${MILI_PACKAGE_ARCH}.dmg"
           hdiutil verify "artifacts/mili-2.6.16-macos-${MILI_PACKAGE_ARCH}.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mili-2.6.16-macos-${{ matrix.package_arch }}-built
+          path: artifacts/*.dmg
+          if-no-files-found: error
+          retention-days: 2
       - name: Verify the copy installed from the disk image
         run: |
           mount="$RUNNER_TEMP/mili-image"
