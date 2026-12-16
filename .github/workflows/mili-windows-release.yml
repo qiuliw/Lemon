@@ -2,7 +2,7 @@ name: Verify Windows startup route and installer
 
 on:
   push:
-    branches: [release/mili-2.6.17, build/mili-2617-windows-check]
+    branches: [release/mili-2.6.16-ink]
 
 permissions:
   contents: read
@@ -12,8 +12,8 @@ jobs:
   windows:
     env:
       MILI_ARCH: ${{ matrix.build_arch }}
-      MILI_VERSION: 2.6.17
-      MILI_BUILD: 2026121707
+      MILI_VERSION: 2.6.16
+      MILI_BUILD: 2026121708
     name: Windows ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -173,7 +173,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.17-windows-${{ matrix.build_arch }}-setup
+          name: mili-2.6.16-windows-${{ matrix.build_arch }}-setup
           path: artifacts/*.exe
           if-no-files-found: error
           retention-days: 7

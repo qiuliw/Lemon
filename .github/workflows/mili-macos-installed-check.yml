@@ -1,9 +1,9 @@
 name: Build and verify the Mili macOS release
 on:
   push:
-    branches: [release/mili-2.6.17]
+    branches: [release/mili-2.6.16-ink]
 concurrency:
-  group: mili-macos-2-6-17
+  group: mili-macos-2-6-16-ink
   cancel-in-progress: true
 permissions:
   contents: read
@@ -61,11 +61,11 @@ jobs:
           cp assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
           flutter pub get --enforce-lockfile
           dart setup.dart macos --arch "$MILI_CORE_ARCH" --out core
-          flutter build macos --release --no-pub --build-name=2.6.17 --build-number=2026121707 --dart-define=APP_ENV=stable
+          flutter build macos --release --no-pub --build-name=2.6.16 --build-number=2026121708 --dart-define=APP_ENV=stable
           app='build/macos/Build/Products/Release/Mili.app'
           test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.wafvpn.mili
           test "$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")" = Mili
-          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 2.6.17
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 2.6.16
           for binary in \
             "$app/Contents/MacOS/Mili" \
             "$app/Contents/Frameworks/App.framework/Versions/A/App" \
@@ -77,8 +77,8 @@ jobs:
           mkdir -p image artifacts
           ditto "$app" 'image/米粒AI加速器.app'
           ln -s /Applications image/Applications
-          hdiutil create -volname '米粒AI加速器' -srcfolder image -format UDZO "artifacts/mili-2.6.17-macos-${MILI_PACKAGE_ARCH}.dmg"
-          hdiutil verify "artifacts/mili-2.6.17-macos-${MILI_PACKAGE_ARCH}.dmg"
+          hdiutil create -volname '米粒AI加速器' -srcfolder image -format UDZO "artifacts/mili-2.6.16-macos-${MILI_PACKAGE_ARCH}.dmg"
+          hdiutil verify "artifacts/mili-2.6.16-macos-${MILI_PACKAGE_ARCH}.dmg"
       - name: Verify the copy installed from the disk image
         run: |
           mount="$RUNNER_TEMP/mili-image"
@@ -89,7 +89,7 @@ jobs:
           python3 .github/diagnostics/macos/probe.py "$RUNNER_TEMP/Mili.app" "$RUNNER_TEMP/account.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.17-macos-${{ matrix.package_arch }}-verified
+          name: mili-2.6.16-macos-${{ matrix.package_arch }}-verified
           path: artifacts/*.dmg
           if-no-files-found: error
           retention-days: 7
