@@ -2,7 +2,7 @@ name: Verify Windows startup route and installer
 
 on:
   push:
-    branches: [release/mili-2.6.17]
+    branches: [release/mili-2.6.17, build/mili-2617-windows-check]
 
 permissions:
   contents: read
