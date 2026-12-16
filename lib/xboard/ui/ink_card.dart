@@ -8,6 +8,8 @@ class InkCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(12),
   });
 
+  static const controlMinHeight = 64.0;
+
   final Widget child;
   final EdgeInsetsGeometry padding;
 

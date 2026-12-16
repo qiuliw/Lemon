@@ -50,8 +50,21 @@ void main() {
               }),
               connection: const Text('代理连接'),
               mode: const Text('规则  全局  直连'),
-              tun: const Text('TUN'),
-              overrideEntry: const Text('订阅覆写'),
+              tun: InkCard(
+                key: const ValueKey('tun'),
+                padding: EdgeInsets.zero,
+                child: SwitchListTile(
+                  minTileHeight: InkCard.controlMinHeight,
+                  title: const Text('虚拟网卡'),
+                  value: false,
+                  onChanged: (_) {},
+                ),
+              ),
+              overrideEntry: const InkCard(
+                key: ValueKey('override'),
+                padding: EdgeInsets.zero,
+                child: SizedBox(height: 68, child: Center(child: Text('订阅覆写'))),
+              ),
               apps: const SupportedAppsCard(),
             ),
           ),
@@ -66,6 +79,18 @@ void main() {
       } else {
         expect(usage.dy, lessThan(connection.dy));
         expect(usage.dx, connection.dx);
+      }
+
+      final tunCard = find.byKey(const ValueKey('tun'));
+      final overrideCard = find.byKey(const ValueKey('override'));
+      if (textScale == 1) {
+        expect(
+            tester.getTopLeft(tunCard).dy, tester.getTopLeft(overrideCard).dy);
+        expect(tester.getSize(tunCard).height,
+            tester.getSize(overrideCard).height);
+      } else {
+        expect(tester.getBottomLeft(tunCard).dy,
+            lessThan(tester.getTopLeft(overrideCard).dy));
       }
 
       final logos = tester

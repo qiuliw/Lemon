@@ -185,6 +185,7 @@ class XBoardTunToggle extends ConsumerWidget {
       padding: EdgeInsets.zero,
       child: Center(
         child: SwitchListTile(
+          minTileHeight: InkCard.controlMinHeight,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
           title: Text(
             AppLocalizations.of(context).tun,

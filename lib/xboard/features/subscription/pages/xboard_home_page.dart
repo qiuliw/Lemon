@@ -260,9 +260,10 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
           OverrideProfileView(profileId: profileId),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 60),
+            constraints:
+                const BoxConstraints(minHeight: InkCard.controlMinHeight),
             child: Row(
               children: [
                 Expanded(

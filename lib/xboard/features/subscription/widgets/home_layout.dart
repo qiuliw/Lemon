@@ -31,13 +31,15 @@ class HomeLayout extends StatelessWidget {
       final shortcuts = overrideEntry == null
           ? tun
           : showControlPair
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: gap,
-                  children: [
-                    Expanded(child: tun),
-                    Expanded(child: overrideEntry)
-                  ],
+              ? IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: gap,
+                    children: [
+                      Expanded(child: tun),
+                      Expanded(child: overrideEntry),
+                    ],
+                  ),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
