@@ -73,16 +73,15 @@ class DesktopNavigationRail extends ConsumerWidget {
       extended: false,
       labelType: NavigationRailLabelType.all,
       scrollable: true,
-      useIndicator: true,
-      indicatorColor: colorScheme.primaryContainer,
+      useIndicator: false,
       selectedIconTheme: IconThemeData(
-        color: colorScheme.primary,
+        color: colorScheme.onSurface,
         size: 26,
       ),
       selectedLabelTextStyle: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        color: colorScheme.primary,
+        color: colorScheme.onSurface,
       ),
       unselectedIconTheme: IconThemeData(
         color: colorScheme.onSurfaceVariant,
@@ -94,7 +93,7 @@ class DesktopNavigationRail extends ConsumerWidget {
       ),
       destinations: [
         NavigationRailDestination(
-          icon: const LemonIcon(LemonGlyph.home),
+          icon: const Icon(Icons.home_outlined),
           selectedIcon: const LemonIcon(LemonGlyph.home),
           label: Text(appLocalizations.xboardHome),
         ),

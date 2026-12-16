@@ -13,7 +13,7 @@ jobs:
     env:
       MILI_ARCH: ${{ matrix.build_arch }}
       MILI_VERSION: 2.6.17
-      MILI_BUILD: 2026121704
+      MILI_BUILD: 2026121705
     name: Windows ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45

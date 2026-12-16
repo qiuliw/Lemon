@@ -2,6 +2,9 @@ name: Build and verify the Mili macOS release
 on:
   push:
     branches: [release/mili-2.6.17]
+concurrency:
+  group: mili-macos-2-6-17
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -58,7 +61,7 @@ jobs:
           cp assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
           flutter pub get --enforce-lockfile
           dart setup.dart macos --arch "$MILI_CORE_ARCH" --out core
-          flutter build macos --release --no-pub --build-name=2.6.17 --build-number=2026121704 --dart-define=APP_ENV=stable
+          flutter build macos --release --no-pub --build-name=2.6.17 --build-number=2026121705 --dart-define=APP_ENV=stable
           app='build/macos/Build/Products/Release/Mili.app'
           test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.wafvpn.mili
           test "$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")" = Mili

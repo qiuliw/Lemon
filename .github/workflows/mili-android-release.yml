@@ -82,7 +82,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          flutter build apk --release --no-pub --target-platform android-arm64 --build-name=2.6.17 --build-number=2026121704 --dart-define=APP_ENV=stable --verbose > /tmp/mili-android-build.log 2>&1 &
+          flutter build apk --release --no-pub --target-platform android-arm64 --build-name=2.6.17 --build-number=2026121705 --dart-define=APP_ENV=stable --verbose > /tmp/mili-android-build.log 2>&1 &
           build_pid=$!
           while kill -0 "$build_pid" 2>/dev/null; do
             tail -n 6 /tmp/mili-android-build.log
