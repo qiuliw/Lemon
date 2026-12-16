@@ -50,7 +50,7 @@ jobs:
             "$app/Contents/MacOS/Mili" \
             "$app/Contents/Frameworks/App.framework/Versions/A/App" \
             "$app/Contents/Frameworks/FlutterMacOS.framework/Versions/A/FlutterMacOS"; do
-            lipo -verify_arch x86_64 "$binary"
+            lipo "$binary" -verify_arch x86_64
           done
           test "$(lipo -archs "$app/Contents/MacOS/MiliCore")" = x86_64
           codesign --verify --deep --strict "$app"
