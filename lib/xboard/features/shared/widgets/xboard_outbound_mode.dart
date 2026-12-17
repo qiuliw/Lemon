@@ -91,7 +91,7 @@ class XBoardOutboundMode extends StatelessWidget {
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 2),
+                  padding: const EdgeInsetsDirectional.only(start: 6),
                   child: Text(
                     labels.xboardProxyMode,
                     style: theme.textTheme.bodyLarge,
@@ -196,7 +196,7 @@ class XBoardTunToggle extends ConsumerWidget {
       child: Center(
         child: SwitchListTile(
           minTileHeight: InkCard.controlMinHeight,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 12, 0),
           title: Text(
             AppLocalizations.of(context).tun,
             style: Theme.of(context).textTheme.bodyLarge,
