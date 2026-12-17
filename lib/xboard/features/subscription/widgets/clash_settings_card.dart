@@ -46,12 +46,17 @@ class ClashSettingsCard extends ConsumerWidget {
             minTileHeight: 48,
             title: Text(labels.proxyPort),
             trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              constraints: const BoxConstraints(minWidth: 88, minHeight: 36),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
                 border: Border.all(color: colors.outlineVariant),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: Text('$port'),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text('$port'),
+              ),
             ),
             onTap: showPortSettings,
           ),
