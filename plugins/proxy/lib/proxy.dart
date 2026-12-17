@@ -9,27 +9,73 @@ enum ProxyTypes { http, https, socks }
 class Proxy extends ProxyPlatform {
   static String url = "127.0.0.1";
 
-  @override
-  Future<bool?> startProxy(
-    int port, [
-    List<String> bypassDomain = const [],
-  ]) async {
-    return switch (Platform.operatingSystem) {
-      "macos" => await _startProxyWithMacos(port, bypassDomain),
-      "linux" => await _startProxyWithLinux(port, bypassDomain),
-      "windows" => await ProxyPlatform.instance.startProxy(port, bypassDomain),
-      String() => false,
-    };
+  int? _ownedPort;
+  Future<void> _pending = Future.value();
+
+  Future<bool?> _queue(Future<bool?> Function() operation) {
+    final result = _pending.then((_) => operation());
+    _pending = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return result;
   }
 
   @override
-  Future<bool?> stopProxy() async {
-    return switch (Platform.operatingSystem) {
-      "macos" => await _stopProxyWithMacos(),
-      "linux" => await _stopProxyWithLinux(),
-      "windows" => await ProxyPlatform.instance.stopProxy(),
-      String() => false,
+  Future<bool?> startProxy(int port, [List<String> bypassDomain = const []]) =>
+      _queue(() async {
+        final started = switch (Platform.operatingSystem) {
+          "macos" => await _startProxyWithMacos(port, bypassDomain),
+          "linux" => await _startProxyWithLinux(port, bypassDomain),
+          "windows" => await ProxyPlatform.instance.startProxy(
+              port,
+              bypassDomain,
+            ),
+          _ => false,
+        };
+        if (started == true) _ownedPort = port;
+        return started;
+      });
+
+  @override
+  Future<bool?> stopProxy() => _queue(() async {
+        final port = _ownedPort;
+        if (port == null) return true;
+        if (Platform.isMacOS && !await _ownsMacosProxy(port)) {
+          _ownedPort = null;
+          return true;
+        }
+
+        final stopped = switch (Platform.operatingSystem) {
+          "macos" => await _stopProxyWithMacos(),
+          "linux" => await _stopProxyWithLinux(),
+          "windows" => await ProxyPlatform.instance.stopProxy(),
+          _ => false,
+        };
+        if (stopped == true) _ownedPort = null;
+        return stopped;
+      });
+
+  Future<bool> _ownsMacosProxy(int port) async {
+    final result = await Process.run('/usr/sbin/scutil', ['--proxy']);
+    if (result.exitCode != 0) return false;
+    final settings = {
+      for (final field in RegExp(
+        r'^  (\w+) : ([^\r\n]+)',
+        multiLine: true,
+      ).allMatches(result.stdout.toString()))
+        field[1]: field[2]?.trim(),
     };
+    final enabled = [
+      'HTTP',
+      'HTTPS',
+      'SOCKS',
+    ].where((type) => settings['${type}Enable'] == '1');
+    return settings['ProxyAutoConfigEnable'] != '1' &&
+        settings['ProxyAutoDiscoveryEnable'] != '1' &&
+        enabled.isNotEmpty &&
+        enabled.every(
+          (type) =>
+              settings['${type}Proxy'] == url &&
+              settings['${type}Port'] == '$port',
+        );
   }
 
   Future<bool> _startProxyWithLinux(int port, List<String> bypassDomain) async {

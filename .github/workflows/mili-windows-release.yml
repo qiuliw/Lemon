@@ -2,7 +2,7 @@ name: Verify Windows startup route and installer
 
 on:
   push:
-    branches: [release/mili-2.6.16-ink]
+    branches: [release/mili-2.6.18-port-fallback]
 
 permissions:
   contents: read
@@ -12,8 +12,8 @@ jobs:
   windows:
     env:
       MILI_ARCH: ${{ matrix.build_arch }}
-      MILI_VERSION: 2.6.16
-      MILI_BUILD: 2026121711
+      MILI_VERSION: 2.6.18
+      MILI_BUILD: 2026121712
     name: Windows ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -61,12 +61,10 @@ jobs:
           name: account-request-${{ matrix.build_arch }}
           path: ${{ runner.temp }}/mili-2611-probe/account.enc
           retention-days: 1
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-go@v6
         with:
-          run-id: 48506576569
-          github-token: ${{ github.token }}
-          name: Lemon-2.6.1-windows-${{ matrix.arch }}
-          path: input
+          go-version: '1.27.3'
+          cache-dependency-path: core/go.sum
       - name: Set up native Flutter
         shell: pwsh
         run: |
@@ -82,10 +80,8 @@ jobs:
           Copy-Item assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $previous = 'input/Lemon-2.6.1-windows-${{ matrix.arch }}.zip'
-          Expand-Archive $previous previous
-          New-Item -ItemType Directory -Path libclash/windows -Force | Out-Null
-          Copy-Item previous/FlClashCore.exe libclash/windows/MiliCore.exe
+          dart setup.dart windows --arch ${{ matrix.arch }} --out core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:TOKEN = (Get-FileHash 'libclash/windows/MiliCore.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
           rustup target add ${{ matrix.rust_arch }}
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -173,7 +169,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: mili-2.6.16-windows-${{ matrix.build_arch }}-setup
+          name: mili-2.6.18-windows-${{ matrix.build_arch }}-setup
           path: artifacts/*.exe
           if-no-files-found: error
           retention-days: 7

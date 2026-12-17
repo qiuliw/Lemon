@@ -128,18 +128,18 @@ UpdateParams updateParams(Ref ref) {
   );
 }
 
+// The core's bound port for this session. The configured port stays in ClashConfig.
+final activeMixedPortProvider = StateProvider<int?>((ref) => null);
+
 @riverpod
 ProxyState proxyState(Ref ref) {
   final isStart = ref.watch(runTimeProvider.select((state) => state != null));
-  final vm2 = ref.watch(networkSettingProvider.select(
-    (state) => VM2(
-      a: state.systemProxy,
-      b: state.bypassDomain,
+  final vm2 = ref.watch(
+    networkSettingProvider.select(
+      (state) => VM2(a: state.systemProxy, b: state.bypassDomain),
     ),
-  ));
-  final mixedPort = ref.watch(
-    patchClashConfigProvider.select((state) => state.mixedPort),
   );
+  final mixedPort = ref.watch(activeMixedPortProvider) ?? 0;
   return ProxyState(
     isStart: isStart,
     systemProxy: vm2.a,
@@ -171,7 +171,7 @@ TrayState trayState(Ref ref) {
 
   return TrayState(
     mode: clashConfig.mode,
-    port: clashConfig.mixedPort,
+    port: ref.watch(activeMixedPortProvider) ?? clashConfig.mixedPort,
     autoLaunch: appSetting.autoLaunch,
     systemProxy: networkProps.systemProxy,
     tunEnable: clashConfig.tun.enable,

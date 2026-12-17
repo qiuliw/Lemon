@@ -276,6 +276,7 @@ enum ActionMethod {
   startLog,
   stopLog,
   startListener,
+  startDesktopListener,
   stopListener,
   getCountryCode,
   getMemory,

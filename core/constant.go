@@ -96,6 +96,7 @@ const (
 	startLogMethod                 Method = "startLog"
 	stopLogMethod                  Method = "stopLog"
 	startListenerMethod            Method = "startListener"
+	startDesktopListenerMethod     Method = "startDesktopListener"
 	stopListenerMethod             Method = "stopListener"
 	updateDnsMethod                Method = "updateDns"
 	setStateMethod                 Method = "setState"

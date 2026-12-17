@@ -50,10 +50,9 @@ class _XBoardConnectButtonState extends ConsumerState<XBoardConnectButton>
   }
 
   handleSwitchStart() {
-    isStart = !isStart;
-    updateController();
+    final start = !isStart;
     debouncer.call(FunctionTag.updateStatus, () {
-      globalState.appController.updateStatus(isStart);
+      globalState.appController.updateStatus(start);
     }, duration: commonDuration);
   }
 

@@ -23,6 +23,10 @@ import 'views/profiles/override_profile.dart';
 
 class AppController {
   int? lastProfileModified;
+  int? _requestedMixedPort;
+  Future<void> _statusChange = Future.value();
+
+  int? get activeMixedPort => _ref.read(activeMixedPortProvider);
 
   final BuildContext context;
   final WidgetRef _ref;
@@ -76,19 +80,58 @@ class AppController {
 
   restartCore() async {
     commonPrint.log("restart core");
+    final wasRunning = _ref.read(runTimeProvider.notifier).isStart;
+    if (system.isDesktop && wasRunning) {
+      _ref.read(runTimeProvider.notifier).value = null;
+      _ref.read(activeMixedPortProvider.notifier).state = null;
+    }
     await clashService?.reStart();
     await _initCore();
-    if (_ref.read(runTimeProvider.notifier).isStart) {
-      await globalState.handleStart();
+    if (wasRunning) {
+      await updateStatus(true);
     }
   }
 
-  updateStatus(bool isStart) async {
+  Future<void> updateStatus(bool isStart) {
+    return _statusChange = _statusChange.then((_) async {
+      await globalState.safeRun(() => _updateStatus(isStart));
+    });
+  }
+
+  Future<bool> _bindMixedPort(int desired) async {
+    final result = await clashCore.startDesktopListener(desired);
+    final port = result['port'] as int?;
+    _requestedMixedPort = desired;
+    if (port == null || result['error'] != null) {
+      if (activeMixedPort != null && port == 0 && activeMixedPort != 0) {
+        _ref.read(activeMixedPortProvider.notifier).state = 0;
+      }
+      final message =
+          result['error'] ?? '${appLocalizations.proxyPort} $desired';
+      commonPrint.log(message.toString());
+      globalState.showNotifier(message.toString());
+      return false;
+    }
+    _ref.read(activeMixedPortProvider.notifier).state = port;
+    if (port != desired) {
+      final notice = "${appLocalizations.proxyPort} $desired → $port";
+      commonPrint.log(notice);
+      globalState.showNotifier(notice);
+    }
+    return true;
+  }
+
+  Future<void> _updateStatus(bool isStart) async {
     if (isStart) {
-      await globalState.handleStart([
-        updateRunTime,
-        updateTraffic,
-      ]);
+      if (system.isDesktop &&
+          !await _bindMixedPort(
+            _ref.read(patchClashConfigProvider).mixedPort,
+          )) {
+        globalState.startTime = null;
+        updateRunTime();
+        return;
+      }
+      await globalState.handleStart([updateRunTime, updateTraffic]);
       final currentLastModified =
           await _ref.read(currentProfileProvider)?.profileLastModified;
       if (currentLastModified == null || lastProfileModified == null) {
@@ -102,6 +145,8 @@ class AppController {
       applyProfileDebounce();
     } else {
       await globalState.handleStop();
+      _ref.read(activeMixedPortProvider.notifier).state = null;
+      _requestedMixedPort = null;
       await clashCore.resetTraffic();
       _ref.read(trafficsProvider.notifier).clear();
       _ref.read(totalTrafficProvider.notifier).value = Traffic();
@@ -262,11 +307,16 @@ class AppController {
     if (res.isError) {
       return;
     }
+    if (activeMixedPort != null &&
+        updateParams.mixedPort != _requestedMixedPort) {
+      await _bindMixedPort(updateParams.mixedPort);
+    }
     final realTunEnable = _ref.read(realTunEnableProvider);
     final message = await clashCore.updateConfig(
-      updateParams.copyWith.tun(
-        enable: realTunEnable,
-      ),
+      updateParams
+          .copyWith(mixedPort: activeMixedPort ?? updateParams.mixedPort)
+          .copyWith
+          .tun(enable: realTunEnable),
     );
     if (message.isNotEmpty) throw message;
   }

@@ -202,6 +202,16 @@ class ClashCore {
     return clashInterface.updateExternalProvider(providerName);
   }
 
+  Future<Map> startDesktopListener(int port) {
+    return clashInterface.invoke<Map>(
+      method: ActionMethod.startDesktopListener,
+      data: json.encode({
+        'port': port,
+        'allowFallback': port == defaultMixedPort,
+      }),
+    );
+  }
+
   startListener() async {
     await clashInterface.startListener();
   }

@@ -13,6 +13,7 @@ import 'package:flutter/cupertino.dart';
 class Request {
   late final Dio _dio;
   late final Dio _clashDio;
+  late final Dio _subscriptionDio;
   String? userAgent;
 
   Request() {
@@ -21,6 +22,12 @@ class Request {
         headers: {
           "User-Agent": browserUa,
         },
+      ),
+    );
+    _subscriptionDio = Dio(
+      BaseOptions(
+        connectTimeout: httpTimeoutDuration,
+        receiveTimeout: const Duration(seconds: 30),
       ),
     );
     _clashDio = Dio();
@@ -35,13 +42,19 @@ class Request {
   }
 
   Future<Response> getFileResponseForUrl(String url) async {
-    final response = await _clashDio.get(
-      url,
-      options: Options(
-        responseType: ResponseType.bytes,
-      ),
+    final options = Options(
+      responseType: ResponseType.bytes,
+      headers: {HttpHeaders.userAgentHeader: globalState.ua},
     );
-    return response;
+    try {
+      return await _subscriptionDio.get(url, options: options);
+    } on DioException catch (error) {
+      if (error.response != null ||
+          FlClashHttpOverrides.handleFindProxy(Uri.parse(url)) == "DIRECT") {
+        rethrow;
+      }
+      return _clashDio.get(url, options: options);
+    }
   }
 
   Future<Response> getTextResponseForUrl(String url) async {
@@ -95,7 +108,7 @@ class Request {
     var failureCount = 0;
     final futures = _ipInfoSources.entries.map((source) async {
       final Completer<Result<IpInfo?>> completer = Completer();
-      final future = Dio().get<Map<String, dynamic>>(
+      final future = _clashDio.get<Map<String, dynamic>>(
         source.key,
         cancelToken: cancelToken,
         options: Options(

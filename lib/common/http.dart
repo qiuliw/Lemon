@@ -8,18 +8,19 @@ class FlClashHttpOverrides extends HttpOverrides {
     if ([localhost].contains(url.host)) {
       return "DIRECT";
     }
-    final port = globalState.config.patchClashConfig.mixedPort;
-    final isStart = globalState.appState.runTime != null;
-    commonPrint.log("find $url proxy:$isStart");
-    if (!isStart) return "DIRECT";
-    return "PROXY localhost:$port";
+    if (globalState.appState.runTime == null) return "DIRECT";
+    final port = system.isDesktop
+        ? (globalState.appController.activeMixedPort ?? 0)
+        : globalState.config.patchClashConfig.mixedPort;
+    return port > 0 ? "PROXY $localhost:$port" : "DIRECT";
   }
 
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     final client = super.createHttpClient(context);
     client.badCertificateCallback = (_, __, ___) => true;
-    client.findProxy = handleFindProxy;
+    // Control-plane requests, including subscription lookup, start directly.
+    client.findProxy = (_) => "DIRECT";
     return client;
   }
 }

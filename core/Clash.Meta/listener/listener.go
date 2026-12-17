@@ -439,7 +439,7 @@ func ReCreateTProxy(port int, tunnel C.Tunnel) {
 	log.Infoln("TProxy server listening at: %s", tproxyListener.Address())
 }
 
-func ReCreateMixed(port int, tunnel C.Tunnel) {
+func ReCreateMixed(port int, tunnel C.Tunnel) error {
 	mixedMux.Lock()
 	defer mixedMux.Unlock()
 
@@ -472,26 +472,24 @@ func ReCreateMixed(port int, tunnel C.Tunnel) {
 		}
 	}
 
-	if shouldTCPIgnore && shouldUDPIgnore {
-		return
-	}
-
-	if portIsZero(addr) {
-		return
+	if shouldTCPIgnore && shouldUDPIgnore || portIsZero(addr) {
+		return nil
 	}
 
 	mixedListener, err = mixed.New(addr, tunnel)
 	if err != nil {
-		return
+		return err
 	}
 
 	mixedUDPLister, err = socks.NewUDP(addr, tunnel)
 	if err != nil {
 		mixedListener.Close()
-		return
+		mixedListener = nil
+		return err
 	}
 
 	log.Infoln("Mixed(http+socks) proxy listening at: %s", mixedListener.Address())
+	return nil
 }
 
 func ReCreateTun(tunConf LC.Tun, tunnel C.Tunnel) {

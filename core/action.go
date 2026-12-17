@@ -158,6 +158,9 @@ func handleAction(action *Action, result ActionResult) {
 		handleStopLog()
 		result.success(true)
 		return
+	case startDesktopListenerMethod:
+		result.success(handleStartDesktopListener(action.Data.(string)))
+		return
 	case startListenerMethod:
 		result.success(handleStartListener())
 		return

@@ -128,7 +128,9 @@ class GlobalState {
 
   handleStart([UpdateTasks? tasks]) async {
     startTime ??= DateTime.now();
-    await clashCore.startListener();
+    if (!system.isDesktop) {
+      await clashCore.startListener();
+    }
     await service?.startVpn();
     startUpdateTasks(tasks);
   }
@@ -329,7 +331,8 @@ class GlobalState {
     rawConfig["port"] = 0;
     rawConfig["socks-port"] = 0;
     rawConfig["keep-alive-interval"] = realPatchConfig.keepAliveInterval;
-    rawConfig["mixed-port"] = realPatchConfig.mixedPort;
+    rawConfig["mixed-port"] =
+        _appController?.activeMixedPort ?? realPatchConfig.mixedPort;
     rawConfig["port"] = realPatchConfig.port;
     rawConfig["socks-port"] = realPatchConfig.socksPort;
     rawConfig["redir-port"] = realPatchConfig.redirPort;

@@ -4,6 +4,7 @@ import (
 	"context"
 	"core/state"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/outboundgroup"
@@ -24,6 +25,7 @@ import (
 	"runtime"
 	"sort"
 	"strconv"
+	"syscall"
 	"time"
 )
 
@@ -54,6 +56,68 @@ func handleStartListener() bool {
 	updateListeners()
 	resolver.ResetConnection()
 	return true
+}
+
+type desktopListenerRequest struct {
+	Port          int  `json:"port"`
+	AllowFallback bool `json:"allowFallback"`
+}
+
+type desktopListenerResult struct {
+	Port  int    `json:"port"`
+	Error string `json:"error,omitempty"`
+}
+
+func handleStartDesktopListener(data string) desktopListenerResult {
+	var request desktopListenerRequest
+	if err := json.Unmarshal([]byte(data), &request); err != nil {
+		return desktopListenerResult{Error: err.Error()}
+	}
+
+	runLock.Lock()
+	defer runLock.Unlock()
+	if currentConfig == nil {
+		return desktopListenerResult{Error: "Proxy configuration is unavailable"}
+	}
+
+	general := currentConfig.General
+	previous := listener.GetPorts().MixedPort
+	listener.SetAllowLan(general.AllowLan)
+	listener.SetBindAddress(general.BindAddress)
+	port := request.Port
+	err := listener.ReCreateMixed(port, tunnel.Tunnel)
+	if request.AllowFallback && isAddressInUse(err) {
+		for candidate := port + 1; candidate <= port+10 && candidate <= 65535; candidate++ {
+			switch candidate {
+			case general.Port, general.SocksPort, general.RedirPort, general.TProxyPort:
+				continue
+			}
+			port = candidate
+			err = listener.ReCreateMixed(port, tunnel.Tunnel)
+			if !isAddressInUse(err) {
+				break
+			}
+		}
+	}
+	if err != nil {
+		// Preserve a working proxy when editing the port during a session.
+		if previous != 0 && listener.ReCreateMixed(previous, tunnel.Tunnel) != nil {
+			previous = 0
+		}
+		return desktopListenerResult{Port: previous, Error: err.Error()}
+	}
+
+	general.MixedPort = port
+	isRunning = true
+	updateListeners()
+	resolver.ResetConnection()
+	return desktopListenerResult{Port: port}
+}
+
+func isAddressInUse(err error) bool {
+	// Windows reports WSAEADDRINUSE (10048) for socket bind errors.
+	return errors.Is(err, syscall.EADDRINUSE) ||
+		(runtime.GOOS == "windows" && errors.Is(err, syscall.Errno(10048)))
 }
 
 func handleStopListener() bool {
