@@ -1,0 +1,93 @@
+name: Verify the existing Mili Intel installer
+
+on:
+  push:
+    branches: [verification/mili-2616-intel-d933315]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    runs-on: macos-15-intel
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d933315428071eb2050b6a583e75de4e3b421ffb
+
+      - name: Create the disposable account request
+        run: |
+          umask 077
+          python3 - <<'PY'
+          import json, os, secrets
+          from pathlib import Path
+
+          password = secrets.token_hex(18)
+          run_id = os.environ['GITHUB_RUN_ID']
+          account = {
+              'email': f'mili-ci-{run_id}-x64-{password[:8]}@example.test',
+              'password': password,
+          }
+          (Path(os.environ['RUNNER_TEMP']) / 'account.json').write_text(json.dumps(account))
+          PY
+          openssl pkeyutl -encrypt -pubin -inkey .github/diagnostics/release-probe-public.pem \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+            -in "$RUNNER_TEMP/account.json" -out "$RUNNER_TEMP/account.enc"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-request-macos-x64
+          path: ${{ runner.temp }}/account.enc
+          retention-days: 1
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mili-2.6.16-macos-x64-built
+          path: artifacts
+          run-id: 49971519901
+          github-token: ${{ github.token }}
+
+      - name: Verify the existing Intel installer and its production connection
+        run: |
+          test "$(uname -m)" = x86_64
+          image=artifacts/mili-2.6.16-macos-x64.dmg
+          hdiutil verify "$image"
+          shasum -a 256 "$image"
+          mount="$RUNNER_TEMP/mili-image"
+          mkdir -p "$mount"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$RUNNER_TEMP/Mili.app"
+          ditto "$mount/米粒AI加速器.app" "$app"
+          codesign --verify --deep --strict "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/MiliCore")" = x86_64
+          test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = 2026121711
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          file = Path('.github/diagnostics/macos/probe.py')
+          source = file.read_text()
+          original = (
+              "    with NETWORK.open(urllib.request.Request(url, data=data, headers=headers), timeout=15) as response:\n"
+              "        return response.read(2_000_000)"
+          )
+          retry = """    request = urllib.request.Request(url, data=data, headers=headers)
+              for attempt in range(3):
+                  try:
+                      with NETWORK.open(request, timeout=20) as response:
+                          return response.read(2_000_000)
+                  except urllib.error.HTTPError as error:
+                      if error.code not in (502, 503, 504) or attempt == 2:
+                          raise
+                  except (TimeoutError, urllib.error.URLError):
+                      if attempt == 2:
+                          raise
+                  time.sleep(2 ** attempt)"""
+          assert source.count(original) == 1
+          file.write_text(source.replace(original, retry))
+          compile(file.read_text(), str(file), 'exec')
+          PY
+          python3 .github/diagnostics/macos/probe.py "$app" "$RUNNER_TEMP/account.json"
