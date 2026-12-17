@@ -3976,6 +3976,18 @@ class AppLocalizations {
     );
   }
 
+  String get lemonClashSettings {
+    return Intl.message('Clash settings', name: 'lemonClashSettings', args: []);
+  }
+
+  String get lemonLanConnection {
+    return Intl.message('LAN connections', name: 'lemonLanConnection', args: []);
+  }
+
+  String get lemonLaunchAtStartup {
+    return Intl.message('Launch at startup', name: 'lemonLaunchAtStartup', args: []);
+  }
+
   /// `Supported apps`
   String get lemonSupportedApps {
     return Intl.message(

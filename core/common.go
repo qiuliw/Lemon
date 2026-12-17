@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/inbound"
 	"github.com/metacubex/mihomo/adapter/outboundgroup"
@@ -177,10 +178,24 @@ func readFile(path string) ([]byte, error) {
 	return data, err
 }
 
-func updateConfig(params *UpdateParams) {
+func updateConfig(params *UpdateParams) error {
 	runLock.Lock()
 	defer runLock.Unlock()
+	if currentConfig == nil {
+		return errors.New("Proxy configuration is unavailable")
+	}
 	general := currentConfig.General
+	if params.AllowLan != nil && general.AllowLan != *params.AllowLan {
+		if port := listener.GetPorts().MixedPort; isRunning && port > 0 {
+			listener.SetAllowLan(*params.AllowLan)
+			if err := listener.ReCreateMixed(port, tunnel.Tunnel); err != nil {
+				listener.SetAllowLan(general.AllowLan)
+				_ = listener.ReCreateMixed(port, tunnel.Tunnel)
+				return fmt.Errorf("allow-lan: %w", err)
+			}
+		}
+		general.AllowLan = *params.AllowLan
+	}
 	if params.MixedPort != nil {
 		general.MixedPort = *params.MixedPort
 	}
@@ -233,6 +248,7 @@ func updateConfig(params *UpdateParams) {
 	}
 
 	updateListeners()
+	return nil
 }
 
 func setupConfig(params *SetupParams) error {

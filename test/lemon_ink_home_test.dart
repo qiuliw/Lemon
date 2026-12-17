@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/xboard/features/shared/widgets/xboard_outbound_mode.dart';
+import 'package:fl_clash/xboard/features/subscription/widgets/clash_settings_card.dart';
 import 'package:fl_clash/xboard/features/subscription/widgets/home_layout.dart';
 import 'package:fl_clash/xboard/features/subscription/widgets/home_summary_card.dart';
 import 'package:fl_clash/xboard/features/subscription/widgets/subscription_usage_card.dart';
@@ -18,10 +19,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  for (final (width, textScale, brightness) in [
-    (1024.0, 1.0, Brightness.light),
-    (390.0, 1.0, Brightness.light),
-    (320.0, 1.8, Brightness.dark),
+  for (final (width, textScale, brightness, desktop) in [
+    (1024.0, 1.0, Brightness.light, true),
+    (620.0, 1.0, Brightness.dark, true),
+    (390.0, 1.0, Brightness.light, false),
+    (320.0, 1.8, Brightness.dark, false),
   ]) {
     testWidgets(
         'dashboard at ${width.toInt()} px, scale $textScale, $brightness',
@@ -105,7 +107,8 @@ void main() {
                     child: SizedBox(
                         height: 68, child: Center(child: Text('订阅覆写'))),
                   ),
-                  apps: const SupportedAppsCard(),
+                  apps: SupportedAppsCard(desktop: desktop),
+                  clashSettings: desktop ? const ClashSettingsCard() : null,
                 ),
               ),
             ),
@@ -221,6 +224,39 @@ void main() {
       expect(connectionInset.dx, 22);
       expect(titleInset(find.text('套餐用量')), connectionInset);
       expect(titleInset(appsTitle), connectionInset);
+      final clashSettings = find.byType(ClashSettingsCard);
+      if (desktop) {
+        expect(clashSettings, findsOneWidget);
+        final settings = find.descendant(
+          of: clashSettings,
+          matching: find.byType(InkCard),
+        );
+        final appsBounds = tester.getRect(appsCard);
+        final settingsBounds = tester.getRect(settings);
+        expect(settingsBounds.width, appsBounds.width);
+        if (width == 1024) {
+          expect(settingsBounds.top, appsBounds.top);
+          expect(settingsBounds.bottom, appsBounds.bottom);
+          expect(settingsBounds.left, appsBounds.right + HomeLayout.gap);
+        } else {
+          expect(settingsBounds.top, appsBounds.bottom + HomeLayout.gap);
+        }
+        final lan = find.widgetWithText(SwitchListTile, labels.lemonLanConnection);
+        final launch = find.widgetWithText(SwitchListTile, labels.lemonLaunchAtStartup);
+        await tester.ensureVisible(lan);
+        await tester.tap(lan);
+        await tester.pumpAndSettle();
+        expect(container.read(patchClashConfigProvider).allowLan, isTrue);
+        await tester.ensureVisible(launch);
+        await tester.tap(launch);
+        await tester.pumpAndSettle();
+        expect(container.read(appSettingProvider).autoLaunch, isTrue);
+        container.read(activeMixedPortProvider.notifier).state = 7891;
+        await tester.pumpAndSettle();
+        expect(find.descendant(of: clashSettings, matching: find.text('7891')), findsOneWidget);
+      } else {
+        expect(clashSettings, findsNothing);
+      }
       if (width == 390) {
         final lastBadge = find.text('Disney+');
         expect(

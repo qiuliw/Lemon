@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/metacubex/mihomo/config"
+	"github.com/metacubex/mihomo/listener"
 )
 
 func TestDesktopListenerSuggestsFallbackWithoutStarting(t *testing.T) {
@@ -61,4 +62,41 @@ func TestDesktopListenerSuggestsFallbackWithoutStarting(t *testing.T) {
 		t.Fatalf("fallback is not listening: %v", err)
 	}
 	connection.Close()
+}
+
+func TestUpdateConfigChangesLiveLANListener(t *testing.T) {
+	socket, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := socket.Addr().(*net.TCPAddr).Port
+	socket.Close()
+
+	previous := currentConfig
+	currentConfig, err = config.ParseRawConfig(config.DefaultRawConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	currentConfig.General.Tun.Enable = false
+	defer func() {
+		handleStopListener()
+		currentConfig = previous
+		listener.SetAllowLan(false)
+	}()
+
+	start, err := json.Marshal(desktopListenerRequest{Port: port})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result := handleStartDesktopListener(string(start)); result.Error != "" {
+		t.Fatalf("could not start the local listener: %+v", result)
+	}
+	for _, allowLAN := range []bool{true, false} {
+		if err := updateConfig(&UpdateParams{AllowLan: &allowLAN}); err != nil {
+			t.Fatal(err)
+		}
+		if listener.AllowLan() != allowLAN || listener.GetPorts().MixedPort != port {
+			t.Fatalf("live listener did not apply LAN=%t on port %d", allowLAN, port)
+		}
+	}
 }

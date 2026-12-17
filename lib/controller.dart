@@ -308,11 +308,12 @@ class AppController {
   }
 
   Future<void> updateClashConfig() async {
-    final commonScaffoldState = globalState.homeScaffoldKey.currentState;
-    if (commonScaffoldState?.mounted != true) return;
-    await commonScaffoldState?.loadingRun(() async {
-      await _updateClashConfig();
-    });
+    final scaffold = globalState.homeScaffoldKey.currentState;
+    if (scaffold != null && scaffold.mounted) {
+      await scaffold.loadingRun(_updateClashConfig);
+    } else {
+      await globalState.safeRun(_updateClashConfig);
+    }
   }
 
   Future<void> _updateClashConfig() async {
@@ -332,6 +333,14 @@ class AppController {
           .copyWith
           .tun(enable: realTunEnable),
     );
+    if (message.startsWith('allow-lan: ')) {
+      final attempted = updateParams.allowLan;
+      _ref.read(patchClashConfigProvider.notifier).updateState(
+            (settings) => settings.allowLan == attempted
+                ? settings.copyWith(allowLan: !attempted)
+                : settings,
+          );
+    }
     if (message.isNotEmpty) throw message;
   }
 

@@ -27,7 +27,9 @@ enum _SupportedApp {
 }
 
 class SupportedAppsCard extends StatelessWidget {
-  const SupportedAppsCard({super.key});
+  const SupportedAppsCard({super.key, this.desktop = false});
+
+  final bool desktop;
 
   void _showAll(BuildContext context) {
     final labels = AppLocalizations.of(context);
@@ -65,20 +67,24 @@ class SupportedAppsCard extends StatelessWidget {
       title: labels.lemonSupportedApps,
       trailing: const LemonIcon(LemonGlyph.next, size: 16),
       onTap: () => _showAll(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var row = 0; row < 2; row++) ...[
-            if (row > 0) const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final app in _SupportedApp.values.skip(row * 4).take(4))
-                  Expanded(child: _AppBadge(app: app)),
-              ],
-            ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: desktop ? 160 : 0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var row = 0; row < 2; row++) ...[
+              if (row > 0) SizedBox(height: desktop ? 18 : 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final app in _SupportedApp.values.skip(row * 4).take(4))
+                    Expanded(child: _AppBadge(app: app)),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

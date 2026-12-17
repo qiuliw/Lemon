@@ -15,6 +15,7 @@ import 'package:fl_clash/xboard/features/shared/shared.dart';
 import 'package:fl_clash/xboard/features/latency/services/auto_latency_service.dart';
 import 'package:fl_clash/xboard/features/subscription/services/subscription_status_checker.dart';
 import 'package:fl_clash/xboard/features/profile/providers/profile_import_provider.dart';
+import '../widgets/clash_settings_card.dart';
 import '../widgets/home_layout.dart';
 import '../widgets/home_summary_card.dart';
 import '../widgets/subscription_usage_card.dart';
@@ -185,7 +186,8 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                       overrideEntry: profile == null
                           ? null
                           : _buildRulesEntry(context, labels, profile.id),
-                      apps: const SupportedAppsCard(),
+                      apps: SupportedAppsCard(desktop: desktop),
+                      clashSettings: desktop ? const ClashSettingsCard() : null,
                     ),
                   ),
                 ],

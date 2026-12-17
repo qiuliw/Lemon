@@ -534,6 +534,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
       "Subscription overrides",
     ),
+    "lemonClashSettings": MessageLookupByLibrary.simpleMessage("Clash settings"),
+    "lemonLanConnection": MessageLookupByLibrary.simpleMessage("LAN connections"),
+    "lemonLaunchAtStartup": MessageLookupByLibrary.simpleMessage("Launch at startup"),
     "lemonSupportedApps": MessageLookupByLibrary.simpleMessage(
       "Supported apps",
     ),
