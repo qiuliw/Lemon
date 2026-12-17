@@ -417,12 +417,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "layout": MessageLookupByLibrary.simpleMessage("Макет"),
     "lemonAnnouncements": MessageLookupByLibrary.simpleMessage("Объявления"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("Текущий тариф"),
+    "lemonPlanUsage": MessageLookupByLibrary.simpleMessage("Расход трафика"),
+    "lemonProxyConnected": MessageLookupByLibrary.simpleMessage("Подключено"),
+    "lemonProxyConnection": MessageLookupByLibrary.simpleMessage(
+      "Подключение к прокси",
+    ),
+    "lemonProxyDisconnected": MessageLookupByLibrary.simpleMessage("Отключено"),
     "lemonReportIssue": MessageLookupByLibrary.simpleMessage(
       "Сообщить об ошибке",
     ),
-    "lemonPlanUsage": MessageLookupByLibrary.simpleMessage("Расход трафика"),
-    "lemonProxyConnection": MessageLookupByLibrary.simpleMessage("Подключение к прокси"),
-    "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage("Переопределение подписки"),
+    "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
+      "Переопределение подписки",
+    ),
     "lemonSupportedApps": MessageLookupByLibrary.simpleMessage(
       "Поддерживаемые приложения",
     ),

@@ -509,6 +509,8 @@
   "lemonSupportedApps": "支持的应用",
   "lemonReportIssue": "问题反馈",
   "lemonProxyConnection": "代理连接",
+  "lemonProxyConnected": "已连接",
+  "lemonProxyDisconnected": "已断开",
   "lemonPlanUsage": "套餐用量",
   "lemonSubscriptionRules": "订阅覆写",
   "xboardUsedTraffic": "已用",

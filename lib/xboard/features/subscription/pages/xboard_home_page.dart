@@ -16,6 +16,7 @@ import 'package:fl_clash/xboard/features/latency/services/auto_latency_service.d
 import 'package:fl_clash/xboard/features/subscription/services/subscription_status_checker.dart';
 import 'package:fl_clash/xboard/features/profile/providers/profile_import_provider.dart';
 import '../widgets/home_layout.dart';
+import '../widgets/home_summary_card.dart';
 import '../widgets/subscription_usage_card.dart';
 import '../widgets/supported_apps_card.dart';
 import '../widgets/xboard_connect_button.dart';
@@ -205,46 +206,30 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
     final theme = Theme.of(context);
     final statusColor =
         connected ? Colors.green : theme.colorScheme.onSurfaceVariant;
-    return InkCard(
-      padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return HomeSummaryCard(
+      title: labels.lemonProxyConnection,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  labels.lemonProxyConnection,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Icon(Icons.circle, size: 6, color: statusColor),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        connected
-                            ? labels.onlineSupportConnected
-                            : labels.onlineSupportDisconnected,
-                        textAlign: TextAlign.end,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: statusColor),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Icon(Icons.circle, size: 6, color: statusColor),
+          Flexible(
+            child: Text(
+              connected
+                  ? labels.lemonProxyConnected
+                  : labels.lemonProxyDisconnected,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodySmall?.copyWith(color: statusColor),
+            ),
           ),
-          const SizedBox(height: 18),
-          const NodeSelectorBar(embedded: true),
-          const SizedBox(height: 15),
-          const XBoardConnectButton(),
+        ],
+      ),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 15,
+        children: [
+          NodeSelectorBar(embedded: true),
+          XBoardConnectButton(),
         ],
       ),
     );

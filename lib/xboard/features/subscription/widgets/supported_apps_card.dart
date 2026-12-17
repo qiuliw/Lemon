@@ -1,8 +1,9 @@
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:fl_clash/xboard/ui/ink_card.dart';
 import 'package:fl_clash/xboard/ui/lemon_icon.dart';
+
+import 'home_summary_card.dart';
 
 enum _SupportedApp {
   google('Google', 'google'),
@@ -59,33 +60,14 @@ class SupportedAppsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final labels = AppLocalizations.of(context);
-    return InkCard(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+    return HomeSummaryCard(
+      title: labels.lemonSupportedApps,
+      trailing: const LemonIcon(LemonGlyph.next, size: 16),
+      onHeaderTap: () => _showAll(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextButton(
-            onPressed: () => _showAll(context),
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              foregroundColor: theme.colorScheme.onSurface,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    labels.lemonSupportedApps,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                const LemonIcon(LemonGlyph.next, size: 16),
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
           for (var row = 0; row < 2; row++) ...[
             if (row > 0) const SizedBox(height: 12),
             Row(

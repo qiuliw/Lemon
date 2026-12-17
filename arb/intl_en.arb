@@ -504,6 +504,8 @@
   "lemonSupportedApps": "Supported apps",
   "lemonReportIssue": "Report an issue",
   "lemonProxyConnection": "Proxy connection",
+  "lemonProxyConnected": "Connected",
+  "lemonProxyDisconnected": "Disconnected",
   "lemonPlanUsage": "Plan usage",
   "lemonSubscriptionRules": "Subscription overrides",
   "xboardUsedTraffic": "Used",

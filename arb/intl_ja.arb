@@ -505,6 +505,8 @@
   "lemonSupportedApps": "対応アプリ",
   "lemonReportIssue": "問題を報告",
   "lemonProxyConnection": "プロキシ接続",
+  "lemonProxyConnected": "接続済み",
+  "lemonProxyDisconnected": "未接続",
   "lemonPlanUsage": "プラン使用量",
   "lemonSubscriptionRules": "サブスクリプション上書き",
   "xboardUsedTraffic": "使用済み",

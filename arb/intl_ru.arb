@@ -505,6 +505,8 @@
   "lemonSupportedApps": "Поддерживаемые приложения",
   "lemonReportIssue": "Сообщить об ошибке",
   "lemonProxyConnection": "Подключение к прокси",
+  "lemonProxyConnected": "Подключено",
+  "lemonProxyDisconnected": "Отключено",
   "lemonPlanUsage": "Расход трафика",
   "lemonSubscriptionRules": "Переопределение подписки",
   "xboardUsedTraffic": "Использовано",

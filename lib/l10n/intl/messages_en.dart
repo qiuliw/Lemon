@@ -519,10 +519,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "layout": MessageLookupByLibrary.simpleMessage("Layout"),
     "lemonAnnouncements": MessageLookupByLibrary.simpleMessage("Announcements"),
     "lemonCurrentPlan": MessageLookupByLibrary.simpleMessage("Current plan"),
-    "lemonReportIssue": MessageLookupByLibrary.simpleMessage("Report an issue"),
     "lemonPlanUsage": MessageLookupByLibrary.simpleMessage("Plan usage"),
-    "lemonProxyConnection": MessageLookupByLibrary.simpleMessage("Proxy connection"),
-    "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage("Subscription overrides"),
+    "lemonProxyConnected": MessageLookupByLibrary.simpleMessage("Connected"),
+    "lemonProxyConnection": MessageLookupByLibrary.simpleMessage(
+      "Proxy connection",
+    ),
+    "lemonProxyDisconnected": MessageLookupByLibrary.simpleMessage(
+      "Disconnected",
+    ),
+    "lemonReportIssue": MessageLookupByLibrary.simpleMessage("Report an issue"),
+    "lemonSubscriptionRules": MessageLookupByLibrary.simpleMessage(
+      "Subscription overrides",
+    ),
     "lemonSupportedApps": MessageLookupByLibrary.simpleMessage(
       "Supported apps",
     ),

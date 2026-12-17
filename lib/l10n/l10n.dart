@@ -3985,13 +3985,44 @@ class AppLocalizations {
   }
 
   /// `Proxy connection`
-  String get lemonProxyConnection => Intl.message(
-    'Proxy connection', name: 'lemonProxyConnection', args: [],
-  );
+  String get lemonProxyConnection {
+    return Intl.message(
+      'Proxy connection',
+      name: 'lemonProxyConnection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected`
+  String get lemonProxyConnected {
+    return Intl.message(
+      'Connected',
+      name: 'lemonProxyConnected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disconnected`
+  String get lemonProxyDisconnected {
+    return Intl.message(
+      'Disconnected',
+      name: 'lemonProxyDisconnected',
+      desc: '',
+      args: [],
+    );
+  }
 
   /// `Plan usage`
-  String get lemonPlanUsage =>
-    Intl.message('Plan usage', name: 'lemonPlanUsage', args: []);
+  String get lemonPlanUsage {
+    return Intl.message(
+      'Plan usage',
+      name: 'lemonPlanUsage',
+      desc: '',
+      args: [],
+    );
+  }
 
   /// `Subscription overrides`
   String get lemonSubscriptionRules {

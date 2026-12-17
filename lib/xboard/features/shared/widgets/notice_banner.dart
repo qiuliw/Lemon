@@ -156,7 +156,7 @@ class _NoticeBannerState extends ConsumerState<NoticeBanner>
 
     return Container(
       height: 40,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       decoration: BoxDecoration(
         color: isDark
             ? Theme.of(context).colorScheme.surfaceContainerHighest

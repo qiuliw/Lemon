@@ -6,15 +6,14 @@ import 'package:fl_clash/models/models.dart' as fl_models;
 import 'package:fl_clash/xboard/domain/domain.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/subscription/providers/xboard_subscription_provider.dart';
-import 'package:fl_clash/xboard/ui/ink_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:prism_ui/card.dart' as prism;
 import 'package:prism_ui/common_button.dart' as prism;
 
 import '../services/subscription_status_service.dart';
+import 'home_summary_card.dart';
 
 class SubscriptionUsageCard extends ConsumerWidget {
   const SubscriptionUsageCard({
@@ -41,29 +40,17 @@ class SubscriptionUsageCard extends ConsumerWidget {
     if (usage != null &&
         (status.type == SubscriptionStatusType.valid ||
             status.type == SubscriptionStatusType.notLoggedIn)) {
-      return InkCard(
-        padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
-        child: _buildUsage(context, ref, labels, usage, userState.isLoading),
+      return _buildUsageCard(
+        context,
+        labels,
+        usage,
+        refresh: _buildRefreshButton(context, ref, labels, userState.isLoading),
       );
     }
 
-    return prism.Card(
-      radius: 20,
-      padding: const EdgeInsets.all(16),
-      inert: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            labels.lemonCurrentPlan,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 14),
-          _buildStatus(context, ref, labels, status, userState.isLoading),
-        ],
-      ),
+    return HomeSummaryCard(
+      title: labels.lemonCurrentPlan,
+      child: _buildStatus(context, ref, labels, status, userState.isLoading),
     );
   }
 
@@ -97,13 +84,12 @@ class SubscriptionUsageCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildUsage(
+  Widget _buildUsageCard(
     BuildContext context,
-    WidgetRef ref,
     AppLocalizations labels,
-    fl_models.SubscriptionInfo usage,
-    bool loading,
-  ) {
+    fl_models.SubscriptionInfo usage, {
+    required Widget refresh,
+  }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final used = math.max(0, usage.upload + usage.download);
@@ -119,71 +105,59 @@ class SubscriptionUsageCard extends ConsumerWidget {
         ? null
         : math.max(0, expires.difference(DateTime.now()).inDays);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                labels.lemonPlanUsage,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+    return HomeSummaryCard(
+      title: labels.lemonPlanUsage,
+      trailing: refresh,
+      footer: total > 0
+          ? Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                borderRadius: BorderRadius.circular(2),
+                trackGap: 0,
+                stopIndicatorRadius: 0,
+                color: colors.onSurface,
+                backgroundColor: colors.surfaceContainerHighest,
+                semanticsLabel: labels.xboardUsedTraffic,
+                semanticsValue: percentage,
               ),
-            ),
-            _buildRefreshButton(context, ref, labels, loading),
-          ],
-        ),
-        const SizedBox(height: 16),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final stacked = constraints.maxWidth < 245 ||
-                MediaQuery.textScalerOf(context).scale(1) > 1.35;
-            final data = _metric(
-              theme,
-              label: labels.xboardUsedTraffic,
-              value: _formatBytes(context, used),
-              unit: total > 0 ? ' / ${_formatBytes(context, total)}' : null,
-              size: 26,
-            );
-            final time = _metric(
-              theme,
-              label: labels.xboardValidityPeriod,
-              value: days == null ? '—' : '$days ${labels.xboardDays}',
-              size: 20,
-              end: !stacked,
-            );
-            return stacked
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 10,
-                    children: [data, time],
-                  )
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 12,
-                    children: [
-                      Expanded(flex: 2, child: data),
-                      Expanded(child: time)
-                    ],
-                  );
-          },
-        ),
-        if (total > 0) ...[
-          const SizedBox(height: 18),
-          LinearProgressIndicator(
-            value: progress,
-            minHeight: 4,
-            borderRadius: BorderRadius.circular(2),
-            trackGap: 0,
-            stopIndicatorRadius: 0,
-            color: colors.onSurface,
-            backgroundColor: colors.surfaceContainerHighest,
-            semanticsLabel: labels.xboardUsedTraffic,
-            semanticsValue: percentage,
-          ),
-        ],
-      ],
+            )
+          : null,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stacked = constraints.maxWidth < 245 ||
+              MediaQuery.textScalerOf(context).scale(1) > 1.35;
+          final data = _metric(
+            theme,
+            label: labels.xboardUsedTraffic,
+            value: _formatBytes(context, used),
+            unit: total > 0 ? ' / ${_formatBytes(context, total)}' : null,
+            size: 26,
+          );
+          final time = _metric(
+            theme,
+            label: labels.xboardValidityPeriod,
+            value: days == null ? '—' : '$days ${labels.xboardDays}',
+            size: 20,
+            end: !stacked,
+          );
+          return stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 10,
+                  children: [data, time],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 12,
+                  children: [
+                    Expanded(flex: 2, child: data),
+                    Expanded(child: time)
+                  ],
+                );
+        },
+      ),
     );
   }
 
