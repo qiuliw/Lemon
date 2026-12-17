@@ -41,24 +41,11 @@ jobs:
           retention-days: 1
           overwrite: true
 
-      - name: Wait for the final Apple Silicon installer
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for attempt in {1..60}; do
-            if gh api repos/${{ github.repository }}/actions/runs/50009595043/artifacts --jq '.artifacts[].name' |
-                grep -Fxq mili-2.6.18-macos-arm64-built; then
-              exit 0
-            fi
-            sleep 12
-          done
-          exit 1
-
       - uses: actions/download-artifact@v4
         with:
           name: mili-2.6.18-macos-arm64-built
           path: artifacts
-          run-id: 50009595043
+          run-id: 50010225459
           github-token: ${{ github.token }}
 
       - name: Install both release apps in the runner

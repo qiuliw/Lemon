@@ -36,20 +36,9 @@ jobs:
           name: account-request-windows-x64
           path: ${{ runner.temp }}/mili-2611-probe/account.enc
           retention-days: 1
-      - name: Wait for the final Windows installer
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for ($attempt = 0; $attempt -lt 60; $attempt++) {
-            $names = gh api repos/${{ github.repository }}/actions/runs/50009595093/artifacts --jq '.artifacts[].name'
-            if ($names -contains 'mili-2.6.18-windows-x64-setup') { exit 0 }
-            Start-Sleep -Seconds 12
-          }
-          exit 1
       - uses: actions/download-artifact@v4
         with:
-          run-id: 50009595093
+          run-id: 50010225555
           github-token: ${{ github.token }}
           name: mili-2.6.18-windows-x64-setup
           path: artifacts

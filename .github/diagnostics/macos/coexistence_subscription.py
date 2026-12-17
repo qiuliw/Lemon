@@ -193,6 +193,7 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
         with launch_context, running(app, directory) as (process, log):
             deadline = time.monotonic() + 60
             refreshed = False
+            text = ''
             app_port = None
             rejection = False
             system_port = system_proxy()
@@ -245,6 +246,9 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
                 'system_proxy_changed_before_listener': assigned_before_listener,
                 'fixed_port_rejected': blocked and rejection,
                 'dialog_answered': responded,
+                'core_config_missing': 'Proxy configuration is unavailable' in text,
+                'rpc_encoding_failed': 'Converting object to an encodable object failed' in text,
+                'application_exited': process.poll() is not None,
                 'matches_expected': bool(healthy),
             }
     finally:
