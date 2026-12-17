@@ -55,7 +55,10 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            theme: ThemeData(colorScheme: colors),
+            theme: ThemeData(
+              colorScheme: colors,
+              platform: desktop ? TargetPlatform.macOS : TargetPlatform.android,
+            ),
             localizationsDelegates: const [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
@@ -108,7 +111,8 @@ void main() {
                         height: 68, child: Center(child: Text('订阅覆写'))),
                   ),
                   apps: SupportedAppsCard(desktop: desktop),
-                  clashSettings: desktop ? const ClashSettingsCard() : null,
+                  clashSettings: const ClashSettingsCard(),
+                  pairClashSettings: desktop,
                 ),
               ),
             ),
@@ -225,39 +229,39 @@ void main() {
       expect(titleInset(find.text('套餐用量')), connectionInset);
       expect(titleInset(appsTitle), connectionInset);
       final clashSettings = find.byType(ClashSettingsCard);
+      expect(clashSettings, findsOneWidget);
+      final settingsSurface = find.descendant(
+        of: clashSettings,
+        matching: find.byType(InkCard),
+      );
+      final appsBounds = tester.getRect(appsCard);
+      final settingsBounds = tester.getRect(settingsSurface);
+      expect(settingsBounds.width, appsBounds.width);
+      if (desktop && width == 1024) {
+        expect(settingsBounds.top, appsBounds.top);
+        expect(settingsBounds.bottom, appsBounds.bottom);
+        expect(settingsBounds.left, appsBounds.right + HomeLayout.gap);
+      } else {
+        expect(settingsBounds.top, appsBounds.bottom + HomeLayout.gap);
+      }
+      final lan = find.widgetWithText(SwitchListTile, labels.lemonLanConnection);
+      final launch = find.widgetWithText(SwitchListTile, labels.lemonLaunchAtStartup);
+      await tester.ensureVisible(lan);
+      await tester.tap(lan);
+      await tester.pumpAndSettle();
+      expect(container.read(patchClashConfigProvider).allowLan, isTrue);
       if (desktop) {
-        expect(clashSettings, findsOneWidget);
-        final settings = find.descendant(
-          of: clashSettings,
-          matching: find.byType(InkCard),
-        );
-        final appsBounds = tester.getRect(appsCard);
-        final settingsBounds = tester.getRect(settings);
-        expect(settingsBounds.width, appsBounds.width);
-        if (width == 1024) {
-          expect(settingsBounds.top, appsBounds.top);
-          expect(settingsBounds.bottom, appsBounds.bottom);
-          expect(settingsBounds.left, appsBounds.right + HomeLayout.gap);
-        } else {
-          expect(settingsBounds.top, appsBounds.bottom + HomeLayout.gap);
-        }
-        final lan = find.widgetWithText(SwitchListTile, labels.lemonLanConnection);
-        final launch = find.widgetWithText(SwitchListTile, labels.lemonLaunchAtStartup);
-        await tester.ensureVisible(lan);
-        await tester.tap(lan);
-        await tester.pumpAndSettle();
-        expect(container.read(patchClashConfigProvider).allowLan, isTrue);
         await tester.ensureVisible(launch);
         await tester.tap(launch);
         await tester.pumpAndSettle();
         expect(container.read(appSettingProvider).autoLaunch, isTrue);
-        container.read(activeMixedPortProvider.notifier).state = 7891;
-        await tester.pumpAndSettle();
-        expect(find.descendant(of: clashSettings, matching: find.text('7891')), findsOneWidget);
-        expect(find.descendant(of: clashSettings, matching: find.byType(SvgPicture)), findsNothing);
       } else {
-        expect(clashSettings, findsNothing);
+        expect(launch, findsNothing);
       }
+      container.read(activeMixedPortProvider.notifier).state = 7891;
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: clashSettings, matching: find.text('7891')), findsOneWidget);
+      expect(find.descendant(of: clashSettings, matching: find.byType(SvgPicture)), findsNothing);
       if (width == 390) {
         final lastBadge = find.text('Disney+');
         expect(

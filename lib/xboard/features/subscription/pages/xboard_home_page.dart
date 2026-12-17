@@ -187,7 +187,8 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                           ? null
                           : _buildRulesEntry(context, labels, profile.id),
                       apps: SupportedAppsCard(desktop: desktop),
-                      clashSettings: desktop ? const ClashSettingsCard() : null,
+                      clashSettings: const ClashSettingsCard(),
+                      pairClashSettings: desktop,
                     ),
                   ),
                 ],

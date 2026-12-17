@@ -10,7 +10,8 @@ class HomeLayout extends StatelessWidget {
     required this.tun,
     required this.apps,
     this.overrideEntry,
-    this.clashSettings,
+    required this.clashSettings,
+    this.pairClashSettings = false,
   });
 
   final Widget usage;
@@ -19,7 +20,8 @@ class HomeLayout extends StatelessWidget {
   final Widget tun;
   final Widget apps;
   final Widget? overrideEntry;
-  final Widget? clashSettings;
+  final Widget clashSettings;
+  final bool pairClashSettings;
 
   static const gap = 12.0;
 
@@ -30,7 +32,6 @@ class HomeLayout extends StatelessWidget {
       final wide = constraints.maxWidth >= 690 * scale;
       final showControlPair = constraints.maxWidth >= 270 * scale;
       final overrideEntry = this.overrideEntry;
-      final clashSettings = this.clashSettings;
       final shortcuts = overrideEntry == null
           ? tun
           : showControlPair
@@ -60,11 +61,11 @@ class HomeLayout extends StatelessWidget {
           if (wide)
             _pair(mode, shortcuts, minHeight: 68)
           else ...[mode, shortcuts],
-          if (wide && clashSettings != null)
+          if (wide && pairClashSettings)
             _pair(apps, clashSettings, minHeight: 244)
           else ...[
             apps,
-            if (clashSettings != null) clashSettings,
+            clashSettings,
           ],
         ],
       );
