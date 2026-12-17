@@ -59,14 +59,13 @@ func handleStartListener() bool {
 }
 
 type desktopListenerRequest struct {
-	Port            int  `json:"port"`
-	SuggestFallback bool `json:"suggestFallback"`
+	Port int `json:"port"`
 }
 
 type desktopListenerResult struct {
-	Port          int    `json:"port"`
-	SuggestedPort int    `json:"suggestedPort,omitempty"`
-	Error         string `json:"error,omitempty"`
+	Port      int    `json:"port"`
+	Error     string `json:"error,omitempty"`
+	PortInUse bool   `json:"portInUse,omitempty"`
 }
 
 func handleStartDesktopListener(data string) desktopListenerResult {
@@ -92,20 +91,7 @@ func handleStartDesktopListener(data string) desktopListenerResult {
 		if previous != 0 && listener.ReCreateMixed(previous, tunnel.Tunnel) != nil {
 			previous = 0
 		}
-		result := desktopListenerResult{Port: previous, Error: err.Error()}
-		if request.SuggestFallback && isAddressInUse(err) {
-			for candidate := port + 1; candidate <= port+10 && candidate <= 65535; candidate++ {
-				switch candidate {
-				case general.Port, general.SocksPort, general.RedirPort, general.TProxyPort:
-					continue
-				}
-				if candidate == previous || listener.CanBindMixed(candidate) {
-					result.SuggestedPort = candidate
-					break
-				}
-			}
-		}
-		return result
+		return desktopListenerResult{Port: previous, Error: err.Error(), PortInUse: isAddressInUse(err)}
 	}
 
 	general.MixedPort = port

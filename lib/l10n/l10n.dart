@@ -899,16 +899,12 @@ class AppLocalizations {
     return Intl.message('ProxyPort', name: 'proxyPort', desc: '', args: []);
   }
 
-  String switchOccupiedProxyPort(int occupiedPort, int newPort) {
+  String occupiedProxyPort(int occupiedPort) {
     return Intl.message(
-      'Port $occupiedPort is in use. Switch to $newPort for this session?',
-      name: 'switchOccupiedProxyPort',
-      args: [occupiedPort, newPort],
+      'Port $occupiedPort is in use. Change it in Proxy Port settings.',
+      name: 'occupiedProxyPort',
+      args: [occupiedPort],
     );
-  }
-
-  String get proxyPortSwitch {
-    return Intl.message('Switch', name: 'proxyPortSwitch', args: []);
   }
 
   /// `Set the Clash listening port`

@@ -119,12 +119,10 @@
   "noMoreInfoDesc": "暂无更多信息",
   "profileParseErrorDesc": "配置文件解析错误",
   "proxyPort": "代理端口",
-  "proxyPortSwitch": "更换",
-  "switchOccupiedProxyPort": "端口 {occupiedPort} 已被占用，是否临时更换为 {newPort}？",
-  "@switchOccupiedProxyPort": {
+  "occupiedProxyPort": "端口 {occupiedPort} 已被占用，请在「代理端口」设置中手动更改。",
+  "@occupiedProxyPort": {
     "placeholders": {
-      "occupiedPort": {},
-      "newPort": {}
+      "occupiedPort": {}
     }
   },
   "proxyPortDesc": "设置Clash监听端口",

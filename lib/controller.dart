@@ -99,36 +99,18 @@ class AppController {
   }
 
   Future<bool> _bindMixedPort(int desired) async {
-    var result = await clashCore.startDesktopListener(
-      desired,
-      suggestFallback: desired == defaultMixedPort,
-    );
+    final result = await clashCore.startDesktopListener(desired);
     _requestedMixedPort = desired;
-    final suggestedPort = result['suggestedPort'] as int?;
-    if (suggestedPort != null) {
-      final previousPort = activeMixedPort;
-      if (window != null && !await window!.isVisible) await window!.show();
-      final dialogContext = globalState.navigatorKey.currentContext;
-      if (dialogContext == null || !dialogContext.mounted) return false;
-      commonPrint.log("${appLocalizations.proxyPort} $desired → $suggestedPort");
-      final confirmed = await showProxyPortDialog(
-        dialogContext,
-        title: appLocalizations.proxyPort,
-        message: appLocalizations.switchOccupiedProxyPort(desired, suggestedPort),
-        confirmText: appLocalizations.proxyPortSwitch,
-      );
-      if (confirmed != true || activeMixedPort != previousPort) return false;
-      result = await clashCore.startDesktopListener(suggestedPort);
-    }
-
     final port = result['port'] as int?;
-    if (port == null || result['error'] != null) {
+    final error = result['error'] as String?;
+    if (port == null || error != null) {
       if (activeMixedPort != null && port == 0 && activeMixedPort != 0) {
         _ref.read(activeMixedPortProvider.notifier).state = 0;
       }
-      final message =
-          result['error'] ?? '${appLocalizations.proxyPort} $desired';
-      globalState.showNotifier(message.toString());
+      final message = result['portInUse'] == true
+          ? appLocalizations.occupiedProxyPort(desired)
+          : error ?? '${appLocalizations.proxyPort} $desired';
+      globalState.showNotifier(message);
       return false;
     }
     _ref.read(activeMixedPortProvider.notifier).state = port;

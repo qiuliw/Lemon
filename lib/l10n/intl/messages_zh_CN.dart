@@ -20,8 +20,8 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'zh_CN';
 
-  static String switchPort(occupiedPort, newPort) =>
-      "端口 ${occupiedPort} 已被占用，是否临时更换为 ${newPort}？";
+  static String formatOccupiedProxyPort(occupiedPort) =>
+      "端口 ${occupiedPort} 已被占用，请在「代理端口」设置中手动更改。";
 
   static String m0(rate) => "当前综合佣金返利比例：${rate}%";
 
@@ -441,6 +441,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage("没有配置文件,请先添加配置文件"),
     "nullTip": m7,
     "numberTip": m8,
+    "occupiedProxyPort": formatOccupiedProxyPort,
     "oneColumn": MessageLookupByLibrary.simpleMessage("一列"),
     "onlineSupport": MessageLookupByLibrary.simpleMessage("在线客服"),
     "onlineSupportAddMore": MessageLookupByLibrary.simpleMessage("添加更多"),
@@ -591,8 +592,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyGroup": MessageLookupByLibrary.simpleMessage("代理组"),
     "proxyNameserver": MessageLookupByLibrary.simpleMessage("代理域名服务器"),
     "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage("用于解析代理节点的域名"),
-    "proxyPortSwitch": MessageLookupByLibrary.simpleMessage("更换"),
-    "switchOccupiedProxyPort": switchPort,
     "proxyPort": MessageLookupByLibrary.simpleMessage("代理端口"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage("设置Clash监听端口"),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("代理提供者"),

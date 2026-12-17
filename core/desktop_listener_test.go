@@ -9,7 +9,7 @@ import (
 	"github.com/metacubex/mihomo/listener"
 )
 
-func TestDesktopListenerSuggestsFallbackWithoutStarting(t *testing.T) {
+func TestDesktopListenerRequiresAFreeRequestedPort(t *testing.T) {
 	occupied, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -28,38 +28,37 @@ func TestDesktopListenerSuggestsFallbackWithoutStarting(t *testing.T) {
 		currentConfig = previous
 	}()
 
-	start := func(requestedPort int, suggestFallback bool) desktopListenerResult {
+	start := func(requestedPort int) desktopListenerResult {
 		t.Helper()
-		request, err := json.Marshal(desktopListenerRequest{Port: requestedPort, SuggestFallback: suggestFallback})
+		request, err := json.Marshal(desktopListenerRequest{Port: requestedPort})
 		if err != nil {
 			t.Fatal(err)
 		}
 		return handleStartDesktopListener(string(request))
 	}
 
-	if result := start(port, false); result.Error == "" || result.Port != 0 || result.SuggestedPort != 0 || isRunning {
-		t.Fatalf("occupied fixed port reported success: %+v", result)
+	if result := start(port); !result.PortInUse || result.Error == "" || result.Port != 0 || isRunning || listener.GetPorts().MixedPort != 0 {
+		t.Fatalf("occupied port did not leave the proxy stopped: %+v", result)
 	}
-	suggestion := start(port, true)
-	if suggestion.Error == "" || suggestion.Port != 0 || suggestion.SuggestedPort <= port || isRunning {
-		t.Fatalf("occupied port did not produce an inactive suggestion: %+v", suggestion)
-	}
-	probe, err := net.ListenTCP("tcp4", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: suggestion.SuggestedPort})
+	probe, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
-		t.Fatalf("suggested port was reserved before confirmation: %v", err)
+		t.Fatal(err)
 	}
+	manualPort := probe.Addr().(*net.TCPAddr).Port
 	probe.Close()
 
-	result := start(suggestion.SuggestedPort, false)
-	if result.Error != "" || result.Port != suggestion.SuggestedPort || !isRunning {
-		t.Fatalf("confirmed fallback did not start: %+v", result)
+	if result := start(manualPort); result.Error != "" || result.PortInUse || result.Port != manualPort || !isRunning {
+		t.Fatalf("manually chosen port did not start: %+v", result)
+	}
+	if result := start(port); !result.PortInUse || result.Error == "" || result.Port != manualPort || !isRunning {
+		t.Fatalf("occupied port interrupted the active proxy: %+v", result)
 	}
 	connection, err := net.Dial("tcp4", (&net.TCPAddr{
 		IP:   net.IPv4(127, 0, 0, 1),
-		Port: result.Port,
+		Port: manualPort,
 	}).String())
 	if err != nil {
-		t.Fatalf("fallback is not listening: %v", err)
+		t.Fatalf("manually chosen port is not listening: %v", err)
 	}
 	connection.Close()
 }

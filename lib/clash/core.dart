@@ -202,13 +202,10 @@ class ClashCore {
     return clashInterface.updateExternalProvider(providerName);
   }
 
-  Future<Map> startDesktopListener(int port, {bool suggestFallback = false}) {
+  Future<Map> startDesktopListener(int port) {
     return clashInterface.invoke<Map>(
       method: ActionMethod.startDesktopListener,
-      data: json.encode({
-        'port': port,
-        'suggestFallback': suggestFallback,
-      }),
+      data: json.encode({'port': port}),
     );
   }
 

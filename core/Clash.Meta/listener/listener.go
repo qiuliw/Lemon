@@ -7,7 +7,6 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/metacubex/mihomo/adapter/inbound"
 	C "github.com/metacubex/mihomo/constant"
 	LC "github.com/metacubex/mihomo/listener/config"
 	"github.com/metacubex/mihomo/listener/http"
@@ -438,22 +437,6 @@ func ReCreateTProxy(port int, tunnel C.Tunnel) {
 	}
 
 	log.Infoln("TProxy server listening at: %s", tproxyListener.Address())
-}
-
-// CanBindMixed checks TCP and UDP without starting or replacing a proxy listener.
-func CanBindMixed(port int) bool {
-	addr := genAddr(bindAddress, port, allowLan)
-	tcp, err := inbound.Listen("tcp", addr)
-	if err != nil {
-		return false
-	}
-	defer tcp.Close()
-	udp, err := inbound.ListenPacket("udp", addr)
-	if err != nil {
-		return false
-	}
-	udp.Close()
-	return true
 }
 
 func ReCreateMixed(port int, tunnel C.Tunnel) error {
