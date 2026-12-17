@@ -1,0 +1,56 @@
+name: Capture the published Mili Windows app
+on:
+  push:
+    branches: [qa/mili-2616-windows-screens]
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable account request
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mili-windows-screens'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          $token = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(18)).ToLowerInvariant()
+          $account = @{
+            email = "mili-ci-$env:GITHUB_RUN_ID-x64-$($token.Substring(0, 8))@example.test"
+            password = $token
+          } | ConvertTo-Json -Compress
+          [IO.File]::WriteAllText((Join-Path $root 'account.json'), $account)
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $rsa.ImportFromPem([IO.File]::ReadAllText('.github/diagnostics/release-probe-public.pem'))
+          [IO.File]::WriteAllBytes((Join-Path $root 'account.enc'),
+            $rsa.Encrypt([Text.Encoding]::UTF8.GetBytes($account), [Security.Cryptography.RSAEncryptionPadding]::OaepSHA256))
+          $rsa.Dispose()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-request-x64
+          path: ${{ runner.temp }}/mili-windows-screens/account.enc
+          retention-days: 1
+      - name: Install the current website package
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mili-windows-screens'
+          $status = Invoke-RestMethod 'https://www.wafvpn.com/api/v1/check-update?platform=windows&arch=x64&version=2.6.16'
+          if ($status.latest_version -ne '2.6.16') { throw 'The website release version changed' }
+          $installer = Join-Path $root 'mili-setup.exe'
+          Invoke-WebRequest -Uri $status.download_url -OutFile $installer
+          $expected = 'baf4ea390fed3d1a6865a6f6cf264f555c55c7f063a03dded687c1624561e4dd'
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne $expected) { throw 'The website installer changed' }
+          $bundle = Join-Path $root 'installed'
+          $installed = Start-Process $installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$bundle`"") -Wait -PassThru
+          if ($installed.ExitCode -ne 0) { throw "Installer returned $($installed.ExitCode)" }
+      - name: Capture native application pages
+        shell: powershell
+        run: .github/diagnostics/windows-screens/capture.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mili-windows-native-screens
+          path: screenshots/*.png
+          if-no-files-found: error
+          retention-days: 7
