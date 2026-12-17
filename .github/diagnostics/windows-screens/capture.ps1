@@ -118,13 +118,22 @@ try {
     Write-Preferences
     Start-Client 'login'
     Capture '01-login' 8500
+    Click 675 623
+    Capture '10-registration' 1800
+    Stop-Client
+
+    Write-Preferences
+    Start-Client 'reset-password'
+    Start-Sleep -Milliseconds 7500
+    Click 342 623
+    Capture '11-reset-password' 1800
     Stop-Client
 
     Write-Preferences (Wait-LoginToken)
     Start-Client 'authenticated'
     $end = [DateTime]::UtcNow.AddSeconds(75)
     do {
-        $appLog = Get-Content -Raw -Path $script:log -ErrorAction SilentlyContinue
+        $appLog = Get-Content -Raw -Encoding UTF8 -Path $script:log -ErrorAction SilentlyContinue
         if ($appLog -match '快速认证成功' -and $appLog -match '订阅配置导入成功') { break }
         Start-Sleep -Milliseconds 750
     } while ([DateTime]::UtcNow -lt $end)
@@ -156,7 +165,11 @@ try {
     Click 44 83
     Start-Sleep -Milliseconds 800
 
-    Click 841 376
+    Click 949 475
+    Capture '12-supported-apps'
+    [Windows.Forms.SendKeys]::SendWait('{ESC}')
+    Start-Sleep -Milliseconds 550
+    Click 841 409
     Capture '09-subscription-overrides'
 } finally {
     Stop-Client
