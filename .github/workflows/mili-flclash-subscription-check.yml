@@ -45,7 +45,7 @@ jobs:
         with:
           name: mili-2.6.18-macos-arm64-built
           path: artifacts
-          run-id: 50012625380
+          run-id: 50014991669
           github-token: ${{ github.token }}
 
       - name: Install both release apps in the runner
@@ -76,6 +76,8 @@ jobs:
         if: always()
         with:
           name: macos-subscription-check
-          path: ${{ runner.temp }}/subscription-check.json
+          path: |
+            ${{ runner.temp }}/subscription-check.json
+            ${{ runner.temp }}/flclash-conflict.png
           if-no-files-found: ignore
           retention-days: 7

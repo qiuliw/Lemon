@@ -212,7 +212,10 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
                 if fallback and notice and not responded:
                     assert system_port == foreign_port and not owns_candidate, 'Proxy changed before the user confirmed'
                     time.sleep(.5)
-                    selection = subprocess.run([picker, str(process.pid), 'cancel' if cancel else 'confirm'])
+                    command = [picker, str(process.pid), 'cancel' if cancel else 'confirm']
+                    if name == 'same_port_flclash_rejects':
+                        command.append(picker.with_name('flclash-conflict.png'))
+                    selection = subprocess.run(command, timeout=12)
                     if selection.returncode == 0:
                         responded = True
                     continue
