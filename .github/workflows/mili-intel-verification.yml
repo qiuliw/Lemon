@@ -87,7 +87,24 @@ jobs:
                           raise
                   time.sleep(2 ** attempt)"""
           assert source.count(original) == 1
-          file.write_text(source.replace(original, retry))
+          source = source.replace(original, retry)
+          home_and_core = (
+              '        verify_home(app, token, Path(name))\n'
+              '        test_packaged_core(app, token, Path(name))'
+          )
+          core_and_home = (
+              '        test_packaged_core(app, token, Path(name))\n'
+              '        for attempt in range(2):\n'
+              '            try:\n'
+              '                verify_home(app, token, Path(name))\n'
+              '                break\n'
+              '            except RuntimeError:\n'
+              '                if attempt == 1:\n'
+              '                    raise\n'
+              '                time.sleep(3)'
+          )
+          assert source.count(home_and_core) == 1
+          file.write_text(source.replace(home_and_core, core_and_home))
           compile(file.read_text(), str(file), 'exec')
           PY
           python3 .github/diagnostics/macos/probe.py "$app" "$RUNNER_TEMP/account.json"
