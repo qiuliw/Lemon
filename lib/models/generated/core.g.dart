@@ -317,6 +317,7 @@ const _$ActionMethodEnumMap = {
   ActionMethod.startLog: 'startLog',
   ActionMethod.stopLog: 'stopLog',
   ActionMethod.startListener: 'startListener',
+  ActionMethod.startDesktopListener: 'startDesktopListener',
   ActionMethod.stopListener: 'stopListener',
   ActionMethod.getCountryCode: 'getCountryCode',
   ActionMethod.getMemory: 'getMemory',
