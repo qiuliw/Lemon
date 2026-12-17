@@ -1,8 +1,50 @@
 import 'dart:math';
 
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+Future<bool?> showProxyPortDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  bool reset = false,
+}) {
+  return showDialog<bool>(
+    context: context,
+    barrierColor: Colors.black26,
+    builder: (dialogContext) {
+      final labels = AppLocalizations.of(dialogContext);
+      final theme = Theme.of(dialogContext);
+      final colors = theme.colorScheme;
+      return AlertDialog(
+        alignment: Alignment.center,
+        backgroundColor: colors.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: colors.outlineVariant),
+        ),
+        scrollable: true,
+        title: Text(title, style: theme.textTheme.titleLarge),
+        content: Text(message),
+        actions: [
+          if (reset)
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(labels.cancel),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(reset ? labels.reset : labels.confirm),
+          ),
+        ],
+      );
+    },
+  );
+}
 
 class CommonDialog extends ConsumerWidget {
   final String title;

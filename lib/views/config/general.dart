@@ -492,10 +492,11 @@ class _PortDialogState extends ConsumerState<_PortDialog> {
   }
 
   _handleReset() async {
-    final res = await globalState.showMessage(
-      message: TextSpan(
-        text: appLocalizations.resetTip,
-      ),
+    final res = await showProxyPortDialog(
+      context,
+      title: appLocalizations.reset,
+      message: appLocalizations.resetTip,
+      reset: true,
     );
     if (res != true) {
       return;

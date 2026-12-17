@@ -114,9 +114,15 @@ class AppController {
     }
     _ref.read(activeMixedPortProvider.notifier).state = port;
     if (port != desired) {
-      final notice = "${appLocalizations.proxyPort} $desired → $port";
-      commonPrint.log(notice);
-      globalState.showNotifier(notice);
+      final title = appLocalizations.proxyPort;
+      final message = "$desired → $port";
+      commonPrint.log("$title $message");
+      final dialogContext = globalState.navigatorKey.currentContext;
+      if (dialogContext != null && dialogContext.mounted) {
+        unawaited(
+          showProxyPortDialog(dialogContext, title: title, message: message),
+        );
+      }
     }
     return true;
   }
