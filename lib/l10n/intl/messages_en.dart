@@ -20,6 +20,9 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
+  static String switchPort(occupiedPort, newPort) =>
+      "Port ${occupiedPort} is in use. Switch to ${newPort} for this session?";
+
   static String m0(rate) => "Current commission rate: ${rate}%";
 
   static String m1(label) =>
@@ -865,6 +868,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Domain for resolving proxy nodes",
     ),
+    "proxyPortSwitch": MessageLookupByLibrary.simpleMessage("Switch"),
+    "switchOccupiedProxyPort": switchPort,
     "proxyPort": MessageLookupByLibrary.simpleMessage("ProxyPort"),
     "proxyPortDesc": MessageLookupByLibrary.simpleMessage(
       "Set the Clash listening port",

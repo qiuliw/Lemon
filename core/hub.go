@@ -59,13 +59,14 @@ func handleStartListener() bool {
 }
 
 type desktopListenerRequest struct {
-	Port          int  `json:"port"`
-	AllowFallback bool `json:"allowFallback"`
+	Port            int  `json:"port"`
+	SuggestFallback bool `json:"suggestFallback"`
 }
 
 type desktopListenerResult struct {
-	Port  int    `json:"port"`
-	Error string `json:"error,omitempty"`
+	Port          int    `json:"port"`
+	SuggestedPort int    `json:"suggestedPort,omitempty"`
+	Error         string `json:"error,omitempty"`
 }
 
 func handleStartDesktopListener(data string) desktopListenerResult {
@@ -86,25 +87,25 @@ func handleStartDesktopListener(data string) desktopListenerResult {
 	listener.SetBindAddress(general.BindAddress)
 	port := request.Port
 	err := listener.ReCreateMixed(port, tunnel.Tunnel)
-	if request.AllowFallback && isAddressInUse(err) {
-		for candidate := port + 1; candidate <= port+10 && candidate <= 65535; candidate++ {
-			switch candidate {
-			case general.Port, general.SocksPort, general.RedirPort, general.TProxyPort:
-				continue
-			}
-			port = candidate
-			err = listener.ReCreateMixed(port, tunnel.Tunnel)
-			if !isAddressInUse(err) {
-				break
-			}
-		}
-	}
 	if err != nil {
 		// Preserve a working proxy when editing the port during a session.
 		if previous != 0 && listener.ReCreateMixed(previous, tunnel.Tunnel) != nil {
 			previous = 0
 		}
-		return desktopListenerResult{Port: previous, Error: err.Error()}
+		result := desktopListenerResult{Port: previous, Error: err.Error()}
+		if request.SuggestFallback && isAddressInUse(err) {
+			for candidate := port + 1; candidate <= port+10 && candidate <= 65535; candidate++ {
+				switch candidate {
+				case general.Port, general.SocksPort, general.RedirPort, general.TProxyPort:
+					continue
+				}
+				if candidate == previous || listener.CanBindMixed(candidate) {
+					result.SuggestedPort = candidate
+					break
+				}
+			}
+		}
+		return result
 	}
 
 	general.MixedPort = port

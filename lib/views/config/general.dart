@@ -496,7 +496,7 @@ class _PortDialogState extends ConsumerState<_PortDialog> {
       context,
       title: appLocalizations.reset,
       message: appLocalizations.resetTip,
-      reset: true,
+      confirmText: appLocalizations.reset,
     );
     if (res != true) {
       return;

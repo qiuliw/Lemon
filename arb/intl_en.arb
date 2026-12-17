@@ -115,6 +115,14 @@
   "noMoreInfoDesc": "No more info",
   "profileParseErrorDesc": "profile parse error",
   "proxyPort": "ProxyPort",
+  "proxyPortSwitch": "Switch",
+  "switchOccupiedProxyPort": "Port {occupiedPort} is in use. Switch to {newPort} for this session?",
+  "@switchOccupiedProxyPort": {
+    "placeholders": {
+      "occupiedPort": {},
+      "newPort": {}
+    }
+  },
   "proxyPortDesc": "Set the Clash listening port",
   "port": "Port",
   "logLevel": "LogLevel",

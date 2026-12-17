@@ -9,7 +9,7 @@ Future<bool?> showProxyPortDialog(
   BuildContext context, {
   required String title,
   required String message,
-  bool reset = false,
+  required String confirmText,
 }) {
   return showDialog<bool>(
     context: context,
@@ -18,27 +18,35 @@ Future<bool?> showProxyPortDialog(
       final labels = AppLocalizations.of(dialogContext);
       final theme = Theme.of(dialogContext);
       final colors = theme.colorScheme;
+      final outlineButton = OutlinedButton.styleFrom(
+        foregroundColor: colors.onSurface,
+        side: BorderSide(color: colors.onSurface, width: 1.2),
+        minimumSize: const Size(96, 40),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+      );
       return AlertDialog(
         alignment: Alignment.center,
         backgroundColor: colors.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: colors.outlineVariant),
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: colors.onSurface, width: 1.4),
         ),
         scrollable: true,
         title: Text(title, style: theme.textTheme.titleLarge),
         content: Text(message),
+        actionsAlignment: MainAxisAlignment.center,
         actions: [
-          if (reset)
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(labels.cancel),
-            ),
-          TextButton(
+          OutlinedButton(
+            style: outlineButton,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(labels.cancel),
+          ),
+          OutlinedButton(
+            style: outlineButton,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(reset ? labels.reset : labels.confirm),
+            child: Text(confirmText),
           ),
         ],
       );

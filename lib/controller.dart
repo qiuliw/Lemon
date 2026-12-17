@@ -99,31 +99,39 @@ class AppController {
   }
 
   Future<bool> _bindMixedPort(int desired) async {
-    final result = await clashCore.startDesktopListener(desired);
-    final port = result['port'] as int?;
+    var result = await clashCore.startDesktopListener(
+      desired,
+      suggestFallback: desired == defaultMixedPort,
+    );
     _requestedMixedPort = desired;
+    final suggestedPort = result['suggestedPort'] as int?;
+    if (suggestedPort != null) {
+      final previousPort = activeMixedPort;
+      if (window != null && !await window!.isVisible) await window!.show();
+      final dialogContext = globalState.navigatorKey.currentContext;
+      if (dialogContext == null || !dialogContext.mounted) return false;
+      commonPrint.log("${appLocalizations.proxyPort} $desired → $suggestedPort");
+      final confirmed = await showProxyPortDialog(
+        dialogContext,
+        title: appLocalizations.proxyPort,
+        message: appLocalizations.switchOccupiedProxyPort(desired, suggestedPort),
+        confirmText: appLocalizations.proxyPortSwitch,
+      );
+      if (confirmed != true || activeMixedPort != previousPort) return false;
+      result = await clashCore.startDesktopListener(suggestedPort);
+    }
+
+    final port = result['port'] as int?;
     if (port == null || result['error'] != null) {
       if (activeMixedPort != null && port == 0 && activeMixedPort != 0) {
         _ref.read(activeMixedPortProvider.notifier).state = 0;
       }
       final message =
           result['error'] ?? '${appLocalizations.proxyPort} $desired';
-      commonPrint.log(message.toString());
       globalState.showNotifier(message.toString());
       return false;
     }
     _ref.read(activeMixedPortProvider.notifier).state = port;
-    if (port != desired) {
-      final title = appLocalizations.proxyPort;
-      final message = "$desired → $port";
-      commonPrint.log("$title $message");
-      final dialogContext = globalState.navigatorKey.currentContext;
-      if (dialogContext != null && dialogContext.mounted) {
-        unawaited(
-          showProxyPortDialog(dialogContext, title: title, message: message),
-        );
-      }
-    }
     return true;
   }
 
