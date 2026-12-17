@@ -140,7 +140,7 @@ def install_probe_preferences(workspace, subscription_url, port, start_proxy, pr
         }],
         'appSetting': {
             'disclaimerAccepted': True, 'autoRun': start_proxy, 'locale': 'zh_CN',
-            'autoLaunch': False, 'silentLaunch': True,
+            'autoLaunch': False, 'silentLaunch': False,
         },
         'networkProps': {'systemProxy': True, 'autoSetSystemDns': False},
         'patchClashConfig': {'mixed-port': port, 'tun': {'enable': False}},
@@ -213,7 +213,7 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
                     assert system_port == foreign_port and not owns_candidate, 'Proxy changed before the user confirmed'
                     time.sleep(.5)
                     command = [picker, str(process.pid), 'cancel' if cancel else 'confirm']
-                    if name == 'same_port_flclash_rejects':
+                    if not cancel:
                         command.append(picker.with_name('flclash-conflict.png'))
                     selection = subprocess.run(command, timeout=12)
                     if selection.returncode == 0:
