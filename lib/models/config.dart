@@ -97,11 +97,6 @@ class AppSettingProps with _$AppSettingProps {
   }
 }
 
-extension AppSettingProxyModes on AppSettingProps {
-  List<Mode> get selectableProxyModes =>
-      developerMode ? Mode.values : const [Mode.rule, Mode.direct];
-}
-
 @freezed
 class AccessControl with _$AccessControl {
   const factory AccessControl({

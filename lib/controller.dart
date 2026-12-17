@@ -897,10 +897,18 @@ class AppController {
   }
 
   updateMode() {
-    final modes = _ref.read(appSettingProvider).selectableProxyModes;
-    final current = _ref.read(patchClashConfigProvider).mode;
-    final next = (modes.indexOf(current) + 1) % modes.length;
-    changeMode(modes[next]);
+    _ref.read(patchClashConfigProvider.notifier).updateState(
+      (state) {
+        final index = Mode.values.indexWhere((item) => item == state.mode);
+        if (index == -1) {
+          return null;
+        }
+        final nextIndex = index + 1 > Mode.values.length - 1 ? 0 : index + 1;
+        return state.copyWith(
+          mode: Mode.values[nextIndex],
+        );
+      },
+    );
   }
 
   handleAddOrUpdate(WidgetRef ref, [Rule? rule]) async {

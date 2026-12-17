@@ -72,15 +72,14 @@ class XBoardOutboundMode extends StatelessWidget {
     return Consumer(builder: (context, ref, child) {
       final mode =
           ref.watch(patchClashConfigProvider.select((state) => state.mode));
-      final selectableModes = ref.watch(
-        appSettingProvider.select((state) => state.selectableProxyModes),
-      );
+      final developerMode =
+          ref.watch(appSettingProvider.select((state) => state.developerMode));
       final labels = AppLocalizations.of(context);
       final theme = Theme.of(context);
       final colors = theme.colorScheme;
       final options = {
         Mode.rule: labels.rule,
-        Mode.global: labels.global,
+        if (developerMode) Mode.global: labels.global,
         Mode.direct: labels.direct
       };
       return InkCard(
@@ -99,20 +98,20 @@ class XBoardOutboundMode extends StatelessWidget {
                   ),
                 ),
               ),
-              for (final option in selectableModes)
+              for (final option in options.entries)
                 Expanded(
                   child: Semantics(
-                    selected: mode == option,
+                    selected: mode == option.key,
                     child: TextButton(
                       onPressed: () {
-                        if (mode != option) {
-                          _handleModeChange(ref, option);
+                        if (mode != option.key) {
+                          _handleModeChange(ref, option.key);
                         }
                       },
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, 48),
                         foregroundColor: colors.onSurface,
-                        backgroundColor: mode == option
+                        backgroundColor: mode == option.key
                             ? colors.surfaceContainer
                             : Colors.transparent,
                         shape: RoundedRectangleBorder(
@@ -126,14 +125,14 @@ class XBoardOutboundMode extends StatelessWidget {
                         spacing: 5,
                         children: [
                           Icon(
-                            mode == option
+                            mode == option.key
                                 ? Icons.radio_button_checked
                                 : Icons.radio_button_off,
                             size: 15,
                           ),
                           Flexible(
                             child: Text(
-                              options[option]!,
+                              option.value,
                               style: theme.textTheme.bodyLarge,
                               textAlign: TextAlign.center,
                             ),
