@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import re
 import signal
 import socket
 import struct
@@ -187,6 +188,23 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port, e
                 time.sleep(.3)
             if flclash:
                 assert owns_listener(flclash, ORIGINAL_PORT), 'FlClash lost its original port during the check'
+            errors = sorted(set(re.findall(r'DioException \[([^\]\r\n]+)\]', after_request)))
+            failure_details = {
+                'connection_refused': 'Connection refused' in after_request,
+                'failed_dns_lookup': 'Failed host lookup' in after_request or 'no such host' in after_request,
+                'handshake_error': 'HandshakeException' in after_request,
+                'bind_error': 'address already in use' in text,
+                'timed_out': 'timed out' in after_request.lower(),
+            }
+            witness = None
+            if start_proxy:
+                inspected = subprocess.run(
+                    ['curl','--noproxy','','--proxy',f'http://127.0.0.1:{port}',
+                     '--connect-timeout','4','--max-time','8','--silent','--output','/dev/null',
+                     '--write-out','%{http_code}','--user-agent','FlClash/2.6.16',url],
+                    capture_output=True, text=True,
+                )
+                witness = {'exit_code':inspected.returncode,'HTTP':inspected.stdout}
             result = {
                 'case': name,
                 'Mili_core_started': start_proxy,
@@ -196,11 +214,14 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port, e
                 'subscription_refreshed': observed_refresh,
                 'request_error_observed': saw_error,
                 'application_exit_code': process.poll(),
+                'Mili_port_listening': listening(port),
+                'request_error_types': errors,
+                'failure_details': failure_details,
+                'same_port_curl': witness,
             }
             # Report only the booleans. Logs can contain the disposable subscription URL.
             print(json.dumps(result), flush=True)
-            assert saw_route and observed_refresh == expect_refresh
-            assert expect_refresh or saw_error
+            result['matches_expected'] = saw_route and observed_refresh == expect_refresh and (expect_refresh or saw_error)
             return result
     finally:
         subprocess.run(['/usr/bin/defaults','delete',DOMAIN],
@@ -226,11 +247,13 @@ def main():
                                         start_proxy=False, port=ORIGINAL_PORT, expect_refresh=True, flclash=other_pid))
                 results.append(scenario(app, workspace, 'same_port_flclash_rejects', 3, subscription,
                                         start_proxy=True, port=ORIGINAL_PORT, expect_refresh=False, flclash=other_pid))
-                results.append(scenario(app, workspace, 'different_ports_flclash_rejects', 4, subscription,
-                                        start_proxy=True, port=OTHER_PORT, expect_refresh=True, flclash=other_pid))
             with flclash_listener(other, workspace / 'flclash-allows', 'DIRECT') as other_pid:
-                results.append(scenario(app, workspace, 'same_port_flclash_allows', 5, subscription,
+                results.append(scenario(app, workspace, 'same_port_flclash_allows', 4, subscription,
                                         start_proxy=True, port=ORIGINAL_PORT, expect_refresh=True, flclash=other_pid))
+            with flclash_listener(other, workspace / 'flclash-reject-recheck', 'REJECT') as other_pid:
+                results.append(scenario(app, workspace, 'different_ports_flclash_rejects', 5, subscription,
+                                        start_proxy=True, port=OTHER_PORT, expect_refresh=True, flclash=other_pid))
+            assert all(row['matches_expected'] for row in results), 'One or more scenarios differed'
     finally:
         account_path.unlink(missing_ok=True)
         report.write_text(json.dumps(results, indent=2))
