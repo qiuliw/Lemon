@@ -1,0 +1,80 @@
+name: Test Mili subscription with FlClash installed and running
+
+on:
+  push:
+    branches: [verification/mili-flclash-subscribe-d933315]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  apple-silicon:
+    runs-on: macos-15
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create a disposable subscription account request
+        run: |
+          umask 077
+          python3 - <<'PY'
+          import json, os, secrets
+          from pathlib import Path
+
+          password = secrets.token_hex(18)
+          run_id = os.environ['GITHUB_RUN_ID']
+          account = {
+              'email': f'mili-ci-{run_id}-arm64-{password[:8]}@example.test',
+              'password': password,
+          }
+          (Path(os.environ['RUNNER_TEMP']) / 'account.json').write_text(json.dumps(account))
+          PY
+          openssl pkeyutl -encrypt -pubin -inkey .github/diagnostics/release-probe-public.pem \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+            -in "$RUNNER_TEMP/account.json" -out "$RUNNER_TEMP/account.enc"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-request-macos-arm64
+          path: ${{ runner.temp }}/account.enc
+          retention-days: 1
+          overwrite: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mili-2.6.16-macos-arm64-verified
+          path: artifacts
+          run-id: 49971519901
+          github-token: ${{ github.token }}
+
+      - name: Install both release apps in the runner
+        run: |
+          test "$(uname -m)" = arm64
+          image=artifacts/mili-2.6.16-macos-arm64.dmg
+          printf '%s  %s\n' 2594f2a02de6fad520c7e610d5958bfd1867370d5d999ae72446c3316d64827e "$image" | shasum -a 256 -c -
+          other="$RUNNER_TEMP/FlClash.dmg"
+          curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 120 \
+            'https://github.com/concord-net/FlClash/releases/download/v0.9.5/FlClash-0.9.5-macos-arm64.dmg' -o "$other"
+          printf '%s  %s\n' 0a350209c2a1ef8d181a3d0dd563ae8f86aece161f5a4e8554683caf5020bd82 "$other" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/Applications" "$RUNNER_TEMP/image-mili" "$RUNNER_TEMP/image-flclash"
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/image-mili" "$image"
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/image-flclash" "$other"
+          trap 'hdiutil detach "$RUNNER_TEMP/image-flclash"; hdiutil detach "$RUNNER_TEMP/image-mili"' EXIT
+          ditto "$RUNNER_TEMP/image-mili/米粒AI加速器.app" "$RUNNER_TEMP/Applications/Mili.app"
+          ditto "$RUNNER_TEMP/image-flclash/FlClash.app" "$RUNNER_TEMP/Applications/FlClash.app"
+          test "$(plutil -extract CFBundleVersion raw "$RUNNER_TEMP/Applications/Mili.app/Contents/Info.plist")" = 2026121711
+          test "$(plutil -extract CFBundleShortVersionString raw "$RUNNER_TEMP/Applications/FlClash.app/Contents/Info.plist")" = 0.9.5
+
+      - name: Compare production subscription downloads on both clients
+        run: |
+          python3 -u .github/diagnostics/macos/coexistence_subscription.py \
+            "$RUNNER_TEMP/Applications" "$RUNNER_TEMP/account.json" "$RUNNER_TEMP/subscription-check.json"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-subscription-check
+          path: ${{ runner.temp }}/subscription-check.json
+          if-no-files-found: ignore
+          retention-days: 7
