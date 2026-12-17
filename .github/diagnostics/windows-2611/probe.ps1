@@ -281,7 +281,7 @@ function Prepare-AuthenticatedProfile {
     $script:prefsPath = Join-Path $folder 'shared_preferences.json'
     $config = @{
         patchClashConfig = @{ 'mixed-port' = 7890; tun = @{ enable = $false } }
-        appSetting = @{ disclaimerAccepted = $true; autoLaunch = $false; autoRun = $false }
+        appSetting = @{ locale = 'zh_CN'; disclaimerAccepted = $true; autoLaunch = $false; autoRun = $false }
         networkProps = @{ systemProxy = $true; autoSetSystemDns = $false }
         hotKeyActions = @(@{ action = 'start'; key = 0x00070041; modifiers = @('control','alt') })
         themeProps = @{}
@@ -294,40 +294,56 @@ function Prepare-AuthenticatedProfile {
     Write-Evidence 'Authenticated to the production panel and prepared a Windows profile with an existing valid shared subscription'
 }
 
-function Assert-NodeTraffic([string]$Scenario) {
-    $target = '127.0.0.1:7890'
-    [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
-    [ProbeInput]::StartProxyShortcut()
-    $deadline = [DateTime]::UtcNow.AddSeconds(14)
-    do {
-        $settings = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-        if ($settings.ProxyEnable -eq 1 -and $settings.ProxyServer -eq $target) { break }
+function Assert-FallbackAndCapture {
+    $foreign = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 7890
+    $foreign.Start()
+    try {
+        [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
+        [ProbeInput]::StartProxyShortcut()
+        $deadline = [DateTime]::UtcNow.AddSeconds(20)
+        $arrow = [regex]::Escape([string][char]0x2192)
+        $matched = $null
+        do {
+            $log = Read-SharedText (Join-Path $root 'clean-stdout.log')
+            $matched = [regex]::Match($log, "7890 $arrow (\d+)")
+            if ($matched.Success) { break }
+            Start-Sleep -Milliseconds 200
+        } while ([DateTime]::UtcNow -lt $deadline)
+        if (-not $matched.Success) { throw 'The occupied port did not trigger the fallback dialog' }
+        $port = [int]$matched.Groups[1].Value
+        if ($port -le 7890 -or $port -gt 7900) { throw 'Fallback port is outside the expected range' }
         Start-Sleep -Milliseconds 500
-    } while ([DateTime]::UtcNow -lt $deadline)
-    if ($settings.ProxyEnable -ne 1 -or $settings.ProxyServer -ne $target) {
-        throw "$Scenario did not put the original Windows system proxy on $target"
-    }
-    $listenPorts = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-        Where-Object { $_.OwningProcess -in @(Core-Processes).Id } |
-        Select-Object -ExpandProperty LocalPort -Unique)
-    if ($listenPorts -notcontains 7890) { throw "$Scenario Mili core does not own the expected listener" }
-    Write-Evidence "$Scenario Windows system proxy and Mili core agree on $target"
-
-    $url = 'https://www.cloudflare.com/cdn-cgi/trace'
-    $direct = & curl.exe -fsS --noproxy '*' --max-time 15 --retry 2 $url
-    if ($LASTEXITCODE -ne 0) { throw 'Could not measure the runner egress' }
-    $directIp = ($direct | Where-Object { $_ -match '^ip=' } | Select-Object -First 1)
-    if (-not $directIp) { throw 'The egress endpoint did not return a runner IP' }
-    for ($attempt = 1; $attempt -le 6; $attempt++) {
-        $proxied = & curl.exe -fs --proxy "http://$($settings.ProxyServer)" --max-time 12 $url 2>$null
-        $proxyIp = ($proxied | Where-Object { $_ -match '^ip=' } | Select-Object -First 1)
-        if ($proxyIp -and $proxyIp -ne $directIp) {
-            Write-Evidence "$Scenario HTTPS through the installed app reached Cloudflare with a distinct node egress"
-            return
+        $app.Refresh()
+        $window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+        $bounds = $window.Current.BoundingRectangle
+        $width, $height = [int]$bounds.Width, [int]$bounds.Height
+        $image = New-Object Drawing.Bitmap($width, $height)
+        $graphics = [Drawing.Graphics]::FromImage($image)
+        try {
+            $graphics.CopyFromScreen([int]$bounds.X, [int]$bounds.Y, 0, 0, $image.Size)
+            $image.Save((Join-Path $evidence 'centered-port-dialog.png'), [Drawing.Imaging.ImageFormat]::Png)
+        } finally {
+            $graphics.Dispose()
+            $image.Dispose()
         }
-        Start-Sleep -Seconds 3
+
+        $target = "127.0.0.1:${port}"
+        $deadline = [DateTime]::UtcNow.AddSeconds(14)
+        do {
+            $settings = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+            if ($settings.ProxyEnable -eq 1 -and $settings.ProxyServer -eq $target) { break }
+            Start-Sleep -Milliseconds 350
+        } while ([DateTime]::UtcNow -lt $deadline)
+        $listeners = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+            Where-Object { $_.OwningProcess -in @(Core-Processes).Id }
+        if ($settings.ProxyEnable -ne 1 -or $settings.ProxyServer -ne $target -or
+            $port -notin $listeners.LocalPort -or 7890 -in $listeners.LocalPort -or -not $foreign.Server.IsBound) {
+            throw 'The system proxy and the fallback listener do not agree'
+        }
+        Write-Evidence "The installed app displayed the centered port dialog and switched the system proxy to $target."
+    } finally {
+        $foreign.Stop()
     }
-    throw 'The installed app did not carry HTTPS over a production node'
 }
 
 function Await-AuthenticatedHome([string]$Scenario) {
@@ -338,7 +354,7 @@ function Await-AuthenticatedHome([string]$Scenario) {
         $app.Refresh()
         if ($app.HasExited) { throw "$Scenario app exited while waiting for the homepage" }
         if ($app.MainWindowHandle -ne 0 -and -not $windowRaised) {
-            [ProbeInput]::SetWindowPos($app.MainWindowHandle, [IntPtr](-1), 20, 30, 825, 700, 64) | Out-Null
+            [ProbeInput]::SetWindowPos($app.MainWindowHandle, [IntPtr](-1), 10, 12, 1004, 715, 64) | Out-Null
             [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
             $windowRaised = $true
         }
@@ -383,24 +399,7 @@ try {
     Prepare-AuthenticatedProfile
     Start-Mili 'clean'
     Await-AuthenticatedHome 'clean'
-    Assert-NodeTraffic 'clean'
-
-    Stop-Mili
-    Start-Sleep -Seconds 2
-    $existing = Get-CimInstance Win32_Service -Filter "Name='$serviceName'"
-    $helperPath = Join-Path $bundle 'MiliHelperService.exe'
-    if ($existing) {
-        if ($existing.PathName.Trim('"') -ne $helperPath) {
-            throw 'Existing helper belongs to another install'
-        }
-    } else {
-        New-Service -Name $serviceName -BinaryPathName ('"{0}"' -f $helperPath) -StartupType Manual | Out-Null
-    }
-    $serviceCreated = $true
-    if ((Get-Service $serviceName).Status -ne 'Running') { Start-Service $serviceName }
-    Start-Mili 'with-helper'
-    Await-AuthenticatedHome 'with-helper'
-    Assert-NodeTraffic 'with-helper'
+    Assert-FallbackAndCapture
 } finally {
     Stop-Mili
     if ($legacyHelper) { $legacyHelper.Stop() }
