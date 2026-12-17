@@ -18,35 +18,57 @@ Future<bool?> showProxyPortDialog(
       final labels = AppLocalizations.of(dialogContext);
       final theme = Theme.of(dialogContext);
       final colors = theme.colorScheme;
-      final outlineButton = OutlinedButton.styleFrom(
+      final border = BorderSide(color: colors.onSurface, width: 1.3);
+      final buttonStyle = TextButton.styleFrom(
         foregroundColor: colors.onSurface,
-        side: BorderSide(color: colors.onSurface, width: 1.2),
-        minimumSize: const Size(96, 40),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+        minimumSize: const Size(0, 48),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: const RoundedRectangleBorder(),
       );
       return AlertDialog(
         alignment: Alignment.center,
         backgroundColor: colors.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: colors.onSurface, width: 1.4),
+          side: border,
         ),
         scrollable: true,
         title: Text(title, style: theme.textTheme.titleLarge),
         content: Text(message),
-        actionsAlignment: MainAxisAlignment.center,
+        actionsPadding: EdgeInsets.zero,
         actions: [
-          OutlinedButton(
-            style: outlineButton,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(labels.cancel),
-          ),
-          OutlinedButton(
-            style: outlineButton,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(confirmText),
+          SizedBox(
+            width: 360,
+            child: DecoratedBox(
+              decoration: BoxDecoration(border: Border(top: border)),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        style: buttonStyle,
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        child: Text(labels.cancel),
+                      ),
+                    ),
+                    Expanded(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(border: Border(left: border)),
+                        child: TextButton(
+                          style: buttonStyle,
+                          onPressed: () => Navigator.of(dialogContext).pop(true),
+                          child: Text(confirmText),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       );
