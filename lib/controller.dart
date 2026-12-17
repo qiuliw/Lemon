@@ -402,14 +402,13 @@ class AppController {
   }
 
   Future applyProfile({bool silence = false}) async {
+    final scaffold = globalState.homeScaffoldKey.currentState;
     if (silence) {
       await _applyProfile();
+    } else if (scaffold != null && scaffold.mounted) {
+      await scaffold.loadingRun(_applyProfile);
     } else {
-      final commonScaffoldState = globalState.homeScaffoldKey.currentState;
-      if (commonScaffoldState?.mounted != true) return;
-      await commonScaffoldState?.loadingRun(() async {
-        await _applyProfile();
-      });
+      await globalState.safeRun(_applyProfile);
     }
     addCheckIpNumDebounce();
   }
