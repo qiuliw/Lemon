@@ -45,7 +45,7 @@ jobs:
         with:
           name: mili-2.6.18-macos-arm64-built
           path: artifacts
-          run-id: 50002847782
+          run-id: 50004315043
           github-token: ${{ github.token }}
 
       - name: Install both release apps in the runner
