@@ -151,15 +151,12 @@ class TestUrlItem extends ConsumerWidget {
   }
 }
 
+Future<void> showPortSettings() async {
+  await globalState.showCommonDialog(child: const _PortDialog());
+}
+
 class PortItem extends ConsumerWidget {
   const PortItem({super.key});
-
-  handleShowPortDialog() async {
-    await globalState.showCommonDialog(
-      child: _PortDialog(),
-    );
-    // inputDelegate.onChanged(value);
-  }
 
   @override
   Widget build(BuildContext context, ref) {
@@ -169,9 +166,7 @@ class PortItem extends ConsumerWidget {
       leading: const Icon(Icons.adjust_outlined),
       title: Text(appLocalizations.port),
       subtitle: Text("$mixedPort"),
-      onTap: () {
-        handleShowPortDialog();
-      },
+      onTap: showPortSettings,
       // delegate: InputDelegate(
       //   title: appLocalizations.port,
       //   value: "$mixedPort",

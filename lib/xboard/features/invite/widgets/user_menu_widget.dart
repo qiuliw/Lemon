@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/views/config/general.dart' show showPortSettings;
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:fl_clash/xboard/features/invite/dialogs/theme_dialog.dart';
 import 'package:fl_clash/xboard/features/invite/dialogs/logout_dialog.dart';
@@ -22,6 +23,8 @@ class UserMenuWidget extends ConsumerWidget {
           context.pushNamed('real_name');
         } else if (value == 'theme') {
           _showThemeDialog(context);
+        } else if (value == 'proxy_port') {
+          showPortSettings();
         } else if (value == 'about') {
           context.pushNamed('about');
         } else if (value == 'logout') {
@@ -47,6 +50,16 @@ class UserMenuWidget extends ConsumerWidget {
               const Icon(Icons.brightness_6),
               const SizedBox(width: 8),
               Text(appLocalizations.switchTheme),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'proxy_port',
+          child: Row(
+            children: [
+              const Icon(Icons.adjust_outlined),
+              const SizedBox(width: 8),
+              Text(appLocalizations.proxyPort),
             ],
           ),
         ),
