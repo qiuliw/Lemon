@@ -254,6 +254,7 @@ void main() {
         container.read(activeMixedPortProvider.notifier).state = 7891;
         await tester.pumpAndSettle();
         expect(find.descendant(of: clashSettings, matching: find.text('7891')), findsOneWidget);
+        expect(find.descendant(of: clashSettings, matching: find.byType(SvgPicture)), findsNothing);
       } else {
         expect(clashSettings, findsNothing);
       }

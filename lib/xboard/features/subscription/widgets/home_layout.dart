@@ -73,13 +73,17 @@ class HomeLayout extends StatelessWidget {
 
   Widget _pair(Widget first, Widget second, {required double minHeight}) {
     final constraints = BoxConstraints(minHeight: minHeight);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: gap,
+    return Table(
+      defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
+      columnWidths: const {1: FixedColumnWidth(gap)},
       children: [
-        Expanded(child: ConstrainedBox(constraints: constraints, child: first)),
-        Expanded(
-            child: ConstrainedBox(constraints: constraints, child: second)),
+        TableRow(
+          children: [
+            ConstrainedBox(constraints: constraints, child: first),
+            const SizedBox(),
+            ConstrainedBox(constraints: constraints, child: second),
+          ],
+        ),
       ],
     );
   }

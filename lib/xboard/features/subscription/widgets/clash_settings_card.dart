@@ -1,7 +1,6 @@
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/config/general.dart' show showPortSettings;
-import 'package:fl_clash/xboard/ui/lemon_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,19 +47,12 @@ class ClashSettingsCard extends ConsumerWidget {
             minTileHeight: 48,
             title: Text(labels.proxyPort),
             trailing: Container(
-              padding: const EdgeInsetsDirectional.fromSTEB(10, 5, 6, 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 border: Border.all(color: colors.outlineVariant),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 4,
-                children: [
-                  Text('$port'),
-                  const LemonIcon(LemonGlyph.next, size: 14),
-                ],
-              ),
+              child: Text('$port'),
             ),
             onTap: showPortSettings,
           ),
