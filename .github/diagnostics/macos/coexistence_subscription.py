@@ -27,7 +27,7 @@ NETWORK = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 def get_subscription(account):
     login_url = BASE + '/api/v1/passport/auth/login'
-    headers = {'User-Agent': 'FlClash/2.6.16', 'Content-Type': 'application/json'}
+    headers = {'User-Agent': 'FlClash/2.6.18', 'Content-Type': 'application/json'}
     deadline = time.monotonic() + 240
     while time.monotonic() < deadline:
         try:
@@ -41,7 +41,7 @@ def get_subscription(account):
             url = urllib.parse.urljoin(BASE, subscription['subscribe_url'])
             if urllib.parse.urlsplit(url).hostname != 'www.wafvpn.com' or not url.startswith(BASE + '/'):
                 raise SystemExit('Unexpected production subscription host')
-            request = urllib.request.Request(url, headers={'User-Agent': 'FlClash/2.6.16'})
+            request = urllib.request.Request(url, headers={'User-Agent': 'FlClash/2.6.18'})
             with NETWORK.open(request, timeout=15) as response:
                 assert b'proxy-groups:' in response.read(2_000_000)
             print('The disposable production subscription is valid.', flush=True)
@@ -86,10 +86,10 @@ def owns_listener(pid, port):
 
 
 @contextlib.contextmanager
-def flclash_listener(binary, directory, rule):
+def flclash_listener(binary, directory, rule, port=ORIGINAL_PORT):
     directory.mkdir()
     config = {
-        'mixed-port': ORIGINAL_PORT, 'allow-lan': False,
+        'mixed-port': port, 'allow-lan': False,
         'bind-address': '127.0.0.1', 'mode': 'rule',
         'tun': {'enable': False}, 'dns': {'enable': False},
         'rules': [f'MATCH,{rule}'],
@@ -120,7 +120,7 @@ def flclash_listener(binary, directory, rule):
                 assert call('core.initialized') is True
                 call('config.setup', {'selected-map':{}})
                 call('listener.start')
-                assert listening(ORIGINAL_PORT) and owns_listener(process.pid, ORIGINAL_PORT)
+                assert listening(port) and owns_listener(process.pid, port)
                 yield process.pid
 
 
@@ -142,7 +142,7 @@ def install_probe_preferences(workspace, subscription_url, port, start_proxy, pr
             'disclaimerAccepted': True, 'autoRun': start_proxy,
             'autoLaunch': False, 'silentLaunch': True,
         },
-        'networkProps': {'systemProxy': False, 'autoSetSystemDns': False},
+        'networkProps': {'systemProxy': True, 'autoSetSystemDns': False},
         'patchClashConfig': {'mixed-port': port, 'tun': {'enable': False}},
         'themeProps': {},
     }
@@ -152,7 +152,32 @@ def install_probe_preferences(workspace, subscription_url, port, start_proxy, pr
     return profile, seed
 
 
-def scenario(app, workspace, name, number, subscription, *, start_proxy, port, expect_refresh, flclash=None):
+def system_proxy():
+    output = subprocess.check_output(['/usr/sbin/scutil', '--proxy'], text=True)
+    settings = dict(re.findall(r'^  (\w+) : (.+)$', output, re.M))
+    if settings.get('HTTPEnable') == '1' and settings.get('HTTPProxy') == '127.0.0.1':
+        return int(settings['HTTPPort'])
+    return None
+
+
+@contextlib.contextmanager
+def runner_system_proxy(port):
+    command = ['sudo', '-n', '/usr/sbin/networksetup']
+    devices = subprocess.check_output(command[2:] + ['-listallnetworkservices'], text=True)
+    devices = [name for name in devices.splitlines()[1:] if name and not name.startswith('*')]
+    try:
+        for name in devices:
+            subprocess.run(command + ['-setwebproxy', name, '127.0.0.1', str(port)], check=True)
+        assert system_proxy() == port, 'The runner did not select the simulated FlClash system proxy'
+        yield
+    finally:
+        for name in devices:
+            for kind in ('webproxy', 'securewebproxy', 'socksfirewallproxy'):
+                subprocess.run(command + [f'-set{kind}state', name, 'off'], check=True)
+
+
+def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
+             flclash=None, foreign_port=ORIGINAL_PORT, fallback=False, blocked=False):
     directory = workspace / name
     directory.mkdir()
     parsed = urllib.parse.urlsplit(subscription)
@@ -162,67 +187,54 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port, e
         directory, url, port, start_proxy, str(1990000000000 + number),
     )
 
+    launch_context = runner_system_proxy(foreign_port) if flclash else contextlib.nullcontext()
     try:
-        with running(app, directory) as (process, log):
-            deadline = time.monotonic() + 45
-            route = f'find {url} proxy:{str(start_proxy).lower()}'
-            saw_route = False
-            observed_refresh = False
-            saw_error = False
+        with launch_context, running(app, directory) as (process, log):
+            deadline = time.monotonic() + 60
+            refreshed = False
+            app_port = None
+            rejection = False
+            system_port = system_proxy()
+            assigned_before_listener = False
             while time.monotonic() < deadline and process.poll() is None:
                 text = log.read_text(errors='replace')
-                saw_route = route in text
-                after_request = text.split(route, 1)[-1] if saw_route else ''
-                saw_error = any(
-                    marker in after_request for marker in (
-                        'DioException', 'Connection closed', 'Failed to connect', 'Proxy failed',
-                        'Connection reset',
-                    )
-                )
+                notice = re.search(rf'{port} → (\d+)', text)
+                candidate = int(notice[1]) if notice else port
+                system_port = system_proxy()
+                children = subprocess.run(['pgrep', '-P', str(process.pid)], text=True, capture_output=True)
+                owns_candidate = any(owns_listener(int(pid), candidate) for pid in children.stdout.split())
                 content = profile.read_bytes()
-                observed_refresh = content != original and b'proxy-groups:' in content
-                if expect_refresh and saw_route and observed_refresh:
+                refreshed = content != original and b'proxy-groups:' in content
+                rejection = 'address already in use' in text
+                if start_proxy and not blocked:
+                    app_port = candidate if owns_candidate else None
+                    if system_port == candidate and system_port != foreign_port and not owns_candidate:
+                        assigned_before_listener = True
+                    if refreshed and app_port and system_port == app_port and (not fallback or notice):
+                        break
+                elif refreshed and (not blocked or rejection):
+                    assert not owns_candidate
                     break
-                if not expect_refresh and saw_route and saw_error:
-                    break
-                time.sleep(.3)
+                time.sleep(.35)
+
             if flclash:
-                assert owns_listener(flclash, ORIGINAL_PORT), 'FlClash lost its original port during the check'
-            errors = sorted(set(re.findall(r'DioException \[([^\]\r\n]+)\]', after_request)))
-            failure_details = {
-                'connection_refused': 'Connection refused' in after_request,
-                'failed_dns_lookup': 'Failed host lookup' in after_request or 'no such host' in after_request,
-                'handshake_error': 'HandshakeException' in after_request,
-                'bind_error': 'address already in use' in text,
-                'timed_out': 'timed out' in after_request.lower(),
-            }
-            witness = None
-            if start_proxy:
-                inspected = subprocess.run(
-                    ['curl','--noproxy','','--proxy',f'http://127.0.0.1:{port}',
-                     '--connect-timeout','4','--max-time','8','--silent','--output','/dev/null',
-                     '--write-out','%{http_code}','--user-agent','FlClash/2.6.16',url],
-                    capture_output=True, text=True,
-                )
-                witness = {'exit_code':inspected.returncode,'HTTP':inspected.stdout}
-            result = {
+                assert owns_listener(flclash, foreign_port), 'FlClash lost its original port'
+            intended_system_port = app_port if start_proxy and not blocked else (foreign_port if flclash else None)
+            healthy = refreshed and process.poll() is None and not assigned_before_listener
+            healthy = healthy and system_port == intended_system_port
+            if start_proxy and not blocked:
+                healthy = healthy and app_port is not None and (app_port != port if fallback else app_port == port)
+            if blocked:
+                healthy = healthy and rejection and app_port is None
+            return {
                 'case': name,
-                'Mili_core_started': start_proxy,
-                'Mili_port': port,
-                'FlClash_listening_on_7890': flclash is not None,
-                'subscription_request_observed': saw_route,
-                'subscription_refreshed': observed_refresh,
-                'request_error_observed': saw_error,
-                'application_exit_code': process.poll(),
-                'Mili_port_listening': listening(port),
-                'request_error_types': errors,
-                'failure_details': failure_details,
-                'same_port_curl': witness,
+                'subscription_refreshed': refreshed,
+                'Mili_port': app_port,
+                'system_proxy_port': system_port,
+                'system_proxy_changed_before_listener': assigned_before_listener,
+                'fixed_port_rejected': blocked and rejection,
+                'matches_expected': bool(healthy),
             }
-            # Report only the booleans. Logs can contain the disposable subscription URL.
-            print(json.dumps(result), flush=True)
-            result['matches_expected'] = saw_route and observed_refresh == expect_refresh and (expect_refresh or saw_error)
-            return result
     finally:
         subprocess.run(['/usr/bin/defaults','delete',DOMAIN],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -241,18 +253,20 @@ def main():
         with tempfile.TemporaryDirectory(prefix='mili-subscription-') as directory:
             workspace = Path(directory)
             results.append(scenario(app, workspace, 'installed_only', 1, subscription,
-                                    start_proxy=False, port=ORIGINAL_PORT, expect_refresh=True))
+                                    start_proxy=False, port=ORIGINAL_PORT))
             with flclash_listener(other, workspace / 'flclash-reject', 'REJECT') as other_pid:
                 results.append(scenario(app, workspace, 'flclash_running_mili_stopped', 2, subscription,
-                                        start_proxy=False, port=ORIGINAL_PORT, expect_refresh=True, flclash=other_pid))
+                                        start_proxy=False, port=ORIGINAL_PORT, flclash=other_pid))
                 results.append(scenario(app, workspace, 'same_port_flclash_rejects', 3, subscription,
-                                        start_proxy=True, port=ORIGINAL_PORT, expect_refresh=False, flclash=other_pid))
-            with flclash_listener(other, workspace / 'flclash-allows', 'DIRECT') as other_pid:
-                results.append(scenario(app, workspace, 'same_port_flclash_allows', 4, subscription,
-                                        start_proxy=True, port=ORIGINAL_PORT, expect_refresh=True, flclash=other_pid))
-            with flclash_listener(other, workspace / 'flclash-reject-recheck', 'REJECT') as other_pid:
-                results.append(scenario(app, workspace, 'different_ports_flclash_rejects', 5, subscription,
-                                        start_proxy=True, port=OTHER_PORT, expect_refresh=True, flclash=other_pid))
+                                        start_proxy=True, port=ORIGINAL_PORT, flclash=other_pid, fallback=True))
+                results.append(scenario(app, workspace, 'different_port_flclash_rejects', 4, subscription,
+                                        start_proxy=True, port=OTHER_PORT, flclash=other_pid))
+            with flclash_listener(other, workspace / 'fixed-port-in-use', 'REJECT', OTHER_PORT) as other_pid:
+                results.append(scenario(app, workspace, 'explicit_port_blocked', 5, subscription,
+                                        start_proxy=True, port=OTHER_PORT, flclash=other_pid,
+                                        foreign_port=OTHER_PORT, blocked=True))
+            for result in results:
+                print(json.dumps(result), flush=True)
             assert all(row['matches_expected'] for row in results), 'One or more scenarios differed'
     finally:
         account_path.unlink(missing_ok=True)

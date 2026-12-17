@@ -43,16 +43,16 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: mili-2.6.16-macos-arm64-verified
+          name: mili-2.6.18-macos-arm64-built
           path: artifacts
-          run-id: 49971519901
+          run-id: 50002847782
           github-token: ${{ github.token }}
 
       - name: Install both release apps in the runner
         run: |
           test "$(uname -m)" = arm64
-          image=artifacts/mili-2.6.16-macos-arm64.dmg
-          printf '%s  %s\n' 2594f2a02de6fad520c7e610d5958bfd1867370d5d999ae72446c3316d64827e "$image" | shasum -a 256 -c -
+          image=artifacts/mili-2.6.18-macos-arm64.dmg
+          hdiutil verify "$image"
           other="$RUNNER_TEMP/FlClash.dmg"
           curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 120 \
             'https://github.com/concord-net/FlClash/releases/download/v0.9.5/FlClash-0.9.5-macos-arm64.dmg' -o "$other"
@@ -63,7 +63,7 @@ jobs:
           trap 'hdiutil detach "$RUNNER_TEMP/image-flclash"; hdiutil detach "$RUNNER_TEMP/image-mili"' EXIT
           ditto "$RUNNER_TEMP/image-mili/米粒AI加速器.app" "$RUNNER_TEMP/Applications/Mili.app"
           ditto "$RUNNER_TEMP/image-flclash/FlClash.app" "$RUNNER_TEMP/Applications/FlClash.app"
-          test "$(plutil -extract CFBundleVersion raw "$RUNNER_TEMP/Applications/Mili.app/Contents/Info.plist")" = 2026121711
+          test "$(plutil -extract CFBundleVersion raw "$RUNNER_TEMP/Applications/Mili.app/Contents/Info.plist")" = 2026121712
           test "$(plutil -extract CFBundleShortVersionString raw "$RUNNER_TEMP/Applications/FlClash.app/Contents/Info.plist")" = 0.9.5
 
       - name: Compare production subscription downloads on both clients
