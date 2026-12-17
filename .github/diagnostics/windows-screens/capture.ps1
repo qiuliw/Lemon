@@ -119,7 +119,7 @@ try {
     Start-Client 'login'
     Capture '01-login' 8500
     Click 675 623
-    Capture '10-registration' 1800
+    Capture '10-registration' 12000
     Stop-Client
 
     Write-Preferences
@@ -150,8 +150,8 @@ try {
 
     Click 44 146
     Capture '04-plans' 2700
-    Click 275 185
-    Capture '05-purchase' 1800
+    Click 275 220
+    Capture '05-purchase' 4000
 
     Click 44 210
     Capture '06-support' 2700
