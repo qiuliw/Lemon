@@ -3,6 +3,7 @@ import 'package:fl_clash/xboard/widgets/navigation/desktop_navigation_rail.dart'
 import 'package:fl_clash/xboard/widgets/navigation/mobile_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:prism_ui/liquid_glass.dart';
 
 class AdaptiveShellLayout extends StatelessWidget {
   const AdaptiveShellLayout({super.key, required this.child});
@@ -30,15 +31,23 @@ class AdaptiveShellLayout extends StatelessWidget {
     }
 
     final index = _mobileBranches.indexOf(child.currentIndex);
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: index < 0
-          ? null
-          : MobileNavigationBar(
-              selectedIndex: index,
-              onDestinationSelected: (tab) =>
-                  _selectBranch(_mobileBranches[tab]),
-            ),
+    return LiquidGlassScope(
+      enabled: index >= 0,
+      quality: LiquidGlassQuality.standard,
+      child: LiquidGlassHost(
+        enabled: index >= 0,
+        child: Scaffold(
+          extendBody: true,
+          body: child,
+          bottomNavigationBar: index < 0
+              ? null
+              : MobileNavigationBar(
+                  selectedIndex: index,
+                  onDestinationSelected: (tab) =>
+                      _selectBranch(_mobileBranches[tab]),
+                ),
+        ),
+      ),
     );
   }
 }
