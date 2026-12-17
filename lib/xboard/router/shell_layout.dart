@@ -31,7 +31,6 @@ class AdaptiveShellLayout extends StatelessWidget {
 
     final index = _mobileBranches.indexOf(child.currentIndex);
     return Scaffold(
-      extendBody: true,
       body: child,
       bottomNavigationBar: index < 0
           ? null
