@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/utils.dart';
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/material.dart';
@@ -68,10 +67,7 @@ class Tray {
     );
     menuItems.add(startMenuItem);
     menuItems.add(MenuItem.separator());
-    for (final mode in Mode.values) {
-      if (mode == Mode.global && !globalState.config.appSetting.developerMode) {
-        continue;
-      }
+    for (final mode in globalState.config.appSetting.selectableProxyModes) {
       menuItems.add(
         MenuItem.checkbox(
           label: Intl.message(mode.name),

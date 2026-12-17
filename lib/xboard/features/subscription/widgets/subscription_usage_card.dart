@@ -130,6 +130,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
               MediaQuery.textScalerOf(context).scale(1) > 1.35;
           final data = _metric(
             theme,
+            icon: Icons.cloud_download,
             label: labels.xboardUsedTraffic,
             value: _formatBytes(context, used),
             unit: total > 0 ? ' / ${_formatBytes(context, total)}' : null,
@@ -137,6 +138,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
           );
           final time = _metric(
             theme,
+            icon: Icons.schedule,
             label: labels.xboardValidityPeriod,
             value: days == null ? '—' : '$days ${labels.xboardDays}',
             size: 20,
@@ -163,6 +165,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
 
   Widget _metric(
     ThemeData theme, {
+    required IconData icon,
     required String label,
     required String value,
     required double size,
@@ -176,8 +179,20 @@ class SubscriptionUsageCard extends ConsumerWidget {
           end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       spacing: 4,
       children: [
-        Text(label,
-            style: caption, textAlign: end ? TextAlign.end : TextAlign.start),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 5,
+          children: [
+            Icon(icon, size: 14, color: caption.color),
+            Flexible(
+              child: Text(
+                label,
+                style: caption,
+                textAlign: end ? TextAlign.end : TextAlign.start,
+              ),
+            ),
+          ],
+        ),
         Text.rich(
           TextSpan(
             text: value,

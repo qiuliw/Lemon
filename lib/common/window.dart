@@ -22,11 +22,10 @@ class Window {
     await windowManager.ensureInitialized();
 
     final primaryDisplay = await screenRetriever.getPrimaryDisplay();
-    final screenSize = primaryDisplay.size;
+    final workArea = primaryDisplay.visibleSize ?? primaryDisplay.size;
 
-    // 启动尺寸维持在主屏幕尺寸的 55% 以内。
-    final windowWidth = math.min(props.width, screenSize.width * 0.55);
-    final windowHeight = math.min(props.height, screenSize.height * 0.55);
+    final windowWidth = math.min(props.width, workArea.width);
+    final windowHeight = math.min(props.height, workArea.height);
 
     final windowOptions = WindowOptions(
       title: appDisplayName,

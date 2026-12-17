@@ -108,18 +108,17 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
     final profile = ref.watch(currentProfileProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        toolbarHeight: kToolbarHeight,
-        title: desktop ? Text(labels.xboardHome) : null,
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: desktop ? null : 120,
-        leading: desktop
-            ? null
-            : TextButton.icon(
+      appBar: desktop
+          ? null
+          : AppBar(
+              automaticallyImplyLeading: false,
+              toolbarHeight: kToolbarHeight,
+              backgroundColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              leadingWidth: 120,
+              leading: TextButton.icon(
                 icon: const Icon(Icons.support_agent, size: 20),
                 label: Text(labels.onlineSupport),
                 onPressed: () => context.push('/support'),
@@ -130,25 +129,24 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               ),
-        actions: [
-          if (!desktop)
-            TextButton.icon(
-              icon: const Icon(Icons.card_giftcard, size: 20),
-              label: Text(labels.xboardPlanInfo),
-              onPressed: () => context.push('/plans'),
-              style: TextButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
+              actions: [
+                TextButton.icon(
+                  icon: const Icon(Icons.card_giftcard, size: 20),
+                  label: Text(labels.xboardPlanInfo),
+                  onPressed: () => context.push('/plans'),
+                  style: TextButton.styleFrom(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(end: 8),
+                  child: NoticeBell(),
+                ),
+              ],
             ),
-          const Padding(
-            padding: EdgeInsetsDirectional.only(end: 8),
-            child: NoticeBell(),
-          ),
-        ],
-      ),
       body: SafeArea(
         top: false,
         bottom: desktop,
@@ -163,7 +161,19 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const NoticeBanner(),
+                  if (desktop)
+                    const Row(
+                      children: [
+                        Expanded(child: NoticeBanner()),
+                        Padding(
+                          padding:
+                              EdgeInsetsDirectional.only(end: 16, bottom: 4),
+                          child: NoticeBell(),
+                        ),
+                      ],
+                    )
+                  else
+                    const NoticeBanner(),
                   Padding(
                     padding:
                         EdgeInsets.symmetric(horizontal: desktop ? 24 : 16),
@@ -251,6 +261,8 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                 const BoxConstraints(minHeight: InkCard.controlMinHeight),
             child: Row(
               children: [
+                const Icon(Icons.list_alt_rounded, size: 18),
+                const SizedBox(width: 8),
                 Expanded(
                     child: Text(labels.lemonSubscriptionRules,
                         style: Theme.of(context).textTheme.bodyLarge)),

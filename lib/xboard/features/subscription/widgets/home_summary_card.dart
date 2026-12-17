@@ -8,14 +8,14 @@ class HomeSummaryCard extends StatelessWidget {
     required this.child,
     this.trailing,
     this.footer,
-    this.onHeaderTap,
+    this.onTap,
   });
 
   final String title;
   final Widget child;
   final Widget? trailing;
   final Widget? footer;
-  final VoidCallback? onHeaderTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -45,30 +45,26 @@ class HomeSummaryCard extends StatelessWidget {
         ),
       ),
     );
+    const padding = EdgeInsets.fromLTRB(22, 10, 22, 22);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisAlignment: footer == null
+          ? MainAxisAlignment.start
+          : MainAxisAlignment.spaceBetween,
+      spacing: 4,
+      children: [heading, child, if (footer != null) footer],
+    );
     return InkCard(
-      padding: const EdgeInsets.fromLTRB(22, 10, 22, 22),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: footer == null
-            ? MainAxisAlignment.start
-            : MainAxisAlignment.spaceBetween,
-        spacing: 4,
-        children: [
-          if (onHeaderTap == null)
-            heading
-          else
-            Semantics(
+      padding: onTap == null ? padding : EdgeInsets.zero,
+      child: onTap == null
+          ? content
+          : Semantics(
               button: true,
               child: InkWell(
-                borderRadius: BorderRadius.circular(4),
-                onTap: onHeaderTap,
-                child: heading,
+                onTap: onTap,
+                child: Padding(padding: padding, child: content),
               ),
             ),
-          child,
-          if (footer != null) footer,
-        ],
-      ),
     );
   }
 }

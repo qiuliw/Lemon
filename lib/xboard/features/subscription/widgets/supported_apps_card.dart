@@ -64,7 +64,7 @@ class SupportedAppsCard extends StatelessWidget {
     return HomeSummaryCard(
       title: labels.lemonSupportedApps,
       trailing: const LemonIcon(LemonGlyph.next, size: 16),
-      onHeaderTap: () => _showAll(context),
+      onTap: () => _showAll(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

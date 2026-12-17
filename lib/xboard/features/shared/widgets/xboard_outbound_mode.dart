@@ -72,6 +72,9 @@ class XBoardOutboundMode extends StatelessWidget {
     return Consumer(builder: (context, ref, child) {
       final mode =
           ref.watch(patchClashConfigProvider.select((state) => state.mode));
+      final selectableModes = ref.watch(
+        appSettingProvider.select((state) => state.selectableProxyModes),
+      );
       final labels = AppLocalizations.of(context);
       final theme = Theme.of(context);
       final colors = theme.colorScheme;
@@ -83,25 +86,33 @@ class XBoardOutboundMode extends StatelessWidget {
       return InkCard(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: Semantics(
-          label: labels.xboardProxyMode,
           explicitChildNodes: true,
           child: Row(
             spacing: 4,
             children: [
-              for (final entry in options.entries)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 2),
+                  child: Text(
+                    labels.xboardProxyMode,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+              ),
+              for (final option in selectableModes)
                 Expanded(
                   child: Semantics(
-                    selected: mode == entry.key,
+                    selected: mode == option,
                     child: TextButton(
                       onPressed: () {
-                        if (mode != entry.key) {
-                          _handleModeChange(ref, entry.key);
+                        if (mode != option) {
+                          _handleModeChange(ref, option);
                         }
                       },
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, 48),
                         foregroundColor: colors.onSurface,
-                        backgroundColor: mode == entry.key
+                        backgroundColor: mode == option
                             ? colors.surfaceContainer
                             : Colors.transparent,
                         shape: RoundedRectangleBorder(
@@ -115,14 +126,14 @@ class XBoardOutboundMode extends StatelessWidget {
                         spacing: 5,
                         children: [
                           Icon(
-                            mode == entry.key
+                            mode == option
                                 ? Icons.radio_button_checked
                                 : Icons.radio_button_off,
                             size: 15,
                           ),
                           Flexible(
                             child: Text(
-                              entry.value,
+                              options[option]!,
                               style: theme.textTheme.bodyLarge,
                               textAlign: TextAlign.center,
                             ),

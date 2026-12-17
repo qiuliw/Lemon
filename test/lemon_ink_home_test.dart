@@ -3,6 +3,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/xboard/features/shared/widgets/xboard_outbound_mode.dart';
 import 'package:fl_clash/xboard/features/subscription/widgets/home_layout.dart';
 import 'package:fl_clash/xboard/features/subscription/widgets/home_summary_card.dart';
 import 'package:fl_clash/xboard/features/subscription/widgets/subscription_usage_card.dart';
@@ -33,6 +34,7 @@ void main() {
         ColorScheme.fromSeed(seedColor: Colors.blue, brightness: brightness),
         useDefaultAccent: true,
       );
+      globalState.config = const Config(themeProps: ThemeProps());
       globalState.appState = AppState(
         viewSize: Size(width, 800),
         version: 0,
@@ -86,7 +88,7 @@ void main() {
                       children: [Text('日本'), XBoardConnectButton()],
                     ),
                   ),
-                  mode: const Text('规则  全局  直连'),
+                  mode: const XBoardOutboundMode(),
                   tun: InkCard(
                     key: const ValueKey('tun'),
                     padding: EdgeInsets.zero,
@@ -110,6 +112,33 @@ void main() {
           )));
       await tester.pumpAndSettle();
       final labels = AppLocalizations.current;
+      final mode = find.byType(XBoardOutboundMode);
+      final modeLabel = find.descendant(
+        of: mode,
+        matching: find.text(labels.xboardProxyMode),
+      );
+      expect(modeLabel, findsOneWidget);
+      for (final label in [labels.rule, labels.direct]) {
+        final option = find.descendant(of: mode, matching: find.text(label));
+        expect(tester.getCenter(option).dx,
+            greaterThan(tester.getCenter(modeLabel).dx));
+        expect(tester.getCenter(option).dy,
+            closeTo(tester.getCenter(modeLabel).dy, 0.5));
+      }
+      final globalOption =
+          find.descendant(of: mode, matching: find.text(labels.global));
+      expect(globalOption, findsNothing);
+      final container =
+          ProviderScope.containerOf(tester.element(mode), listen: false);
+      final settings = container.read(appSettingProvider.notifier);
+      settings.updateState((state) => state.copyWith(developerMode: true));
+      await tester.pumpAndSettle();
+      expect(globalOption, findsOneWidget);
+      expect(tester.getCenter(globalOption).dy,
+          closeTo(tester.getCenter(modeLabel).dy, 0.5));
+      settings.updateState((state) => state.copyWith(developerMode: false));
+      await tester.pumpAndSettle();
+      expect(globalOption, findsNothing);
       final connectButton = find.byType(XBoardConnectButton);
       expect(
         find.descendant(
@@ -126,6 +155,10 @@ void main() {
         of: find.byType(SubscriptionUsageCard),
         matching: find.byType(InkCard),
       );
+      for (final icon in [Icons.cloud_download, Icons.schedule]) {
+        expect(find.descendant(of: usageCard, matching: find.byIcon(icon)),
+            findsOneWidget);
+      }
       final progress = find.byType(LinearProgressIndicator);
       expect(
         tester.getBottomLeft(usageCard).dy - tester.getBottomLeft(progress).dy,
@@ -195,8 +228,8 @@ void main() {
               tester.getBottomLeft(lastBadge).dy,
           22,
         );
-        await tester.ensureVisible(appsTitle);
-        await tester.tap(appsTitle);
+        await tester.ensureVisible(lastBadge);
+        await tester.tap(lastBadge);
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsOneWidget);
       }

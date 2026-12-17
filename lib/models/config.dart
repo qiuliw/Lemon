@@ -97,6 +97,11 @@ class AppSettingProps with _$AppSettingProps {
   }
 }
 
+extension AppSettingProxyModes on AppSettingProps {
+  List<Mode> get selectableProxyModes =>
+      developerMode ? Mode.values : const [Mode.rule, Mode.direct];
+}
+
 @freezed
 class AccessControl with _$AccessControl {
   const factory AccessControl({
@@ -124,7 +129,7 @@ extension AccessControlExt on AccessControl {
 class WindowProps with _$WindowProps {
   const factory WindowProps({
     @Default(850) double width,
-    @Default(800) double height,
+    @Default(660) double height,
     double? top,
     double? left,
   }) = _WindowProps;

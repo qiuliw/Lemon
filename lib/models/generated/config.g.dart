@@ -118,7 +118,7 @@ const _$AccessSortTypeEnumMap = {
 _$WindowPropsImpl _$$WindowPropsImplFromJson(Map<String, dynamic> json) =>
     _$WindowPropsImpl(
       width: (json['width'] as num?)?.toDouble() ?? 850,
-      height: (json['height'] as num?)?.toDouble() ?? 800,
+      height: (json['height'] as num?)?.toDouble() ?? 660,
       top: (json['top'] as num?)?.toDouble(),
       left: (json['left'] as num?)?.toDouble(),
     );
