@@ -55,7 +55,13 @@ class ClashSettingsCard extends ConsumerWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: Text('$port'),
+                child: Text(
+                  '$port',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
             onTap: showPortSettings,
