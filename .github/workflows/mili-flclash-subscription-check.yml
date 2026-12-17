@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in {1..60}; do
-            if gh api repos/${{ github.repository }}/actions/runs/50005928276/artifacts --jq '.artifacts[].name' |
+            if gh api repos/${{ github.repository }}/actions/runs/50007859221/artifacts --jq '.artifacts[].name' |
                 grep -Fxq mili-2.6.18-macos-arm64-built; then
               exit 0
             fi
@@ -58,7 +58,7 @@ jobs:
         with:
           name: mili-2.6.18-macos-arm64-built
           path: artifacts
-          run-id: 50005928276
+          run-id: 50007859221
           github-token: ${{ github.token }}
 
       - name: Install both release apps in the runner
@@ -81,8 +81,9 @@ jobs:
 
       - name: Compare production subscription downloads on both clients
         run: |
+          swiftc .github/diagnostics/macos/select_port_dialog.swift -o "$RUNNER_TEMP/select-port-dialog"
           python3 -u .github/diagnostics/macos/coexistence_subscription.py \
-            "$RUNNER_TEMP/Applications" "$RUNNER_TEMP/account.json" "$RUNNER_TEMP/subscription-check.json"
+            "$RUNNER_TEMP/Applications" "$RUNNER_TEMP/account.json" "$RUNNER_TEMP/subscription-check.json" "$RUNNER_TEMP/select-port-dialog"
 
       - uses: actions/upload-artifact@v4
         if: always()

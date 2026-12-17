@@ -139,7 +139,7 @@ def install_probe_preferences(workspace, subscription_url, port, start_proxy, pr
             'autoUpdateDuration': 60000000, 'autoUpdate': True,
         }],
         'appSetting': {
-            'disclaimerAccepted': True, 'autoRun': start_proxy,
+            'disclaimerAccepted': True, 'autoRun': start_proxy, 'locale': 'zh_CN',
             'autoLaunch': False, 'silentLaunch': True,
         },
         'networkProps': {'systemProxy': True, 'autoSetSystemDns': False},
@@ -177,7 +177,8 @@ def runner_system_proxy(port):
 
 
 def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
-             flclash=None, foreign_port=ORIGINAL_PORT, fallback=False, blocked=False):
+             flclash=None, foreign_port=ORIGINAL_PORT, fallback=False, blocked=False,
+             picker=None, cancel=False):
     directory = workspace / name
     directory.mkdir()
     parsed = urllib.parse.urlsplit(subscription)
@@ -196,6 +197,7 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
             rejection = False
             system_port = system_proxy()
             assigned_before_listener = False
+            responded = False
             while time.monotonic() < deadline and process.poll() is None:
                 text = log.read_text(errors='replace')
                 notice = re.search(rf'{port} → (\d+)', text)
@@ -206,24 +208,33 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
                 content = profile.read_bytes()
                 refreshed = content != original and b'proxy-groups:' in content
                 rejection = 'address already in use' in text
-                if start_proxy and not blocked:
+                if fallback and notice and not responded:
+                    assert system_port == foreign_port and not owns_candidate, 'Proxy changed before the user confirmed'
+                    time.sleep(.5)
+                    selection = subprocess.run([picker, str(process.pid), 'cancel' if cancel else 'confirm'])
+                    if selection.returncode == 0:
+                        responded = True
+                    continue
+                if start_proxy and not blocked and not cancel:
                     app_port = candidate if owns_candidate else None
                     if system_port == candidate and system_port != foreign_port and not owns_candidate:
                         assigned_before_listener = True
                     if refreshed and app_port and system_port == app_port and (not fallback or notice):
                         break
-                elif refreshed and (not blocked or rejection):
+                elif refreshed and (not blocked or rejection) and (not cancel or responded):
                     assert not owns_candidate
                     break
                 time.sleep(.35)
 
             if flclash:
                 assert owns_listener(flclash, foreign_port), 'FlClash lost its original port'
-            intended_system_port = app_port if start_proxy and not blocked else (foreign_port if flclash else None)
+            intended_system_port = app_port if start_proxy and not blocked and not cancel else (foreign_port if flclash else None)
             healthy = refreshed and process.poll() is None and not assigned_before_listener
             healthy = healthy and system_port == intended_system_port
-            if start_proxy and not blocked:
+            if start_proxy and not blocked and not cancel:
                 healthy = healthy and app_port is not None and (app_port != port if fallback else app_port == port)
+            if fallback:
+                healthy = healthy and responded
             if blocked:
                 healthy = healthy and rejection and app_port is None
             return {
@@ -233,6 +244,7 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
                 'system_proxy_port': system_port,
                 'system_proxy_changed_before_listener': assigned_before_listener,
                 'fixed_port_rejected': blocked and rejection,
+                'dialog_answered': responded,
                 'matches_expected': bool(healthy),
             }
     finally:
@@ -242,7 +254,7 @@ def scenario(app, workspace, name, number, subscription, *, start_proxy, port,
 
 
 def main():
-    apps, account_path, report = map(Path, sys.argv[1:])
+    apps, account_path, report, picker = map(Path, sys.argv[1:])
     app = apps / 'Mili.app/Contents/MacOS/Mili'
     other = apps / 'FlClash.app/Contents/MacOS/FlClashCore'
     assert app.is_file() and other.is_file()
@@ -258,7 +270,10 @@ def main():
                 results.append(scenario(app, workspace, 'flclash_running_mili_stopped', 2, subscription,
                                         start_proxy=False, port=ORIGINAL_PORT, flclash=other_pid))
                 results.append(scenario(app, workspace, 'same_port_flclash_rejects', 3, subscription,
-                                        start_proxy=True, port=ORIGINAL_PORT, flclash=other_pid, fallback=True))
+                                        start_proxy=True, port=ORIGINAL_PORT, flclash=other_pid, fallback=True, picker=picker))
+                results.append(scenario(app, workspace, 'same_port_declined', 6, subscription,
+                                        start_proxy=True, port=ORIGINAL_PORT, flclash=other_pid,
+                                        fallback=True, picker=picker, cancel=True))
                 results.append(scenario(app, workspace, 'different_port_flclash_rejects', 4, subscription,
                                         start_proxy=True, port=OTHER_PORT, flclash=other_pid))
             with flclash_listener(other, workspace / 'fixed-port-in-use', 'REJECT', OTHER_PORT) as other_pid:

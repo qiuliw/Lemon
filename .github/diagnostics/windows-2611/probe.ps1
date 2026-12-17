@@ -298,6 +298,8 @@ function Assert-FallbackAndCapture {
     $foreign = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 7890
     $foreign.Start()
     try {
+        $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+        $before = Get-ItemProperty $proxyKey
         [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
         [ProbeInput]::StartProxyShortcut()
         $deadline = [DateTime]::UtcNow.AddSeconds(20)
@@ -327,6 +329,22 @@ function Assert-FallbackAndCapture {
             $image.Dispose()
         }
 
+        $pending = Get-ItemProperty $proxyKey
+        $boundBeforeApproval = @(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue |
+            Where-Object { $_.OwningProcess -in @(Core-Processes).Id })
+        if ($pending.ProxyEnable -ne $before.ProxyEnable -or $pending.ProxyServer -ne $before.ProxyServer -or
+            $boundBeforeApproval.Count -ne 0) {
+            throw 'The app changed a listener or the system proxy before approval'
+        }
+        $switch = Find-Control '^更换$'
+        if ($switch) {
+            Click-Control $switch
+        } else {
+            [ProbeInput]::SetCursorPos([int]($bounds.X + $bounds.Width / 2 + 90),
+                                      [int]($bounds.Y + $bounds.Height / 2 + 56)) | Out-Null
+            [ProbeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+            [ProbeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+        }
         $target = "127.0.0.1:${port}"
         $deadline = [DateTime]::UtcNow.AddSeconds(14)
         do {
