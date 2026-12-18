@@ -325,11 +325,11 @@ function Verify-StartupNetworkRetry {
             if ($app.HasExited) { throw 'The app exited during offline startup' }
             if ($app.MainWindowHandle -ne 0) {
                 $log = Read-SharedText (Join-Path $root 'retry-stdout.log')
-                if ($log -match 'App startup failed') { break }
+                if ($log -match '初始化失败') { break }
             }
             Start-Sleep -Milliseconds 450
         } while ([DateTime]::UtcNow -lt $deadline)
-        if ($log -notmatch 'App startup failed') {
+        if ($log -notmatch '初始化失败') {
             Capture-State 'offline-stalled'
             throw 'The startup failure did not surface within the expected time'
         }
