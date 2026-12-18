@@ -319,27 +319,36 @@ function Install-AndLaunch {
         '/SP-', '/NORESTART', '/LANG=english', ('/DIR="{0}"' -f $bundle), ('/LOG="{0}"' -f $setupLog)
     ) -PassThru
     $finished = $false
+    $lastButtons = ''
     $deadline = [DateTime]::UtcNow.AddSeconds(95)
     do {
-        $wizard = Get-Process | Where-Object {
-            $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -match 'Setup.*米粒|米粒.*Setup'
+        $desktop = [Windows.Automation.AutomationElement]::RootElement
+        $windows = @($desktop.FindAll([Windows.Automation.TreeScope]::Children,
+            [Windows.Automation.Condition]::TrueCondition))
+        $window = $windows | Where-Object {
+            $_.Current.ClassName -eq 'TWizardForm' -or $_.Current.Name -match 'Setup.*米粒|米粒.*Setup|安装.*米粒'
         } | Select-Object -First 1
-        if (-not $wizard) {
+        if (-not $window) {
             Start-Sleep -Milliseconds 450
             continue
         }
-        $window = [Windows.Automation.AutomationElement]::FromHandle($wizard.MainWindowHandle)
         $controls = @($window.FindAll([Windows.Automation.TreeScope]::Descendants,
             [Windows.Automation.Condition]::TrueCondition))
+        $buttons = @($controls | Where-Object {
+            $_.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and -not $_.Current.IsOffscreen
+        } | ForEach-Object { $_.Current.Name }) -join ', '
+        if ($buttons -ne $lastButtons) {
+            Write-Evidence "Setup wizard buttons: $buttons"
+            $lastButtons = $buttons
+        }
         foreach ($control in $controls) {
-            $name = $control.Current.Name.Replace('&', '').Trim()
+            $name = ([string]$control.Current.Name).Replace('&', '').Trim()
             if ($control.Current.IsEnabled -and -not $control.Current.IsOffscreen -and
-                $control.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and
-                $name -match '^(Next\s*>?|Install|Finish)$') {
-                if ($name -eq 'Finish') {
+                $name -match '^(Next\s*>?|Install|Finish|下一步.*|安装|完成)$') {
+                if ($name -in 'Finish', '完成') {
                     $launch = $controls | Where-Object {
                         $_.Current.ControlType -eq [Windows.Automation.ControlType]::CheckBox -and
-                        $_.Current.Name -match 'Launch.*米粒'
+                        $_.Current.Name -match '(Launch|运行|启动).*米粒'
                     } | Select-Object -First 1
                     if (-not $launch) { throw 'The setup wizard did not offer to launch Mili' }
                     $toggle = $launch.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
@@ -347,8 +356,16 @@ function Install-AndLaunch {
                     Write-Evidence 'The setup wizard finished with Launch Mili checked.'
                     $finished = $true
                 }
-                $invoke = $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
-                $invoke.Invoke()
+                $pattern = $null
+                if ($control.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) {
+                    $pattern.Invoke()
+                } else {
+                    $rect = $control.Current.BoundingRectangle
+                    [ProbeInput]::SetForegroundWindow([IntPtr]$window.Current.NativeWindowHandle) | Out-Null
+                    [ProbeInput]::SetCursorPos([int]($rect.X + $rect.Width / 2), [int]($rect.Y + $rect.Height / 2)) | Out-Null
+                    [ProbeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+                    [ProbeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+                }
                 break
             }
         }
