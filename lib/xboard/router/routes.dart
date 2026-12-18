@@ -9,9 +9,11 @@ import 'package:fl_clash/xboard/features/payment/pages/payment_gateway_page.dart
 import 'package:fl_clash/xboard/features/online_support/pages/online_support_page.dart';
 import 'package:fl_clash/xboard/features/invite/pages/invite_page.dart';
 import 'package:fl_clash/xboard/features/auth/pages/login_page.dart';
+import 'package:fl_clash/xboard/features/initialization/initialization.dart';
 import 'package:fl_clash/xboard/features/real_name/pages/real_name_page.dart';
 import 'package:fl_clash/xboard/domain/domain.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'shell_layout.dart';
@@ -149,12 +151,30 @@ final List<RouteBase> routes = [
     GoRoute(
       path: '/loading',
       name: 'loading',
-      pageBuilder: (context, state) => const MaterialPage(
-        child: Scaffold(
-          body: Center(
-            child: CircularProgressIndicator(),
-          ),
-        ),
+      pageBuilder: (context, state) => MaterialPage(
+        child: Consumer(builder: (context, ref, _) {
+          final failed = ref.watch(
+            initializationProvider.select((state) => state.isFailed),
+          );
+          return Scaffold(
+            body: Center(
+              child: failed
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(appLocalizations.xboardLoadingFailed),
+                        OutlinedButton(
+                          onPressed: () => ref
+                              .read(initializationProvider.notifier)
+                              .initializeStartup(),
+                          child: Text(appLocalizations.xboardRetry),
+                        ),
+                      ],
+                    )
+                  : const CircularProgressIndicator(),
+            ),
+          );
+        }),
       ),
     ),
 ];

@@ -106,13 +106,15 @@ class XBoardConfigAccessor {
   }
 
   /// 刷新配置（纯远程实时获取）
-  Future<void> refreshConfiguration() async {
+  Future<void> refreshConfiguration({Duration? timeout}) async {
     await _updateState(ConfigAccessorState.loading);
     _lastError = null;
 
     try {
       // 直接从远程获取最新配置
-      final multiResult = await _remoteManager.fetchAllConfigs();
+      final request = _remoteManager.fetchAllConfigs();
+      final multiResult =
+          await (timeout == null ? request : request.timeout(timeout));
       if (multiResult.hasSuccess && multiResult.firstSuccessfulData != null) {
         final configData = _parser.extractConfigFromRemoteResult(multiResult.firstSuccessfulData!);
         if (configData != null) {
@@ -128,6 +130,7 @@ class XBoardConfigAccessor {
       _lastError = 'Configuration refresh failed: $e';
       await _updateState(ConfigAccessorState.error);
       _logger.error('Configuration refresh failed', e);
+      if (timeout != null && e is TimeoutException) rethrow;
     }
   }
 

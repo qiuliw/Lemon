@@ -34,6 +34,22 @@ Future<void> main() async {
   // 首先初始化XBoard配置模块和域名服务（必须在RemoteTaskManager之前）
   await _initializeXBoardServices();
 
+  final version = await system.version;
+  await clashCore.preload();
+  await globalState.initApp(version);
+  await android?.init();
+  await window?.init(version); // 假设 window?.init(version) 是正确的调用
+  HttpOverrides.global = FlClashHttpOverrides();
+
+  // 注册 WidgetsBindingObserver 来监听应用生命周期事件
+  WidgetsBinding.instance.addObserver(AppLifecycleObserver());
+
+  runApp(ProviderScope(
+    child: const Application(),
+  ));
+}
+
+Future<void> _startRemoteTaskManager() async {
   // 初始化 RemoteTaskManager - 非阻塞模式，失败不影响应用启动
   try {
     remoteTaskManager = await RemoteTaskManager.create();
@@ -48,20 +64,6 @@ Future<void> main() async {
     print('警告: RemoteTaskManager 初始化异常: $e，应用将继续启动但远程任务功能不可用');
     remoteTaskManager = null;
   }
-
-  final version = await system.version;
-  await clashCore.preload();
-  await globalState.initApp(version);
-  await android?.init();
-  await window?.init(version); // 假设 window?.init(version) 是正确的调用
-  HttpOverrides.global = FlClashHttpOverrides();
-
-  // 注册 WidgetsBindingObserver 来监听应用生命周期事件
-  WidgetsBinding.instance.addObserver(AppLifecycleObserver());
-
-  runApp(ProviderScope(
-    child: const Application(),
-  ));
 }
 
 /// 加载安全配置（证书路径、UA、解密密钥等）
@@ -100,11 +102,16 @@ Future<void> _initializeXBoardServices() async {
     print('[Main] 安全配置加载成功');
     
     // 3. 初始化V2配置模块
-    await XBoardConfig.initialize(settings: configSettings);
+    // 首屏显示后再读取远程配置。
+    await XBoardConfig.initialize(settings: configSettings, autoWarmUp: false);
+    unawaited(
+      XBoardConfig.configChangeStream.first
+          .then((_) => _startRemoteTaskManager()),
+    );
     print('[Main] XBoard配置模块初始化成功');
     
     // SDK 初始化已移至 xboardSdkProvider，由 Riverpod 统一管理
-    // 在 Application.initState 中会预热 SDK
+    // 在 Application 显示首帧后触发 SDK 初始化
     print('[Main] SDK 将在应用启动后由 xboardSdkProvider 初始化');
     
   } catch (e) {

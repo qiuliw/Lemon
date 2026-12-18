@@ -151,12 +151,13 @@ class XBoardConfig {
   static Future<void> initialize({
     String provider = 'Flclash',
     ConfigSettings? settings,
+    bool autoWarmUp = true,
   }) async {
     final config = settings ?? ConfigSettings(currentProvider: provider);
     
     _instance = await ModuleInitializer.createConfigAccessor(
       settings: config,
-      autoWarmUp: true,
+      autoWarmUp: autoWarmUp,
     );
     
     // 创建配置提供者实例
@@ -341,8 +342,8 @@ class XBoardConfig {
       subscriptionUrlList.where((e) => e.supportEncrypt).map((e) => e.url).toList();
   
   /// 刷新配置
-  static Future<void> refresh() async {
-    await _accessor.refreshConfiguration();
+  static Future<void> refresh({Duration? timeout}) async {
+    await _accessor.refreshConfiguration(timeout: timeout);
   }
   
   /// 从指定源刷新配置

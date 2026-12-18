@@ -49,16 +49,10 @@ class ApplicationState extends ConsumerState<Application> {
     _autoUpdateProfilesTask();
     globalState.appController = AppController(context, ref);
     
-    // ✅ 后台预热：统一初始化服务（不阻塞 UI）
-    // 这样快速认证和登录页都能使用已初始化的 SDK
-    Future.microtask(() async {
-      try {
-        await ref.read(initializationProvider.notifier).initialize();
-      } catch (e) {
-        // 初始化失败，登录页会处理
-        debugPrint('[Application] 预热初始化失败: $e');
-      }
-    });
+    // 启动后检查更新
+    unawaited(XBoardConfig.configChangeStream.first.then((_) {
+      if (mounted) _checkForUpdates();
+    }));
     
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       final currentContext = globalState.navigatorKey.currentContext;
@@ -68,51 +62,14 @@ class ApplicationState extends ConsumerState<Application> {
       await globalState.appController.init();
       globalState.appController.initLink();
       app?.initShortcuts();
-      
-      // ✅ 等待初始化完成后再执行快速认证
-      _performQuickAuthWithDomainService();
-      
-      // 启动后检查更新
-      _checkForUpdates();
-      
-    });
-  }
 
-  /// 使用新域名服务架构进行快速认证检查
-  void _performQuickAuthWithDomainService() {
-    // 等待初始化完成后再检查
-    Future.microtask(() async {
-      try {
-        debugPrint('[Application] 开始快速认证检查...');
-        
-        // ✅ 等待初始化完成
-        final initState = ref.read(initializationProvider);
-        if (!initState.isReady) {
-          debugPrint('[Application] 等待初始化完成...');
-          // 等待初始化完成（最多 30 秒）
-          final deadline = DateTime.now().add(const Duration(seconds: 30));
-          while (!ref.read(initializationProvider).isReady && 
-                 DateTime.now().isBefore(deadline)) {
-            await Future.delayed(const Duration(milliseconds: 500));
-          }
-          
-          if (!ref.read(initializationProvider).isReady) {
-            debugPrint('[Application] 初始化超时，跳过快速认证');
-            return;
-          }
-        }
-        
-        // SDK 已初始化，执行快速认证
-        final userNotifier = ref.read(xboardUserProvider.notifier);
-        await userNotifier.quickAuth();
-        
-        debugPrint('[Application] 快速认证检查完成');
-      } catch (e) {
-        debugPrint('[Application] 快速认证检查失败: $e');
+      // 等待初始化完成后再执行快速认证
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted) {
+        await ref.read(initializationProvider.notifier).initializeStartup();
       }
     });
   }
-
 
   /// 检查应用更新
   void _checkForUpdates() {
@@ -228,7 +185,9 @@ class ApplicationState extends ConsumerState<Application> {
           builder: (_, ref, child) {
             // 初始化 WebSocket 自动连接器 - 监听登录状态并自动管理 WebSocket 连接
             // 这个 Provider 会在登录成功时自动连接,登出时自动断开
-            ref.watch(webSocketAutoConnectorProvider);
+            if (ref.watch(isInitializedProvider)) {
+              ref.watch(webSocketAutoConnectorProvider);
+            }
 
             final locale =
                 ref.watch(appSettingProvider.select((state) => state.locale));

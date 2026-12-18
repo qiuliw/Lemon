@@ -1,12 +1,18 @@
+import 'dart:async';
+
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/xboard/features/auth/models/auth_state.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
+import 'package:fl_clash/xboard/features/initialization/initialization.dart';
 import 'package:fl_clash/xboard/router/app_router.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 class _TestAuthNotifier extends XBoardUserAuthNotifier {
+  int quickAuthCalls = 0;
+
   @override
   UserAuthState build() =>
       const UserAuthState(isAuthenticated: true, isInitialized: true);
@@ -17,6 +23,13 @@ class _TestAuthNotifier extends XBoardUserAuthNotifier {
 
   void finishCachedLogin() {
     state = const UserAuthState(isInitialized: true, isAuthenticated: true);
+  }
+
+  @override
+  Future<bool> quickAuth() async {
+    quickAuthCalls++;
+    finishCachedLogin();
+    return true;
   }
 
   void setLoading(bool loading) {
@@ -32,7 +45,91 @@ class _TestAuthNotifier extends XBoardUserAuthNotifier {
   }
 }
 
+class _TestInitializationNotifier extends XBoardInitializationNotifier {
+  _TestInitializationNotifier(super.ref, this.request);
+
+  final Future<void> Function() request;
+
+  @override
+  Future<void> initialize({Duration? startupTimeout}) async {
+    state = state.copyWith(status: InitializationStatus.checkingDomain);
+    try {
+      await request().timeout(startupTimeout!);
+      state = state.copyWith(status: InitializationStatus.ready);
+    } catch (_) {
+      state = state.copyWith(status: InitializationStatus.failed);
+      rethrow;
+    }
+  }
+}
+
 void main() {
+  for (final timeout in [false, true]) {
+    testWidgets(
+        'shows loading, then ${timeout ? 'timeout' : 'failure'}, then retries',
+        (tester) async {
+      final auth = _TestAuthNotifier();
+      final stalled = Completer<void>();
+      var requests = 0;
+      final container = ProviderContainer(overrides: [
+        initializationProvider.overrideWith((ref) {
+          return _TestInitializationNotifier(ref, () async {
+            if (++requests > 1) return;
+            if (timeout) return stalled.future;
+            throw StateError('Connection failed');
+          });
+        }),
+        xboardUserProvider.overrideWith(() => auth),
+      ]);
+      addTearDown(container.dispose);
+      container.read(xboardUserProvider);
+      auth.beginStartup();
+      final router = GoRouter(
+        initialLocation: '/loading',
+        routes: [
+          routes.whereType<GoRoute>().singleWhere((r) => r.path == '/loading'),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          localizationsDelegates: const [AppLocalizations.delegate],
+          routerConfig: router,
+        ),
+      ));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(requests, 0);
+
+      unawaited(
+        container.read(initializationProvider.notifier).initializeStartup(),
+      );
+      await tester.pump();
+      if (timeout) {
+        await tester.pump(const Duration(seconds: 29));
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await tester.pump(const Duration(seconds: 1));
+      }
+      await tester.pump();
+
+      final labels = AppLocalizations.current;
+      expect(find.text(labels.xboardLoadingFailed), findsOneWidget);
+      expect(auth.quickAuthCalls, 0);
+
+      await tester.tap(find.text(labels.xboardRetry));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(labels.xboardLoadingFailed), findsNothing);
+      expect(requests, 2);
+      expect(auth.quickAuthCalls, 1);
+
+      stalled.complete();
+      await tester.pump();
+      expect(auth.quickAuthCalls, 1);
+    });
+  }
+
   testWidgets('restores a cached login from the startup loading page',
       (tester) async {
     final auth = _TestAuthNotifier();

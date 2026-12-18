@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:fl_clash/xboard/config/xboard_config.dart';
+import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/xboard/core/core.dart';
 import 'package:fl_clash/xboard/features/domain_status/providers/domain_status_provider.dart';
@@ -8,6 +12,8 @@ import '../models/initialization_state.dart';
 
 // 初始化文件级日志器
 final _logger = FileLogger('initialization_provider.dart');
+
+class _StartupHttpOverrides extends HttpOverrides {}
 
 /// XBoard 统一初始化 Provider
 /// 
@@ -22,6 +28,20 @@ class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
   XBoardInitializationNotifier(this.ref) : super(const InitializationState()) {
     _logger.info('[Initialization] Provider 已创建');
   }
+
+  Future<void> initializeStartup() async {
+    if (state.isInitializing || ref.read(xboardUserProvider).isInitialized) {
+      return;
+    }
+    try {
+      await initialize(startupTimeout: const Duration(seconds: 30));
+    } catch (_) {
+      // 初始化失败时，加载页显示现有的错误状态。
+      return;
+    }
+    // SDK 已初始化，执行快速认证
+    if (mounted) await ref.read(xboardUserProvider.notifier).quickAuth();
+  }
   
   /// 统一初始化入口
   /// 
@@ -30,7 +50,7 @@ class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
   /// - SDK 初始化
   /// 
   /// 如果已经初始化完成，会直接返回（幂等性）
-  Future<void> initialize() async {
+  Future<void> initialize({Duration? startupTimeout}) async {
     // 如果已经就绪，跳过初始化
     if (state.isReady) {
       _logger.info('[Initialization] ✅ 已初始化，跳过重复执行');
@@ -43,6 +63,12 @@ class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
       return;
     }
     
+    final retryingStartup = startupTimeout != null && state.isFailed;
+    final elapsed = startupTimeout == null ? null : (Stopwatch()..start());
+    Future<T> wait<T>(Future<T> request) => startupTimeout == null
+        ? request
+        : request.timeout(startupTimeout - elapsed!.elapsed);
+
     try {
       _logger.info('[Initialization] 🚀 开始初始化流程');
       
@@ -54,8 +80,16 @@ class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
         currentStepDescription: '正在检查域名可用性...',
       );
       
+      if (startupTimeout != null && XBoardConfig.allPanelUrls.isEmpty) {
+        // 保持原来启动请求的系统 TLS 校验方式。
+        await HttpOverrides.runWithHttpOverrides(
+          () => XBoardConfig.refresh(timeout: startupTimeout),
+          _StartupHttpOverrides(),
+        );
+      }
+
       // 触发域名检查
-      await ref.read(domainStatusProvider.notifier).checkDomain();
+      await wait(ref.read(domainStatusProvider.notifier).checkDomain());
       
       // 获取域名检查结果
       final domainStatus = ref.read(domainStatusProvider);
@@ -80,7 +114,8 @@ class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
       );
       
       // 等待 SDK 初始化完成
-      await ref.read(xboardSdkProvider.future);
+      if (retryingStartup) ref.invalidate(xboardSdkProvider);
+      await wait(ref.read(xboardSdkProvider.future));
       
       _logger.info('[Initialization] ✅ SDK 初始化完成');
       
