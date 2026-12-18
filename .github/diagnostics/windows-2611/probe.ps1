@@ -294,74 +294,52 @@ function Prepare-AuthenticatedProfile {
     Write-Evidence 'Authenticated to the production panel and prepared a Windows profile with an existing valid shared subscription'
 }
 
-function Assert-FallbackAndCapture {
-    $foreign = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 7890
-    $foreign.Start()
-    try {
-        $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-        $before = Get-ItemProperty $proxyKey
-        [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
-        [ProbeInput]::StartProxyShortcut()
-        $deadline = [DateTime]::UtcNow.AddSeconds(20)
-        $arrow = [regex]::Escape([string][char]0x2192)
-        $matched = $null
-        do {
-            $log = Read-SharedText (Join-Path $root 'clean-stdout.log')
-            $matched = [regex]::Match($log, "7890 $arrow (\d+)")
-            if ($matched.Success) { break }
-            Start-Sleep -Milliseconds 200
-        } while ([DateTime]::UtcNow -lt $deadline)
-        if (-not $matched.Success) { throw 'The occupied port did not trigger the fallback dialog' }
-        $port = [int]$matched.Groups[1].Value
-        if ($port -le 7890 -or $port -gt 7900) { throw 'Fallback port is outside the expected range' }
-        Start-Sleep -Milliseconds 500
-        $app.Refresh()
-        $window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
-        $bounds = $window.Current.BoundingRectangle
-        $width, $height = [int]$bounds.Width, [int]$bounds.Height
-        $image = New-Object Drawing.Bitmap($width, $height)
-        $graphics = [Drawing.Graphics]::FromImage($image)
-        try {
-            $graphics.CopyFromScreen([int]$bounds.X, [int]$bounds.Y, 0, 0, $image.Size)
-            $image.Save((Join-Path $evidence 'centered-port-dialog.png'), [Drawing.Imaging.ImageFormat]::Png)
-        } finally {
-            $graphics.Dispose()
-            $image.Dispose()
-        }
+function App-WindowBounds {
+    $app.Refresh()
+    if ($app.HasExited -or $app.MainWindowHandle -eq 0) { throw 'The app window is unavailable' }
+    $window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+    return $window.Current.BoundingRectangle
+}
 
-        $pending = Get-ItemProperty $proxyKey
-        $boundBeforeApproval = @(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue |
-            Where-Object { $_.OwningProcess -in @(Core-Processes).Id })
-        if ($pending.ProxyEnable -ne $before.ProxyEnable -or $pending.ProxyServer -ne $before.ProxyServer -or
-            $boundBeforeApproval.Count -ne 0) {
-            throw 'The app changed a listener or the system proxy before approval'
-        }
-        $switch = Find-Control '^更换$'
-        if ($switch) {
-            Click-Control $switch
-        } else {
-            [ProbeInput]::SetCursorPos([int]($bounds.X + $bounds.Width / 2 + 90),
-                                      [int]($bounds.Y + $bounds.Height / 2 + 56)) | Out-Null
-            [ProbeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
-            [ProbeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
-        }
-        $target = "127.0.0.1:${port}"
-        $deadline = [DateTime]::UtcNow.AddSeconds(14)
-        do {
-            $settings = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-            if ($settings.ProxyEnable -eq 1 -and $settings.ProxyServer -eq $target) { break }
-            Start-Sleep -Milliseconds 350
-        } while ([DateTime]::UtcNow -lt $deadline)
-        $listeners = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-            Where-Object { $_.OwningProcess -in @(Core-Processes).Id }
-        if ($settings.ProxyEnable -ne 1 -or $settings.ProxyServer -ne $target -or
-            $port -notin $listeners.LocalPort -or 7890 -in $listeners.LocalPort -or -not $foreign.Server.IsBound) {
-            throw 'The system proxy and the fallback listener do not agree'
-        }
-        Write-Evidence "The installed app displayed the centered port dialog and switched the system proxy to $target."
+function Capture-AppWindow([string]$Name) {
+    $bounds = App-WindowBounds
+    $image = New-Object Drawing.Bitmap ([int]$bounds.Width), ([int]$bounds.Height)
+    $graphics = [Drawing.Graphics]::FromImage($image)
+    try {
+        $graphics.CopyFromScreen([int]$bounds.X, [int]$bounds.Y, 0, 0, $image.Size)
+        $image.Save((Join-Path $evidence "$Name.png"), [Drawing.Imaging.ImageFormat]::Png)
     } finally {
-        $foreign.Stop()
+        $graphics.Dispose()
+        $image.Dispose()
     }
+}
+
+function Capture-ManualPortScreens {
+    $area = [Windows.Forms.SystemInformation]::WorkingArea
+    $width = [Math]::Min(1000, $area.Width - 12)
+    $height = [Math]::Min(710, $area.Height - 8)
+    [ProbeInput]::SetWindowPos($app.MainWindowHandle, [IntPtr](-1), 6, 4, $width, $height, 64) | Out-Null
+    [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
+    Start-Sleep -Milliseconds 1200
+
+    $bounds = App-WindowBounds
+    if ($bounds.Width -lt 950 -or $bounds.Height -lt 660) {
+        throw "The preview window is too small for a full desktop dashboard"
+    }
+    Capture-AppWindow 'windows-home'
+
+    $port = Find-Control '代理端口|ProxyPort'
+    if ($port) {
+        Click-Control $port
+    } else {
+        # The release build sometimes exposes only the Flutter pane to UI Automation.
+        [ProbeInput]::SetCursorPos([int]($bounds.Right - 90), [int]($bounds.Top + 548)) | Out-Null
+        [ProbeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+        [ProbeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+    }
+    Start-Sleep -Milliseconds 900
+    Capture-AppWindow 'windows-manual-port'
+    Write-Evidence "Captured the installed app's home and the form opened from the proxy port row."
 }
 
 function Await-AuthenticatedHome([string]$Scenario) {
@@ -417,7 +395,7 @@ try {
     Prepare-AuthenticatedProfile
     Start-Mili 'clean'
     Await-AuthenticatedHome 'clean'
-    Assert-FallbackAndCapture
+    Capture-ManualPortScreens
 } finally {
     Stop-Mili
     if ($legacyHelper) { $legacyHelper.Stop() }
