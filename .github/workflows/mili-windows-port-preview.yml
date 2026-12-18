@@ -52,7 +52,6 @@ jobs:
             throw 'The installer must match the file published on the website'
           }
           $env:MILI_INSTALLER = $installer
-          New-Item -ItemType Directory -Path $env:MILI_BUNDLE -Force | Out-Null
           powershell -NoProfile -ExecutionPolicy Bypass -File .github/diagnostics/windows-2611/probe.ps1
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
