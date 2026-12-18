@@ -275,8 +275,7 @@ function Prepare-AuthenticatedProfile {
         -Headers @{ Authorization = $script:authToken }
     if (-not $sub.data.plan_id) { throw 'The test user did not receive its shared subscription' }
 
-    $info = (Get-Item (Join-Path $bundle 'Mili.exe')).VersionInfo
-    $folder = Join-Path (Join-Path $env:APPDATA $info.CompanyName) $info.ProductName
+    $folder = Join-Path $env:APPDATA 'com.wafvpn/米粒AI加速器'
     New-Item -Path $folder -ItemType Directory -Force | Out-Null
     $script:prefsPath = Join-Path $folder 'shared_preferences.json'
     $config = @{
@@ -314,32 +313,98 @@ function Capture-AppWindow([string]$Name) {
     }
 }
 
-function Capture-ManualPortScreens {
-    $area = [Windows.Forms.SystemInformation]::WorkingArea
-    $width = [Math]::Min(1000, $area.Width - 12)
-    $height = [Math]::Min(710, $area.Height - 8)
-    [ProbeInput]::SetWindowPos($app.MainWindowHandle, [IntPtr](-1), 6, 4, $width, $height, 64) | Out-Null
+function Install-AndLaunch {
+    $setupLog = Join-Path $root 'setup.log'
+    $installer = Start-Process $env:MILI_INSTALLER -ArgumentList @(
+        '/SP-', '/NORESTART', '/LANG=english', ('/DIR="{0}"' -f $bundle), ('/LOG="{0}"' -f $setupLog)
+    ) -PassThru
+    $finished = $false
+    $deadline = [DateTime]::UtcNow.AddSeconds(95)
+    do {
+        $wizard = Get-Process | Where-Object {
+            $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -match 'Setup.*米粒|米粒.*Setup'
+        } | Select-Object -First 1
+        if (-not $wizard) {
+            Start-Sleep -Milliseconds 450
+            continue
+        }
+        $window = [Windows.Automation.AutomationElement]::FromHandle($wizard.MainWindowHandle)
+        $controls = @($window.FindAll([Windows.Automation.TreeScope]::Descendants,
+            [Windows.Automation.Condition]::TrueCondition))
+        foreach ($control in $controls) {
+            $name = $control.Current.Name.Replace('&', '').Trim()
+            if ($control.Current.IsEnabled -and -not $control.Current.IsOffscreen -and
+                $control.Current.ControlType -eq [Windows.Automation.ControlType]::Button -and
+                $name -match '^(Next\s*>?|Install|Finish)$') {
+                if ($name -eq 'Finish') {
+                    $launch = $controls | Where-Object {
+                        $_.Current.ControlType -eq [Windows.Automation.ControlType]::CheckBox -and
+                        $_.Current.Name -match 'Launch.*米粒'
+                    } | Select-Object -First 1
+                    if (-not $launch) { throw 'The setup wizard did not offer to launch Mili' }
+                    $toggle = $launch.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+                    if ($toggle.Current.ToggleState -ne [Windows.Automation.ToggleState]::On) { $toggle.Toggle() }
+                    Write-Evidence 'The setup wizard finished with Launch Mili checked.'
+                    $finished = $true
+                }
+                $invoke = $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
+                $invoke.Invoke()
+                break
+            }
+        }
+        if ($finished) { break }
+        Start-Sleep -Milliseconds 500
+    } while ([DateTime]::UtcNow -lt $deadline)
+    if (-not $finished) { throw 'Could not finish the interactive setup wizard' }
+    if (-not $installer.WaitForExit(12000) -or $installer.ExitCode -ne 0) { throw 'Interactive setup did not finish cleanly' }
+
+    $deadline = [DateTime]::UtcNow.AddSeconds(20)
+    do {
+        $script:app = Get-Process -Name Mili -ErrorAction SilentlyContinue | Where-Object {
+            $_.Path -eq (Join-Path $bundle 'Mili.exe')
+        } | Select-Object -First 1
+        if ($app) {
+            Write-Evidence "The setup wizard launched the first Mili process (pid=$($app.Id))."
+            return
+        }
+        Start-Sleep -Milliseconds 350
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw 'Mili did not start when launched from Setup'
+}
+
+function Verify-FirstProxyStart {
+    $profileFolder = Join-Path (Split-Path $script:prefsPath) 'profiles'
+    $deadline = [DateTime]::UtcNow.AddSeconds(50)
+    $profile = $null
+    do {
+        $app.Refresh()
+        if ($app.HasExited) { throw 'The first Mili process exited before it could start a proxy' }
+        $profile = Get-ChildItem $profileFolder -Filter '*.yaml' -ErrorAction SilentlyContinue |
+            Where-Object { (Read-SharedText $_.FullName) -match 'proxy-groups:' } | Select-Object -First 1
+        if ($profile -and $app.MainWindowHandle -ne 0) { break }
+        Start-Sleep -Milliseconds 450
+    } while ([DateTime]::UtcNow -lt $deadline)
+    if (-not $profile) { throw 'The first process did not import the subscription' }
+
+    Start-Sleep -Seconds 2
     [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
-    Start-Sleep -Milliseconds 1200
-
-    $bounds = App-WindowBounds
-    if ($bounds.Width -lt 950 -or $bounds.Height -lt 660) {
-        throw "The preview window is too small for a full desktop dashboard"
-    }
-    Capture-AppWindow 'windows-home'
-
-    $port = Find-Control '代理端口|ProxyPort'
-    if ($port) {
-        Click-Control $port
-    } else {
-        # The release build sometimes exposes only the Flutter pane to UI Automation.
-        [ProbeInput]::SetCursorPos([int]($bounds.Right - 90), [int]($bounds.Top + 548)) | Out-Null
-        [ProbeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
-        [ProbeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
-    }
-    Start-Sleep -Milliseconds 900
-    Capture-AppWindow 'windows-manual-port'
-    Write-Evidence "Captured the installed app's home and the form opened from the proxy port row."
+    [ProbeInput]::StartProxyShortcut()
+    $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+    $deadline = [DateTime]::UtcNow.AddSeconds(16)
+    do {
+        $settings = Get-ItemProperty $proxyKey
+        $bound = @(Get-NetTCPConnection -State Listen -LocalPort 7890 -ErrorAction SilentlyContinue |
+            Where-Object { $_.OwningProcess -in @(Core-Processes).Id })
+        if ($bound.Count -and $settings.ProxyEnable -eq 1 -and $settings.ProxyServer -eq '127.0.0.1:7890') {
+            $code = & curl.exe -fsS --noproxy '' --connect-timeout 6 --max-time 15 --retry 1 --proxy http://127.0.0.1:7890 --output NUL --write-out '%{http_code}' 'https://www.gstatic.com/generate_204'
+            if ($LASTEXITCODE -ne 0 -or $code -ne '204') { throw 'HTTPS traffic through the first-launch proxy failed' }
+            Capture-AppWindow 'windows-first-launch-connected'
+            Write-Evidence 'The first process imported the subscription, listened on 7890, set the system proxy, and passed an HTTPS request without a restart.'
+            return
+        }
+        Start-Sleep -Milliseconds 400
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw 'The first process did not start the proxy listener'
 }
 
 function Await-AuthenticatedHome([string]$Scenario) {
@@ -373,29 +438,13 @@ function Await-AuthenticatedHome([string]$Scenario) {
 }
 
 try {
-    if (-not $env:MILI_BUNDLE) {
-        Invoke-WebRequest -UseBasicParsing $env:MILI_SOURCE_URL -OutFile $archive
-        if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:MILI_SOURCE_HASH) { throw 'Official archive checksum mismatch' }
-        Expand-Archive $archive $bundle
-    }
-    $version = (Get-Item (Join-Path $bundle 'Mili.exe')).VersionInfo.ProductVersion
-    $expected = if ($env:MILI_EXPECTED_VERSION) { $env:MILI_EXPECTED_VERSION } else { '2.6.11' }
-    if ($version.Split('+')[0] -ne $expected) { throw "Unexpected runner version: $version" }
-    $source = if ($env:MILI_BUNDLE) { 'Installed setup package' } else { 'Checksum-verified official archive' }
-    Write-Evidence "$source ($env:MILI_ARCH, $version)"
-
-    $legacyHelper = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 47890
-    $legacyHelper.Start()
-    $legacyFolder = Join-Path $env:APPDATA 'com.follow/米粒AI加速器'
-    New-Item -ItemType Directory $legacyFolder -Force | Out-Null
-    $legacyFile = Join-Path $legacyFolder 'shared_preferences.json'
-    [IO.File]::WriteAllText($legacyFile, '{"coexistence_probe":"keep"}')
-
-    Probe-PackagedCore
     Prepare-AuthenticatedProfile
-    Start-Mili 'clean'
-    Await-AuthenticatedHome 'clean'
-    Capture-ManualPortScreens
+    Install-AndLaunch
+    $version = (Get-Item (Join-Path $bundle 'Mili.exe')).VersionInfo.ProductVersion
+    if ($version -ne '2.6.18+2026121712') { throw "Unexpected installed version: $version" }
+    Write-Evidence "Installed release version: $version"
+    Await-Core 'installer-first-launch' 35
+    Verify-FirstProxyStart
 } finally {
     Stop-Mili
     if ($legacyHelper) { $legacyHelper.Stop() }

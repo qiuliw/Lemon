@@ -1,8 +1,8 @@
-name: Capture the released Mili Windows home and port form
+name: Verify the released Windows installer's first launch
 
 on:
   push:
-    branches: [verification/mili-2618-windows-manual-screens]
+    branches: [verification/mili-2618-windows-first-launch]
 
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
           github-token: ${{ github.token }}
           name: mili-2.6.18-windows-x64-setup
           path: artifacts
-      - name: Install the published Windows build and capture both screens
+      - name: Launch from the setup wizard and test the first proxy start
         env:
           MILI_BUNDLE: ${{ runner.temp }}/mili-installed
         shell: pwsh
@@ -51,14 +51,14 @@ jobs:
           if ((Get-FileHash -Algorithm SHA256 $installer).Hash -ne '1fc6a7554eed195b2233bc5a1b4eea55a0244eb29fb73e0016db64fabed32b91') {
             throw 'The installer must match the file published on the website'
           }
-          $installed = Start-Process $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$env:MILI_BUNDLE`"") -Wait -PassThru
-          if ($installed.ExitCode -ne 0) { throw "Setup failed ($($installed.ExitCode))" }
+          $env:MILI_INSTALLER = $installer
+          New-Item -ItemType Directory -Path $env:MILI_BUNDLE -Force | Out-Null
           powershell -NoProfile -ExecutionPolicy Bypass -File .github/diagnostics/windows-2611/probe.ps1
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-manual-port-screens
+          name: windows-first-launch
           path: evidence/
           if-no-files-found: ignore
           retention-days: 7
