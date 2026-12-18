@@ -413,7 +413,8 @@ function Verify-FirstProxyStart {
         $bound = @(Get-NetTCPConnection -State Listen -LocalPort 7890 -ErrorAction SilentlyContinue |
             Where-Object { $_.OwningProcess -in @(Core-Processes).Id })
         if ($bound.Count -and $settings.ProxyEnable -eq 1 -and $settings.ProxyServer -eq '127.0.0.1:7890') {
-            $code = & curl.exe -fsS --noproxy '' --connect-timeout 6 --max-time 15 --retry 1 --proxy http://127.0.0.1:7890 --output NUL --write-out '%{http_code}' 'https://www.gstatic.com/generate_204'
+            Write-Evidence 'The first process started listening on 7890 and enabled the system proxy.'
+            $code = & curl.exe -fsS --connect-timeout 6 --max-time 15 --retry 1 --proxy http://127.0.0.1:7890 --output NUL --write-out '%{http_code}' 'https://www.gstatic.com/generate_204'
             if ($LASTEXITCODE -ne 0 -or $code -ne '204') { throw 'HTTPS traffic through the first-launch proxy failed' }
             Capture-AppWindow 'windows-first-launch-connected'
             Write-Evidence 'The first process imported the subscription, listened on 7890, set the system proxy, and passed an HTTPS request without a restart.'
