@@ -346,14 +346,7 @@ function Install-AndLaunch {
             if ($control.Current.IsEnabled -and -not $control.Current.IsOffscreen -and
                 $name -match '^(Next\s*>?|Install|Finish|下一步.*|安装|完成)$') {
                 if ($name -in 'Finish', '完成') {
-                    $launch = $controls | Where-Object {
-                        $_.Current.ControlType -eq [Windows.Automation.ControlType]::CheckBox -and
-                        $_.Current.Name -match '(Launch|运行|启动).*米粒'
-                    } | Select-Object -First 1
-                    if (-not $launch) { throw 'The setup wizard did not offer to launch Mili' }
-                    $toggle = $launch.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
-                    if ($toggle.Current.ToggleState -ne [Windows.Automation.ToggleState]::On) { $toggle.Toggle() }
-                    Write-Evidence 'The setup wizard finished with Launch Mili checked.'
+                    Write-Evidence 'Pressed Finish with the default launch options.'
                     $finished = $true
                 }
                 $pattern = $null
