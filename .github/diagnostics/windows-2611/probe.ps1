@@ -314,32 +314,49 @@ function Capture-AppWindow([string]$Name) {
     }
 }
 
-function Capture-ManualPortScreens {
-    $area = [Windows.Forms.SystemInformation]::WorkingArea
-    $width = [Math]::Min(1000, $area.Width - 12)
-    $height = [Math]::Min(710, $area.Height - 8)
-    [ProbeInput]::SetWindowPos($app.MainWindowHandle, [IntPtr](-1), 6, 4, $width, $height, 64) | Out-Null
-    [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
-    Start-Sleep -Milliseconds 1200
-
-    $bounds = App-WindowBounds
-    if ($bounds.Width -lt 950 -or $bounds.Height -lt 660) {
-        throw "The preview window is too small for a full desktop dashboard"
+function Verify-StartupNetworkRetry {
+    $rule = 'MiliStartupProbe-' + $env:GITHUB_RUN_ID
+    New-NetFirewallRule -Name $rule -DisplayName $rule -Program (Join-Path $bundle 'Mili.exe') -Direction Outbound -Action Block -Protocol TCP -RemotePort 443 | Out-Null
+    try {
+        Start-Mili 'retry'
+        $deadline = [DateTime]::UtcNow.AddSeconds(42)
+        do {
+            $app.Refresh()
+            if ($app.HasExited) { throw 'The app exited during offline startup' }
+            if ($app.MainWindowHandle -ne 0) {
+                $log = Read-SharedText (Join-Path $root 'retry-stdout.log')
+                if ($log -match 'App startup failed') { break }
+            }
+            Start-Sleep -Milliseconds 450
+        } while ([DateTime]::UtcNow -lt $deadline)
+        if ($log -notmatch 'App startup failed') {
+            Capture-State 'offline-stalled'
+            throw 'The startup failure did not surface within the expected time'
+        }
+        $area = [Windows.Forms.SystemInformation]::WorkingArea
+        [ProbeInput]::SetWindowPos($app.MainWindowHandle, [IntPtr](-1), 6, 4,
+            [Math]::Min(1000, $area.Width - 12), [Math]::Min(710, $area.Height - 8), 64) | Out-Null
+        [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
+        Start-Sleep -Milliseconds 900
+        Capture-AppWindow 'windows-startup-network-error'
+        Write-Evidence 'Blocking HTTPS for the installed app resulted in a startup error on its first process.'
+    } finally {
+        Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue
     }
-    Capture-AppWindow 'windows-home'
 
-    $port = Find-Control '代理端口|ProxyPort'
-    if ($port) {
-        Click-Control $port
+    $retry = Find-Control '^重试$|^Retry$'
+    if ($retry) {
+        Click-Control $retry
     } else {
-        # The release build sometimes exposes only the Flutter pane to UI Automation.
-        [ProbeInput]::SetCursorPos([int]($bounds.Right - 90), [int]($bounds.Top + 548)) | Out-Null
+        $bounds = App-WindowBounds
+        [ProbeInput]::SetCursorPos([int]($bounds.X + $bounds.Width / 2),
+            [int]($bounds.Y + $bounds.Height / 2 + 59)) | Out-Null
         [ProbeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
         [ProbeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
     }
-    Start-Sleep -Milliseconds 900
-    Capture-AppWindow 'windows-manual-port'
-    Write-Evidence "Captured the installed app's home and the form opened from the proxy port row."
+    Await-AuthenticatedHome 'retry'
+    Capture-AppWindow 'windows-startup-recovered'
+    Write-Evidence "After restoring HTTPS and pressing Retry, the original app process $($app.Id) imported its production subscription."
 }
 
 function Await-AuthenticatedHome([string]$Scenario) {
@@ -393,9 +410,7 @@ try {
 
     Probe-PackagedCore
     Prepare-AuthenticatedProfile
-    Start-Mili 'clean'
-    Await-AuthenticatedHome 'clean'
-    Capture-ManualPortScreens
+    Verify-StartupNetworkRetry
 } finally {
     Stop-Mili
     if ($legacyHelper) { $legacyHelper.Stop() }

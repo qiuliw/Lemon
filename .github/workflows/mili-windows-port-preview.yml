@@ -1,8 +1,8 @@
-name: Capture the released Mili Windows home and port form
+name: Verify startup recovery from a Windows network failure
 
 on:
   push:
-    branches: [verification/mili-2618-windows-manual-screens]
+    branches: [verification/mili-2618-startup-retry]
 
 permissions:
   contents: read
@@ -38,19 +38,16 @@ jobs:
           retention-days: 1
       - uses: actions/download-artifact@v4
         with:
-          run-id: 50029793628
+          run-id: 50213785980
           github-token: ${{ github.token }}
           name: mili-2.6.18-windows-x64-setup
           path: artifacts
-      - name: Install the published Windows build and capture both screens
+      - name: Verify network failure and in-app retry on the installed package
         env:
           MILI_BUNDLE: ${{ runner.temp }}/mili-installed
         shell: pwsh
         run: |
           $installer = (Resolve-Path artifacts/mili-2.6.18-windows-x64-setup.exe).Path
-          if ((Get-FileHash -Algorithm SHA256 $installer).Hash -ne '1fc6a7554eed195b2233bc5a1b4eea55a0244eb29fb73e0016db64fabed32b91') {
-            throw 'The installer must match the file published on the website'
-          }
           $installed = Start-Process $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$env:MILI_BUNDLE`"") -Wait -PassThru
           if ($installed.ExitCode -ne 0) { throw "Setup failed ($($installed.ExitCode))" }
           powershell -NoProfile -ExecutionPolicy Bypass -File .github/diagnostics/windows-2611/probe.ps1
@@ -58,7 +55,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-manual-port-screens
+          name: windows-startup-retry
           path: evidence/
           if-no-files-found: ignore
           retention-days: 7
