@@ -314,32 +314,29 @@ function Capture-AppWindow([string]$Name) {
     }
 }
 
-function Capture-ManualPortScreens {
-    $area = [Windows.Forms.SystemInformation]::WorkingArea
-    $width = [Math]::Min(1000, $area.Width - 12)
-    $height = [Math]::Min(710, $area.Height - 8)
-    [ProbeInput]::SetWindowPos($app.MainWindowHandle, [IntPtr](-1), 6, 4, $width, $height, 64) | Out-Null
+function Verify-ProxyOnFirstLaunch {
     [ProbeInput]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
-    Start-Sleep -Milliseconds 1200
-
-    $bounds = App-WindowBounds
-    if ($bounds.Width -lt 950 -or $bounds.Height -lt 660) {
-        throw "The preview window is too small for a full desktop dashboard"
-    }
-    Capture-AppWindow 'windows-home'
-
-    $port = Find-Control '代理端口|ProxyPort'
-    if ($port) {
-        Click-Control $port
-    } else {
-        # The release build sometimes exposes only the Flutter pane to UI Automation.
-        [ProbeInput]::SetCursorPos([int]($bounds.Right - 90), [int]($bounds.Top + 548)) | Out-Null
-        [ProbeInput]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
-        [ProbeInput]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
-    }
-    Start-Sleep -Milliseconds 900
-    Capture-AppWindow 'windows-manual-port'
-    Write-Evidence "Captured the installed app's home and the form opened from the proxy port row."
+    [ProbeInput]::StartProxyShortcut()
+    $proxyKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+    $deadline = [DateTime]::UtcNow.AddSeconds(18)
+    do {
+        $app.Refresh()
+        if ($app.HasExited) { throw 'The first process exited before enabling the proxy' }
+        $settings = Get-ItemProperty $proxyKey
+        $bound = @(Get-NetTCPConnection -State Listen -LocalPort 7890 -ErrorAction SilentlyContinue |
+            Where-Object { $_.OwningProcess -in @(Core-Processes).Id })
+        if ($bound.Count -and $settings.ProxyEnable -eq 1 -and $settings.ProxyServer -eq '127.0.0.1:7890') {
+            Write-Evidence "The first process after installation (pid=$($app.Id)) enabled its listener and the system proxy at 7890."
+            $code = & curl.exe -fsS --connect-timeout 6 --max-time 15 --retry 1 --proxy http://127.0.0.1:7890 --output NUL --write-out '%{http_code}' 'https://www.gstatic.com/generate_204'
+            if ($LASTEXITCODE -ne 0 -or $code -ne '204') { throw 'The first-launch HTTPS traffic check failed' }
+            Capture-AppWindow 'windows-first-launch-connected'
+            Write-Evidence 'An HTTPS request succeeded through the proxy, without restarting the first app process.'
+            return
+        }
+        Start-Sleep -Milliseconds 350
+    } while ([DateTime]::UtcNow -lt $deadline)
+    Capture-AppWindow 'windows-first-launch-stalled'
+    throw 'The first app process did not start the proxy listener'
 }
 
 function Await-AuthenticatedHome([string]$Scenario) {
@@ -395,7 +392,7 @@ try {
     Prepare-AuthenticatedProfile
     Start-Mili 'clean'
     Await-AuthenticatedHome 'clean'
-    Capture-ManualPortScreens
+    Verify-ProxyOnFirstLaunch
 } finally {
     Stop-Mili
     if ($legacyHelper) { $legacyHelper.Stop() }
