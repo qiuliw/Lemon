@@ -72,7 +72,7 @@ def verify_startup(app, temp, token=None):
                     time.sleep(1)
                 if process.poll() is not None:
                     print(f'Application exit status: {process.returncode}', flush=True)
-                markers = ['快速认证成功', '启动时自动导入订阅', '订阅配置导入失败', 'interval', '加载失败', 'Unauthorized']
+                markers = ['快速认证成功', '启动时自动导入订阅', '订阅配置导入失败', 'interval', '加载失败', 'Unauthorized', '[Main] 开始初始化', '[Main] 安全配置加载成功', '[Main] XBoard配置模块初始化成功', '初始化检查', '[Startup] Login page rendered']
                 print('Observed milestones: ' + ', '.join(marker for marker in markers if marker in log.read_text(errors='replace')), flush=True)
                 expected = 'import the subscription' if token else 'render the login screen'
                 raise RuntimeError(f'The packaged macOS app did not {expected}')
@@ -142,10 +142,11 @@ app = Path(sys.argv[1])
 account_path = Path(sys.argv[2])
 try:
     with tempfile.TemporaryDirectory(prefix='mili-macos-release-') as name:
-        verify_startup(app, Path(name))
-        support = Path.home() / 'Library/Application Support' / DOMAIN
-        if support.exists():
-            shutil.move(str(support), Path(name) / 'first-launch-state')
+        if os.environ.get('MILI_AUTHENTICATED_ONLY') != '1':
+            verify_startup(app, Path(name))
+            support = Path.home() / 'Library/Application Support' / DOMAIN
+            if support.exists():
+                shutil.move(str(support), Path(name) / 'first-launch-state')
         token = wait_for_account(json.loads(account_path.read_text()))
         verify_startup(app, Path(name), token)
         test_packaged_core(app, token, Path(name))

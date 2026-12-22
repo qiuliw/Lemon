@@ -24,6 +24,7 @@ jobs:
       MILI_HOST_ARCH: ${{ matrix.host_arch }}
       MILI_CORE_ARCH: ${{ matrix.core_arch }}
       MILI_PACKAGE_ARCH: ${{ matrix.package_arch }}
+      MILI_AUTHENTICATED_ONLY: "1"
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
