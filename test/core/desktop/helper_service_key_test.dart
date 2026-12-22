@@ -73,8 +73,8 @@ void main() {
           'set(core_manifest_file \\"\\\${core_set_dir}/$manifest\\")',
         ],
         'windows/packaging/exe/inno_setup.iss': [
-          '-Name FlClash,$coreFileName,$appHelperService -ErrorAction',
-          "ExpandConstant('{app}\\\\$exe')",
+          '-Name Mili,MiliCore,$coreFileName,$appHelperService -ErrorAction',
+          "ExpandConstant('{app}\\$exe')",
         ],
       }.entries) {
         final script = File(path).readAsStringSync();

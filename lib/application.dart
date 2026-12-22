@@ -14,6 +14,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/xboard/features/initialization/providers/initialization_provider.dart';
 import 'package:fl_clash/xboard/features/online_support/providers/websocket_auto_connector.dart';
+import 'package:fl_clash/xboard/features/update_check/update_check.dart';
 import 'package:fl_clash/xboard/router/app_router.dart' as mili;
 import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:flutter/material.dart' as material;
@@ -71,6 +72,9 @@ class ApplicationState extends ConsumerState<Application> {
   void initState() {
     super.initState();
     SystemNavigator.setFrameworkHandlesBack(true);
+    ref.listenManual(isInitializedProvider, (_, ready) {
+      if (ready) unawaited(_checkMiliUpdate());
+    });
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       if (globalState.navigatorKey.currentContext != null) {
         await bootstrap.attach();
@@ -88,6 +92,22 @@ class ApplicationState extends ConsumerState<Application> {
         );
       }
     });
+  }
+
+  Future<void> _checkMiliUpdate() async {
+    await Future<void>.delayed(const Duration(seconds: 5));
+    if (!mounted) return;
+    await ref.read(updateCheckProvider.notifier).checkForUpdates();
+    if (!mounted) return;
+    final update = ref.read(updateCheckProvider);
+    final navigatorContext = globalState.navigatorKey.currentContext;
+    if (update.hasUpdate && navigatorContext != null) {
+      await material.showDialog<void>(
+        context: navigatorContext,
+        barrierDismissible: !update.forceUpdate,
+        builder: (_) => UpdateDialog(state: update),
+      );
+    }
   }
 
   void _initLink() {
