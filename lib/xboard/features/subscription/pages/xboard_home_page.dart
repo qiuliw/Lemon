@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/views/dashboard/widgets/live_status.dart';
 import 'package:fl_clash/views/profiles/extend/extend.dart';
 import 'package:fl_clash/xboard/ui/lemon_theme.dart';
 import 'package:fl_clash/xboard/ui/ink_card.dart';
@@ -107,6 +108,9 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
     final theme = Theme.of(context);
     final desktop = isLemonDesktop(theme.platform);
     final profile = ref.watch(currentProfileProvider);
+    final hasServiceFaults = ref.watch(
+      serviceFaultsProvider.select((faults) => faults.isNotEmpty),
+    );
 
     return Scaffold(
       appBar: desktop
@@ -133,6 +137,7 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                 ),
               ),
               actions: [
+                if (hasServiceFaults) const LiveStatusButton(),
                 TextButton.icon(
                   icon: const Icon(Icons.card_giftcard, size: 20),
                   label: Text(labels.xboardPlanInfo),
@@ -167,10 +172,11 @@ class _XBoardHomePageState extends ConsumerState<XBoardHomePage>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (desktop)
-                    const Row(
+                    Row(
                       children: [
-                        Expanded(child: NoticeBanner()),
-                        Padding(
+                        const Expanded(child: NoticeBanner()),
+                        if (hasServiceFaults) const LiveStatusButton(),
+                        const Padding(
                           padding: EdgeInsetsDirectional.only(
                             end: 16,
                             bottom: 4,

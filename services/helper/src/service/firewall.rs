@@ -42,13 +42,15 @@ mod tests {
     use super::*;
     use std::io::Error;
 
+    const RULE_ARG: &str = concat!("name=", env!("HELPER_SERVICE_NAME"));
+
     const CORE: &str = r"C:\Program Files\FlClashHelperService\FlClashCore.exe";
     const DELETE: [&str; 7] = [
         "advfirewall",
         "firewall",
         "delete",
         "rule",
-        "name=FlClashHelperService",
+        RULE_ARG,
         "dir=in",
         r"program=C:\Program Files\FlClashHelperService\FlClashCore.exe",
     ];
@@ -57,7 +59,7 @@ mod tests {
         "firewall",
         "add",
         "rule",
-        "name=FlClashHelperService",
+        RULE_ARG,
         "dir=in",
         "action=allow",
         "enable=yes",
@@ -133,12 +135,7 @@ mod tests {
 
     #[test]
     fn a_rule_of_the_same_name_for_another_program_survives_install_and_uninstall() {
-        let other = rule(&[
-            "name=FlClashHelperService",
-            "dir=in",
-            "action=block",
-            r"program=C:\other.exe",
-        ]);
+        let other = rule(&[RULE_ARG, "dir=in", "action=block", r"program=C:\other.exe"]);
         let mut rules = Rules(vec![other.clone()]);
         allow_core(Path::new(CORE), |arguments| rules.netsh(arguments)).unwrap();
         assert!(rules.0.contains(&other));

@@ -4,6 +4,7 @@ import http.client
 import json
 from pathlib import Path
 import secrets
+import socket
 import socketserver
 import subprocess
 import sys
@@ -15,6 +16,7 @@ import urllib.request
 
 TEST_DESTINATION = "192.0.2.55"
 TEST_ADAPTER = "MiliQATun"
+MIXED_PORT = 17901
 
 
 class FixtureProxy(socketserver.StreamRequestHandler):
@@ -28,6 +30,12 @@ class FixtureProxy(socketserver.StreamRequestHandler):
                 pass
         marker = self.server.marker
         self.wfile.write(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: " + str(len(marker)).encode() + b"\r\n\r\n" + marker)
+
+
+class ExclusiveFixtureProxy(socketserver.ThreadingTCPServer):
+    def server_bind(self):
+        self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 def write_profile(prefs, secret, shared_port, dedicated_port):
@@ -53,7 +61,8 @@ rules:
         "appSetting": {"autoRun": True, "disclaimerAccepted": True},
         "networkProps": {"systemProxy": False},
         "patchClashConfig": {
-            "mixed-port": 17901,
+            "mixed-port": MIXED_PORT,
+            "bind-address": "127.0.0.1",
             "mode": "rule",
             "external-controller": "127.0.0.1:9090",
             "secret": secret,
@@ -63,10 +72,10 @@ rules:
     prefs.write_text(json.dumps({"flutter.config": json.dumps(config)}), encoding="utf-8")
 
 
-def controller(secret, group=None):
+def controller(secret, group=None, path="/proxies/qa-route"):
     body = json.dumps({"name": group}).encode() if group else None
     request = urllib.request.Request(
-        "http://127.0.0.1:9090/proxies/qa-route",
+        f"http://127.0.0.1:9090{path}",
         data=body,
         headers={"Authorization": f"Bearer {secret}", "Content-Type": "application/json"},
         method="PUT" if group else "GET",
@@ -85,10 +94,13 @@ def wait_until(check, message):
 
 
 def verify(bundle, prefs):
-    with socketserver.ThreadingTCPServer(("127.0.0.1", 0), FixtureProxy) as shared, \
-            socketserver.ThreadingTCPServer(("127.0.0.1", 0), FixtureProxy) as dedicated:
-        shared.marker, dedicated.marker = b"shared", b"dedicated"
-        for proxy in (shared, dedicated):
+    with (
+        socketserver.ThreadingTCPServer(("127.0.0.1", 0), FixtureProxy) as shared,
+        socketserver.ThreadingTCPServer(("127.0.0.1", 0), FixtureProxy) as dedicated,
+        ExclusiveFixtureProxy(("127.0.0.1", MIXED_PORT), FixtureProxy) as occupied,
+    ):
+        shared.marker, dedicated.marker, occupied.marker = b"shared", b"dedicated", b"occupied"
+        for proxy in (shared, dedicated, occupied):
             threading.Thread(target=proxy.serve_forever, daemon=True).start()
         secret = secrets.token_urlsafe(32)
         write_profile(prefs, secret, shared.server_address[1], dedicated.server_address[1])
@@ -110,6 +122,17 @@ def verify(bundle, prefs):
         try:
             wait_until(controller_ready, "Concord did not load the migrated proxy groups")
             wait_until(adapter_ready, "Concord did not start the Windows TUN adapter")
+            if controller(secret, path="/configs")["mixed-port"] != MIXED_PORT:
+                raise RuntimeError("Concord changed the configured mixed port when it was occupied")
+            connection = http.client.HTTPConnection("127.0.0.1", MIXED_PORT, timeout=5)
+            try:
+                connection.request("GET", "/")
+                response = connection.getresponse()
+                if response.status != 200 or response.read() != b"occupied":
+                    raise RuntimeError("The original listener lost the occupied mixed port")
+            finally:
+                connection.close()
+            print("Concord kept the configured mixed port and the existing listener.", flush=True)
             for group in ("shared", "dedicated", "shared"):
                 if controller(secret, group) != 204 or controller(secret)["now"] != group:
                     raise RuntimeError(f"Concord did not select {group}")
@@ -126,7 +149,7 @@ def verify(bundle, prefs):
             if app.poll() is None:
                 app.terminate()
                 app.wait(timeout=10)
-            for proxy in (shared, dedicated):
+            for proxy in (shared, dedicated, occupied):
                 proxy.shutdown()
 
 

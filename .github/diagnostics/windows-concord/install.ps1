@@ -75,6 +75,12 @@ try {
     if ((Get-FileHash $oldHelper).Hash -eq $oldDigest) { throw 'Upgrade did not replace the legacy helper' }
     if ([IO.File]::ReadAllText($prefs) -ne $existing) { throw 'Setup changed the existing preferences' }
     if ((Get-Service $serviceName).Status -ne 'Running') { throw 'Upgrade did not restart the helper' }
+    $installedCore = Join-Path $env:ProgramFiles 'MiliHelperService\FlClashCore.exe'
+    $firewallRules = @(Get-NetFirewallRule -DisplayName $serviceName -Enabled True -Direction Inbound -Action Allow | Where-Object {
+        [Environment]::ExpandEnvironmentVariables(($_ | Get-NetFirewallApplicationFilter).Program) -eq $installedCore
+    })
+    if ($firewallRules.Count -ne 1) { throw 'Expected one Helper firewall rule scoped to the installed Core' }
+    Write-Host 'The installed Helper added one inbound firewall rule for its Core.'
     Assert-InstalledLogin $upgrade 'Overlay Windows installation'
     $migrated = (Get-Content -Raw $prefs | ConvertFrom-Json).'flutter.config' | ConvertFrom-Json
     if ($migrated.patchClashConfig.'mixed-port' -ne 17901) { throw 'Upgrade lost the configured proxy port' }
