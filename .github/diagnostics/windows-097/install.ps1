@@ -48,12 +48,10 @@ try {
     Install-TestBundle $Candidate $upgrade
     if ((Get-FileHash $oldHelper).Hash -eq $oldDigest) { throw 'Upgrade did not replace the legacy helper' }
     if ([IO.File]::ReadAllText($prefs) -ne $existing) { throw 'Upgrade changed the existing preferences' }
-    if ((Get-Service $serviceName).Status -ne 'Stopped') { throw 'Upgrade left the old helper running' }
-    Invoke-Probe $upgrade @('--window')
-    Write-Host 'Windows overlay installation replaced the old helper and preserved preferences.'
+    if ((Get-Service $serviceName).Status -ne 'Running') { throw 'Upgrade did not restart the helper service' }
+    Invoke-Probe $upgrade @('--window','--login')
+    Write-Host 'Windows overlay installation restarted the upgraded helper and preserved preferences.'
 
-    $repair = Start-Process $oldHelper -ArgumentList '--install-service' -Wait -PassThru
-    if ($repair.ExitCode -ne 0) { throw 'The helper could not register its service and loopback rule' }
     $rules = @(Get-NetFirewallRule -DisplayName 'Mili-Helper-Localhost-TCP')
     if ($rules.Count -ne 1) { throw 'Expected exactly one helper firewall rule' }
     $addresses = Get-NetFirewallAddressFilter -AssociatedNetFirewallRule $rules[0]

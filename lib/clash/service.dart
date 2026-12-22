@@ -187,7 +187,12 @@ class ClashService extends ClashHandlerInterface {
   @override
   shutdown() async {
     if (Platform.isWindows) {
-      await request.stopCoreByHelper();
+      try {
+        await _windowsStarting;
+      } finally {
+        await _closeWindowsCore();
+      }
+      return true;
     }
     await _destroySocket();
     process?.kill();

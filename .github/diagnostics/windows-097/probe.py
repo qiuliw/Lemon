@@ -71,15 +71,24 @@ def window_is_visible(pid):
     return bool(found)
 
 
-def start_ui(bundle):
-    app = subprocess.Popen([str(bundle / "Mili.exe")], cwd=bundle, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        eventually(lambda: app.poll() is None and window_is_visible(app.pid), "installed Mili never showed a window", 65)
-    finally:
-        if app.poll() is None:
-            app.terminate()
-        app.wait(timeout=10)
-    print("Installed Mili opened its window", flush=True)
+def start_ui(bundle, login):
+    with tempfile.TemporaryDirectory() as temp:
+        log = Path(temp) / "startup.log"
+        with log.open("wb") as output:
+            app = subprocess.Popen([str(bundle / "Mili.exe")], cwd=bundle, stdout=output, stderr=subprocess.STDOUT)
+        try:
+            eventually(lambda: app.poll() is None and window_is_visible(app.pid), "installed Mili never showed a window", 65)
+            print("Installed Mili opened its window", flush=True)
+            if login:
+                def login_rendered():
+                    require(app.poll() is None, "Mili exited before rendering login")
+                    return b"[Startup] Login page rendered" in log.read_bytes()
+                eventually(login_rendered, "upgraded Mili never rendered login", 60)
+                print("Upgraded Mili rendered login with saved preferences", flush=True)
+        finally:
+            if app.poll() is None:
+                app.terminate()
+            app.wait(timeout=10)
 
 
 def free_port():
@@ -162,24 +171,32 @@ def probe_core(bundle, test_tun):
                     }
                     require(rpc("setupConfig", {"config": config, "selected-map": {"route": "shared"}, "test-url": "http://qa.invalid/"}) == "", "fixture configuration failed")
                     require(rpc("startListener") is True, "core listener failed")
+                    tun_destination = "192.0.2.55"
                     if test_tun:
                         def tun_ready():
                             result = subprocess.run(["powershell", "-NoProfile", "-Command", f"[bool](Get-NetAdapter -Name '{tun_name}' -ErrorAction SilentlyContinue)"], capture_output=True, text=True, timeout=10)
                             return "True" in result.stdout
                         eventually(tun_ready, "privileged core did not create the test TUN adapter")
+                        # Exercise packets through the adapter without replacing the runner's default route.
+                        subprocess.run(
+                            ["powershell", "-NoProfile", "-Command", f"New-NetRoute -PolicyStore ActiveStore -InterfaceAlias '{tun_name}' -DestinationPrefix '{tun_destination}/32' -NextHop 0.0.0.0 -ErrorAction Stop | Out-Null"],
+                            check=True, timeout=20,
+                        )
                         print("TUN adapter created by the helper-owned core", flush=True)
                     for group in ("shared", "dedicated", "shared"):
                         require(rpc("changeProxy", {"group-name": "route", "proxy-name": group}) == "", f"could not select {group}")
                         require(rpc("getProxies")["route"]["now"] == group, f"unexpected core selection for {group}")
-                        connection = http.client.HTTPConnection("127.0.0.1", mixed_port, timeout=6)
+                        destination, port = (tun_destination, 80) if test_tun else ("127.0.0.1", mixed_port)
+                        connection = http.client.HTTPConnection(destination, port, timeout=8)
                         try:
-                            connection.request("GET", "http://qa.invalid/", headers={"Host": "qa.invalid"})
+                            connection.request("GET", "/" if test_tun else "http://qa.invalid/", headers={"Host": "qa.invalid"})
                             response = connection.getresponse()
                             require(response.status == 200 and response.read() == group.encode(), f"traffic did not use the {group} exit")
                         finally:
                             connection.close()
                     rpc("stopListener")
-                    print("Shared → dedicated → shared switched the actual upstream traffic", flush=True)
+                    source = "TUN" if test_tun else "HTTP proxy"
+                    print(f"Shared -> dedicated -> shared switched upstream traffic over {source}", flush=True)
                 finally:
                     shared.shutdown()
                     dedicated.shutdown()
@@ -200,10 +217,11 @@ def main():
     parser.add_argument("bundle", type=Path)
     parser.add_argument("--tun", action="store_true")
     parser.add_argument("--window", action="store_true")
+    parser.add_argument("--login", action="store_true")
     args = parser.parse_args()
     bundle = args.bundle.resolve()
     if args.window:
-        start_ui(bundle)
+        start_ui(bundle, args.login)
     if args.tun:
         expected = hashlib.sha256((bundle / "MiliCore.exe").read_bytes()).hexdigest()
         eventually(lambda: http_helper("ping") == expected, "installed helper did not acknowledge the new core")

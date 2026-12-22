@@ -36,6 +36,9 @@ Name: "{autodesktop}\米粒AI加速器"; Filename: "{app}\Mili.exe"; Tasks: desk
 Filename: "{app}\Mili.exe"; Description: "{cm:LaunchProgram,米粒AI加速器}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+var
+  RestartMiliHelper: Boolean;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ServicePath: String;
@@ -60,6 +63,22 @@ begin
     Result := 'Allow the installer to stop the previous Mili helper service, then retry.';
     exit;
   end;
-  if (ResultCode <> 0) and (ResultCode <> 1062) then
+  if (ResultCode <> 0) and (ResultCode <> 1062) then begin
     Result := 'Could not stop the previous Mili helper service.';
+    exit;
+  end;
+  RestartMiliHelper := True;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+begin
+  if (CurStep = ssPostInstall) and RestartMiliHelper then begin
+    if (not ShellExec('runas', ExpandConstant('{app}\MiliHelperService.exe'),
+      '--install-service', '', SW_HIDE, ewWaitUntilTerminated, ResultCode))
+      or (ResultCode <> 0) then
+      SuppressibleMsgBox('Could not restart the Mili helper service. Re-enable the virtual network adapter in Mili.',
+        mbError, MB_OK, IDOK);
+  end;
 end;
