@@ -103,6 +103,12 @@ jobs:
           Get-Content .dart_tool/setup_build_cache/hook.log -Tail 80 -ErrorAction SilentlyContinue | Write-Host
           Get-ChildItem .dart_tool/hooks_runner -Recurse -Filter stderr.txt -ErrorAction SilentlyContinue |
             ForEach-Object { Get-Content $_.FullName -Tail 24 | Write-Host }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mili-windows-${{ matrix.arch }}
+          path: dist/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
       - name: Verify the installed app and legacy upgrade
         shell: pwsh
         run: |
@@ -114,12 +120,6 @@ jobs:
           if ((Get-FileHash $previous).Hash -ne '${{ matrix.sha256 }}') { throw '2.6.19 checksum mismatch' }
           .github/diagnostics/windows-concord/legacy-migration.ps1 -Candidate $candidate[0].FullName -Previous $previous
           .github/diagnostics/windows-concord/install.ps1 -Candidate $candidate[0].FullName -Previous $previous
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mili-windows-${{ matrix.arch }}-verified
-          path: dist/*-setup.exe
-          if-no-files-found: error
-          retention-days: 7
 
   package-identity:
     if: github.ref_name != 'integration/flclash-0.9.7-legacy-uninstall'
