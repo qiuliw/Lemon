@@ -14,6 +14,9 @@ jobs:
     name: Windows ${{ matrix.build_arch }} installed runtime
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
+    concurrency:
+      group: mili-flclash-097-windows-${{ matrix.build_arch }}
+      cancel-in-progress: true
     env:
       MILI_VERSION: 2.6.19
       MILI_BUILD: 2026122203

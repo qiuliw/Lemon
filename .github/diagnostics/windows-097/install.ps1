@@ -42,7 +42,7 @@ $existing = @{'flutter.config'='{"appSetting":{"disclaimerAccepted":true,"autoRu
 $oldHelper = Join-Path $upgrade 'MiliHelperService.exe'
 $oldDigest = (Get-FileHash $oldHelper).Hash
 try {
-    sc.exe create $serviceName "binPath= `"$oldHelper`"" 'start= demand'
+    sc.exe create $serviceName binPath= $oldHelper start= demand
     if ($LASTEXITCODE -ne 0) { throw 'Failed to seed the previous helper' }
     Start-Service $serviceName
     Install-TestBundle $Candidate $upgrade
@@ -52,8 +52,8 @@ try {
     Invoke-Probe $upgrade @('--window')
     Write-Host 'Windows overlay installation replaced the old helper and preserved preferences.'
 
-    $repair = Start-Process $oldHelper -ArgumentList '--allow-loopback' -Wait -PassThru
-    if ($repair.ExitCode -ne 0) { throw 'The helper could not install its loopback rule' }
+    $repair = Start-Process $oldHelper -ArgumentList '--install-service' -Wait -PassThru
+    if ($repair.ExitCode -ne 0) { throw 'The helper could not register its service and loopback rule' }
     $rules = @(Get-NetFirewallRule -DisplayName 'Mili-Helper-Localhost-TCP')
     if ($rules.Count -ne 1) { throw 'Expected exactly one helper firewall rule' }
     $addresses = Get-NetFirewallAddressFilter -AssociatedNetFirewallRule $rules[0]
@@ -61,7 +61,6 @@ try {
     if ($addresses.LocalAddress -ne '127.0.0.1' -or $addresses.RemoteAddress -ne '127.0.0.1' -or $ports.LocalPort -ne '47891') {
         throw 'Helper firewall rule is broader than its local endpoint'
     }
-    Start-Service $serviceName
     Invoke-Probe $upgrade @('--tun')
 } finally {
     Stop-Service $serviceName -ErrorAction SilentlyContinue

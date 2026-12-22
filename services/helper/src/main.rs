@@ -18,7 +18,7 @@ pub fn main() -> anyhow::Result<()> {
                 .build()?
                 .block_on(service::pipe::bridge(&address))
         }
-        Some("--allow-loopback") => service::windows::allow_loopback(),
+        Some("--install-service") => service::windows::install_service(),
         _ => Ok(service::windows::main()?),
     }
 }

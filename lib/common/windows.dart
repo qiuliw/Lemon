@@ -85,31 +85,7 @@ class Windows {
       return true;
     }
 
-    final command = [
-      "/c",
-      if (status == WindowsHelperServiceStatus.presence) ...[
-        "sc",
-        "stop",
-        appHelperService,
-        "&",
-        "sc",
-        "delete",
-        appHelperService,
-        "&&",
-      ],
-      "sc",
-      "create",
-      appHelperService,
-      'binPath= "${appPath.helperPath}"',
-      'start= auto',
-      "&&",
-      "sc",
-      "start",
-      appHelperService,
-    ].join(" ");
-
-    final res = runas("cmd.exe", command);
-
+    final res = runas(appPath.helperPath, '--install-service');
     if (!res) return false;
     final wait = Stopwatch()..start();
     while (wait.elapsed < const Duration(seconds: 12)) {

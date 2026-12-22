@@ -1,32 +1,96 @@
 use crate::service::hub::run_service;
+use anyhow::{bail, Context};
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::io;
 use std::os::windows::process::CommandExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use tokio::runtime::Runtime;
 
 use windows_service::{
     define_windows_service,
     service::{
-        ServiceControl, ServiceControlAccept, ServiceExitCode, ServiceState, ServiceStatus,
-        ServiceType,
+        Service, ServiceAccess, ServiceControl, ServiceControlAccept, ServiceErrorControl,
+        ServiceExitCode, ServiceInfo, ServiceStartType, ServiceState, ServiceStatus, ServiceType,
     },
     service_control_handler::{self, ServiceControlHandlerResult},
-    service_dispatcher, Result,
+    service_dispatcher,
+    service_manager::{ServiceManager, ServiceManagerAccess},
+    Result,
 };
 
 const SERVICE_NAME: &str = "MiliHelperService";
 
 const SERVICE_TYPE: ServiceType = ServiceType::OWN_PROCESS;
 
-/// Runs only from the user's elevated TUN installation request.
-pub fn allow_loopback() -> anyhow::Result<()> {
+/// Wait for the SCM to finish the previous operation before updating the service.
+/// Adapted from FlClash v0.9.7's Windows helper registration.
+fn wait_for_state(service: &Service, expected: ServiceState) -> anyhow::Result<()> {
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < deadline {
+        if service.query_status()?.current_state == expected {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    bail!("Mili helper did not reach the {expected:?} state")
+}
+
+pub fn install_service() -> anyhow::Result<()> {
+    let helper = std::env::current_exe()?;
+    let manager = ServiceManager::local_computer(
+        None::<&str>,
+        ServiceManagerAccess::CONNECT | ServiceManagerAccess::CREATE_SERVICE,
+    )
+    .context("open Windows service manager")?;
+    let info = ServiceInfo {
+        name: OsString::from(SERVICE_NAME),
+        display_name: OsString::from(SERVICE_NAME),
+        service_type: SERVICE_TYPE,
+        start_type: ServiceStartType::AutoStart,
+        error_control: ServiceErrorControl::Normal,
+        executable_path: helper.clone(),
+        launch_arguments: Vec::new(),
+        dependencies: Vec::new(),
+        account_name: None,
+        account_password: None,
+    };
+    let access = ServiceAccess::QUERY_STATUS
+        | ServiceAccess::START
+        | ServiceAccess::STOP
+        | ServiceAccess::CHANGE_CONFIG;
+    let service = match manager.open_service(SERVICE_NAME, access) {
+        Ok(service) => {
+            match service.query_status()?.current_state {
+                ServiceState::Stopped | ServiceState::StopPending => {}
+                ServiceState::StartPending => {
+                    wait_for_state(&service, ServiceState::Running)?;
+                    service.stop()?;
+                }
+                _ => {
+                    service.stop()?;
+                }
+            }
+            wait_for_state(&service, ServiceState::Stopped)?;
+            service.change_config(&info)?;
+            service
+        }
+        Err(windows_service::Error::Winapi(error)) if error.raw_os_error() == Some(1060) => {
+            manager.create_service(&info, access)?
+        }
+        Err(error) => return Err(error).context("open Mili helper service"),
+    };
+    allow_loopback(&helper)?;
+    service.start::<&OsStr>(&[])?;
+    wait_for_state(&service, ServiceState::Running)
+}
+
+fn allow_loopback(helper: &Path) -> anyhow::Result<()> {
     let mut directory = [0u16; 260];
     let len =
         unsafe { GetSystemDirectoryW(directory.as_mut_ptr(), directory.len() as u32) } as usize;
@@ -34,8 +98,7 @@ pub fn allow_loopback() -> anyhow::Result<()> {
         return Err(io::Error::last_os_error().into());
     }
     let system = PathBuf::from(String::from_utf16(&directory[..len])?);
-    let helper = std::env::current_exe()?;
-    super::firewall::allow_helper(&helper, |arguments| {
+    super::firewall::allow_helper(helper, |arguments| {
         let status = Command::new(system.join("netsh.exe"))
             .args(arguments)
             .creation_flags(0x0800_0000)
@@ -69,29 +132,44 @@ pub fn service_main(_arguments: Vec<OsString>) {
     }
 }
 async fn run_windows_service() -> anyhow::Result<()> {
+    let (stop, mut shutdown) = tokio::sync::watch::channel(false);
     let status_handle = service_control_handler::register(
         SERVICE_NAME,
         move |event| -> ServiceControlHandlerResult {
             match event {
                 ServiceControl::Interrogate => ServiceControlHandlerResult::NoError,
                 ServiceControl::Stop => {
-                    crate::service::hub::stop_managed_core();
-                    std::process::exit(0)
+                    stop.send_replace(true);
+                    ServiceControlHandlerResult::NoError
                 }
                 _ => ServiceControlHandlerResult::NotImplemented,
             }
         },
     )?;
 
-    status_handle.set_service_status(ServiceStatus {
+    let status = |state, accepted, code| ServiceStatus {
         service_type: SERVICE_TYPE,
-        current_state: ServiceState::Running,
-        controls_accepted: ServiceControlAccept::STOP,
-        exit_code: ServiceExitCode::Win32(0),
+        current_state: state,
+        controls_accepted: accepted,
+        exit_code: ServiceExitCode::Win32(code),
         checkpoint: 0,
         wait_hint: Duration::default(),
         process_id: None,
-    })?;
-
-    run_service().await
+    };
+    status_handle.set_service_status(status(
+        ServiceState::Running,
+        ServiceControlAccept::STOP,
+        0,
+    ))?;
+    let result = tokio::select! {
+        result = run_service() => result,
+        _ = shutdown.changed() => Ok(()),
+    };
+    crate::service::hub::stop_managed_core();
+    status_handle.set_service_status(status(
+        ServiceState::Stopped,
+        ServiceControlAccept::empty(),
+        u32::from(result.is_err()),
+    ))?;
+    result
 }
