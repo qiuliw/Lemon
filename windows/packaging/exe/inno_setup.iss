@@ -156,9 +156,65 @@ begin
   end;
 end;
 
+// Remove this migration once the per-user installers are out of support.
+function MigrateLegacyMili: String;
+var
+  UninstallKey, LegacyDir, Uninstaller, ImagePath, Args, PowerShell: String;
+  OwnHelper: Boolean;
+  ExitCode: Integer;
+begin
+  Result := '';
+  UninstallKey := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' +
+    ExpandConstant('{{APP_ID}}') + '_is1';
+  if not RegKeyExists(HKCU, UninstallKey) then exit;
+
+  Result := CustomMessage('LegacyMiliMigrationFailed');
+  if not RegQueryStringValue(HKCU, UninstallKey, 'InstallLocation', LegacyDir) then exit;
+  if not RegQueryStringValue(HKCU, UninstallKey, 'UninstallString', Uninstaller) then exit;
+  LegacyDir := RemoveBackslashUnlessRoot(LegacyDir);
+  Uninstaller := RemoveQuotes(Trim(Uninstaller));
+  if (LegacyDir = '') or (Pos('"', LegacyDir) > 0) or (Pos('"', Uninstaller) > 0) then exit;
+  if (CompareText(ExtractFileDir(Uninstaller), LegacyDir) <> 0) or
+    (Pos('unins', Lowercase(ExtractFileName(Uninstaller))) <> 1) or
+    (CompareText(ExtractFileExt(Uninstaller), '.exe') <> 0) or not FileExists(Uninstaller) then exit;
+
+  OwnHelper := RegQueryStringValue(HKLM, 'SYSTEM\CurrentControlSet\Services\MiliHelperService', 'ImagePath', ImagePath);
+  ImagePath := RemoveQuotes(Trim(ImagePath));
+  OwnHelper := OwnHelper and
+    ((CompareText(ImagePath, AddBackslash(LegacyDir) + 'MiliHelperService.exe') = 0) or
+     (CompareText(ImagePath, AddBackslash(LegacyDir) + 'MiliHelperService.1.exe') = 0));
+
+  StringChangeEx(LegacyDir, '''', '''''', True);
+  StringChangeEx(Uninstaller, '''', '''''', True);
+  PowerShell := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+  Args := '-NoProfile -NonInteractive -Command "$ErrorActionPreference = ''Stop''; $dir = ''' + LegacyDir + '''; ';
+  if OwnHelper then
+    Args := Args + '$sc = Join-Path ([Environment]::SystemDirectory) ''sc.exe''; ' +
+      '$service = Get-Service MiliHelperService; ' +
+      'if ($service.Status -ne ''Stopped'') { & $sc stop MiliHelperService; ' +
+      '$service.WaitForStatus(''Stopped'', [TimeSpan]::FromSeconds(12)) }; ' +
+      '& $sc delete MiliHelperService; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; ';
+  Args := Args + 'Get-Process -Name Mili,MiliCore,MiliHelperService,MiliHelperService.1 -ErrorAction SilentlyContinue | ' +
+    'Where-Object { $_.Path -and [IO.Path]::GetDirectoryName($_.Path) -eq $dir } | ForEach-Object { ' +
+    'if (!$_.HasExited) { Stop-Process -InputObject $_ -Force; ' +
+    'if (!$_.WaitForExit(7000)) { throw ''Legacy Mili did not exit'' } } }; exit 0"';
+  if not ExecAndLogOutput(PowerShell, Args, '', SW_HIDE, ewWaitUntilTerminated, ExitCode, nil) or (ExitCode <> 0) then exit;
+
+  Args := '-NoProfile -NonInteractive -Command "$ErrorActionPreference = ''Stop''; ' +
+    '$principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()); ' +
+    'if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { exit 5 }; ' +
+    '$process = Start-Process -FilePath ''' + Uninstaller + ''' -ArgumentList ' +
+    '''/VERYSILENT'', ''/SUPPRESSMSGBOXES'', ''/NORESTART'' -Wait -PassThru; exit $process.ExitCode"';
+  if not ExecAsOriginalUser(PowerShell, Args, '', SW_HIDE, ewWaitUntilTerminated, ExitCode) then exit;
+  Log('Legacy Mili uninstaller returned ' + IntToStr(ExitCode));
+  if (ExitCode = 0) and not RegKeyExists(HKCU, UninstallKey) then Result := '';
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   WaitForUpdatingApp;
+  Result := MigrateLegacyMili;
+  if Result <> '' then exit;
   UnregisterHelperService;
   KillProcesses;
   Result := '';
@@ -209,6 +265,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
 english.RemoveUserData=Also delete your profiles and settings?
+chineseSimplified.LegacyMiliMigrationFailed=无法自动卸载旧版米粒。请退出米粒，从 Windows 的已安装应用卸载旧版，再运行此安装包。
+english.LegacyMiliMigrationFailed=Could not remove the previous Mili installation. Exit Mili, uninstall the previous version in Windows Settings, and run this installer again.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
