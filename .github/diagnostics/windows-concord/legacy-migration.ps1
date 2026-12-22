@@ -7,10 +7,15 @@ if ($Fixture) {
     if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         throw 'The migration test must launch Setup from an unelevated session'
     }
-    $env:TEMP = (New-Item -ItemType Directory (Join-Path $Fixture 'test-temp')).FullName
+    $sid = $principal.Identity.User.Value
+    $profileKey = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid"
+    $env:USERPROFILE = (Get-ItemProperty $profileKey).ProfileImagePath
+    $env:APPDATA = Join-Path $env:USERPROFILE 'AppData\Roaming'
+    $env:LOCALAPPDATA = Join-Path $env:USERPROFILE 'AppData\Local'
+    $env:TEMP = Join-Path $env:LOCALAPPDATA 'Temp'
     $env:TMP = $env:TEMP
-    $env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
-    Write-Host "Unelevated test account with APPDATA=$env:APPDATA and TEMP=$env:TEMP"
+    New-Item -ItemType Directory -Path $env:APPDATA,$env:LOCALAPPDATA,$env:TEMP -Force | Out-Null
+    Write-Host "Unelevated fixture profile $env:USERPROFILE; shell local app data: $([Environment]::GetFolderPath('LocalApplicationData'))"
 
     $legacy = Join-Path $Fixture "Mili's old install"
     $upgrade = Join-Path $Fixture 'upgraded'
