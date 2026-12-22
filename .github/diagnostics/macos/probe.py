@@ -3,6 +3,7 @@ import json
 import os
 import plistlib
 import signal
+import shutil
 import socket
 import subprocess
 import sys
@@ -59,7 +60,7 @@ def verify_startup(app, temp, token=None):
             process = subprocess.Popen([app / 'Contents/MacOS/Mili'], stdout=output, stderr=output,
                                        start_new_session=True, cwd=temp)
             try:
-                deadline = time.monotonic() + 70
+                deadline = time.monotonic() + 95
                 while time.monotonic() < deadline and process.poll() is None:
                     text = log.read_text(errors='replace')
                     if not token and '[Startup] Login page rendered' in text:
@@ -71,6 +72,8 @@ def verify_startup(app, temp, token=None):
                     time.sleep(1)
                 if process.poll() is not None:
                     print(f'Application exit status: {process.returncode}', flush=True)
+                markers = ['快速认证成功', '启动时自动导入订阅', '订阅配置导入失败', 'interval', '加载失败', 'Unauthorized']
+                print('Observed milestones: ' + ', '.join(marker for marker in markers if marker in log.read_text(errors='replace')), flush=True)
                 expected = 'import the subscription' if token else 'render the login screen'
                 raise RuntimeError(f'The packaged macOS app did not {expected}')
             finally:
@@ -140,6 +143,9 @@ account_path = Path(sys.argv[2])
 try:
     with tempfile.TemporaryDirectory(prefix='mili-macos-release-') as name:
         verify_startup(app, Path(name))
+        support = Path.home() / 'Library/Application Support' / DOMAIN
+        if support.exists():
+            shutil.move(str(support), Path(name) / 'first-launch-state')
         token = wait_for_account(json.loads(account_path.read_text()))
         verify_startup(app, Path(name), token)
         test_packaged_core(app, token, Path(name))

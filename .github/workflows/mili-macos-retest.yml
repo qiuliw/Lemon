@@ -1,0 +1,71 @@
+name: Retest the Mili macOS installers against the corrected subscription
+on:
+  push:
+    branches: [verification/mili-2619-macos-install]
+concurrency:
+  group: mili-macos-2-6-19-verify
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  macos:
+    name: macOS ${{ matrix.package_arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            host_arch: x86_64
+            core_arch: amd64
+            package_arch: x64
+          - runner: macos-15
+            host_arch: arm64
+            core_arch: arm64
+            package_arch: arm64
+    env:
+      MILI_HOST_ARCH: ${{ matrix.host_arch }}
+      MILI_CORE_ARCH: ${{ matrix.core_arch }}
+      MILI_PACKAGE_ARCH: ${{ matrix.package_arch }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the disposable account request
+        run: |
+          umask 077
+          python3 - <<'PY'
+          import json, os, secrets
+          from pathlib import Path
+          token = secrets.token_hex(18)
+          account = {'email': f'mili-ci-{os.environ["GITHUB_RUN_ID"]}-{os.environ["MILI_PACKAGE_ARCH"]}-{token[:8]}@example.test', 'password': token}
+          (Path(os.environ['RUNNER_TEMP']) / 'account.json').write_text(json.dumps(account))
+          PY
+          openssl pkeyutl -encrypt -pubin -inkey .github/diagnostics/release-probe-public.pem \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+            -in "$RUNNER_TEMP/account.json" -out "$RUNNER_TEMP/account.enc"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-request-macos-${{ matrix.package_arch }}
+          path: ${{ runner.temp }}/account.enc
+          retention-days: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: mili-2.6.19-macos-${{ matrix.package_arch }}-built
+          path: artifacts
+          run-id: 50968049751
+          github-token: ${{ github.token }}
+      - name: Verify the copy installed from the disk image
+        run: |
+          mount="$RUNNER_TEMP/mili-image"
+          mkdir -p "$mount"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" artifacts/*.dmg
+          trap 'hdiutil detach "$mount"' EXIT
+          ditto "$mount/米粒AI加速器.app" "$RUNNER_TEMP/Mili.app"
+          python3 .github/diagnostics/macos/probe.py "$RUNNER_TEMP/Mili.app" "$RUNNER_TEMP/account.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mili-2.6.19-macos-${{ matrix.package_arch }}-verified
+          path: artifacts/*.dmg
+          if-no-files-found: error
+          retention-days: 7
