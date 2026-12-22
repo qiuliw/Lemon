@@ -7,9 +7,13 @@ $clean = Join-Path $root 'clean'
 $upgrade = Join-Path $root 'upgrade'
 
 function Install-TestBundle([string]$Installer, [string]$InstallDir) {
-    $setup = Start-Process $Installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$InstallDir`"") -PassThru
+    $log = "$InstallDir-setup.log"
+    $setup = Start-Process $Installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$InstallDir`"","/LOG=`"$log`"") -PassThru
     if (-not $setup.WaitForExit(90000)) { $setup.Kill(); throw 'Windows setup timed out' }
-    if ($setup.ExitCode -ne 0) { throw "Windows setup failed ($($setup.ExitCode))" }
+    if ($setup.ExitCode -ne 0) {
+        Get-Content $log -Tail 45 -ErrorAction SilentlyContinue | Write-Host
+        throw "Windows setup failed ($($setup.ExitCode))"
+    }
     foreach ($required in @('Mili.exe','MiliCore.exe','MiliHelperService.exe')) {
         if (-not (Test-Path (Join-Path $InstallDir $required))) { throw "Missing installed file $required" }
     }
@@ -21,6 +25,7 @@ function Invoke-Probe([string]$Bundle, [string[]]$Options) {
 }
 
 if (Get-Service $serviceName -ErrorAction SilentlyContinue) { throw 'This test requires a disposable Windows runner' }
+New-Item -ItemType Directory -Force -Path $root | Out-Null
 Install-TestBundle $Candidate $clean
 $ruleName = 'Mili QA block legacy core TCP'
 try {

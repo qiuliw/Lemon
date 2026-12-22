@@ -32,11 +32,18 @@ jobs:
             setup_arch: x64os
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        id: bundle
+        with:
+          path: build/windows/${{ matrix.build_arch }}/runner/Release
+          key: windows-097-1-${{ matrix.build_arch }}-${{ env.MILI_BUILD }}-${{ hashFiles('lib/**', 'core/**', 'assets/**', 'services/**', 'windows/runner/**', 'windows/flutter/**', 'windows/CMakeLists.txt', 'plugins/**', 'setup.dart', 'pubspec.yaml', 'pubspec.lock', 'arb/**') }}
       - uses: actions/setup-go@v6
+        if: steps.bundle.outputs.cache-hit != 'true'
         with:
           go-version: '1.27.3'
           cache-dependency-path: core/go.sum
       - name: Set up native Flutter
+        if: steps.bundle.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           $flutter = Join-Path $env:RUNNER_TEMP 'flutter'
@@ -46,6 +53,7 @@ jobs:
           & "$flutter\bin\flutter.bat" precache --windows
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build application and core
+        if: steps.bundle.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           Copy-Item assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
@@ -94,7 +102,12 @@ jobs:
               $stream.Dispose()
             }
           }
-      - name: Build and install the Windows setup package
+      - uses: actions/cache/save@v4
+        if: steps.bundle.outputs.cache-hit != 'true'
+        with:
+          path: build/windows/${{ matrix.build_arch }}/runner/Release
+          key: ${{ steps.bundle.outputs.cache-primary-key }}
+      - name: Build the Windows setup package
         shell: pwsh
         run: |
           $source = (Resolve-Path 'build/windows/${{ matrix.build_arch }}/runner/Release').Path
