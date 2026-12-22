@@ -29,6 +29,7 @@ jobs:
           MILI_SHA256: ${{ matrix.sha256 }}
         run: |
           $ErrorActionPreference = 'Stop'
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List
           Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
           $evidence = New-Item -ItemType Directory -Path evidence -Force
           $installer = Join-Path $env:RUNNER_TEMP 'mili-setup.exe'
@@ -57,7 +58,7 @@ jobs:
                     if ($control.Current.IsOffscreen) { continue }
                     $label = $control.Current.Name
                     $names += $label
-                    if ($label -match '^(Agree|同意)$') {
+                    if ($label -match '^(Agree|\u540c\u610f)$') {
                       $invoke = $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
                       $invoke.Invoke()
                       $accepted = $true
@@ -66,7 +67,7 @@ jobs:
                   } catch [Windows.Automation.ElementNotAvailableException] {} catch [InvalidOperationException] {}
                 }
                 $names | Set-Content -Path (Join-Path $evidence.FullName 'controls.txt') -Encoding UTF8
-                if (($names -match '^(Login|Log in|Sign in|登录)$') -and ($names -match 'Email|邮箱|Password|密码')) {
+                if (($names -match '^(Login|Log in|Sign in|\u767b\u5f55)$') -and ($names -match 'Email|\u90ae\u7bb1|Password|\u5bc6\u7801')) {
                   Write-Host "Website package rendered the Windows login page (disclosure accepted: $accepted)"
                   return
                 }
