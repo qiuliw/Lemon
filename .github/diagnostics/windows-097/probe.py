@@ -132,6 +132,7 @@ def probe_core(bundle, test_tun):
                 return response.get("data")
 
     process = None
+    home = tempfile.TemporaryDirectory()
     try:
         require(read() == "READY", "named pipe failed to bind")
         if test_tun:
@@ -142,64 +143,63 @@ def probe_core(bundle, test_tun):
         write(str(pid))
         require(read() == "CONNECTED", "named pipe did not admit the installed core")
         require(rpc("getIsInit") is False, "an installed core unexpectedly reused another session")
-        with tempfile.TemporaryDirectory() as home:
-            require(rpc("initClash", {"home-dir": home, "version": 11}) is True, "core initialization failed")
-            with socketserver.ThreadingTCPServer(("127.0.0.1", 0), FixtureProxy) as shared, \
-                    socketserver.ThreadingTCPServer(("127.0.0.1", 0), FixtureProxy) as dedicated:
-                shared.marker = b"shared"
-                dedicated.marker = b"dedicated"
-                for proxy in (shared, dedicated):
-                    threading.Thread(target=proxy.serve_forever, daemon=True).start()
-                try:
-                    mixed_port = free_port()
-                    tun_name = "MiliQATun"
-                    config = {
-                        "mixed-port": mixed_port,
-                        "mode": "rule",
-                        "proxies": [
-                            {"name": name, "type": "http", "server": "127.0.0.1", "port": proxy.server_address[1]}
-                            for name, proxy in (("shared-exit", shared), ("dedicated-exit", dedicated))
-                        ],
-                        "proxy-groups": [
-                            {"name": "route", "type": "select", "proxies": ["shared", "dedicated"]},
-                            {"name": "shared", "type": "select", "proxies": ["shared-exit"]},
-                            {"name": "dedicated", "type": "select", "proxies": ["dedicated-exit"]},
-                        ],
-                        # Mihomo’s internal setup RPC takes the singular JSON key.
-                        "rule": ["MATCH,route"],
-                        "tun": {"enable": test_tun, "device": tun_name, "stack": "system", "auto-route": False, "auto-detect-interface": False},
-                    }
-                    require(rpc("setupConfig", {"config": config, "selected-map": {"route": "shared"}, "test-url": "http://qa.invalid/"}) == "", "fixture configuration failed")
-                    require(rpc("startListener") is True, "core listener failed")
-                    tun_destination = "192.0.2.55"
-                    if test_tun:
-                        def tun_ready():
-                            result = subprocess.run(["powershell", "-NoProfile", "-Command", f"[bool](Get-NetAdapter -Name '{tun_name}' -ErrorAction SilentlyContinue)"], capture_output=True, text=True, timeout=10)
-                            return "True" in result.stdout
-                        eventually(tun_ready, "privileged core did not create the test TUN adapter")
-                        # Exercise packets through the adapter without replacing the runner's default route.
-                        subprocess.run(
-                            ["powershell", "-NoProfile", "-Command", f"New-NetRoute -PolicyStore ActiveStore -InterfaceAlias '{tun_name}' -DestinationPrefix '{tun_destination}/32' -NextHop 0.0.0.0 -ErrorAction Stop | Out-Null"],
-                            check=True, timeout=20,
-                        )
-                        print("TUN adapter created by the helper-owned core", flush=True)
-                    for group in ("shared", "dedicated", "shared"):
-                        require(rpc("changeProxy", {"group-name": "route", "proxy-name": group}) == "", f"could not select {group}")
-                        require(rpc("getProxies")["route"]["now"] == group, f"unexpected core selection for {group}")
-                        destination, port = (tun_destination, 80) if test_tun else ("127.0.0.1", mixed_port)
-                        connection = http.client.HTTPConnection(destination, port, timeout=8)
-                        try:
-                            connection.request("GET", "/" if test_tun else "http://qa.invalid/", headers={"Host": "qa.invalid"})
-                            response = connection.getresponse()
-                            require(response.status == 200 and response.read() == group.encode(), f"traffic did not use the {group} exit")
-                        finally:
-                            connection.close()
-                    rpc("stopListener")
-                    source = "TUN" if test_tun else "HTTP proxy"
-                    print(f"Shared -> dedicated -> shared switched upstream traffic over {source}", flush=True)
-                finally:
-                    shared.shutdown()
-                    dedicated.shutdown()
+        require(rpc("initClash", {"home-dir": home.name, "version": 11}) is True, "core initialization failed")
+        with socketserver.ThreadingTCPServer(("127.0.0.1", 0), FixtureProxy) as shared, \
+                socketserver.ThreadingTCPServer(("127.0.0.1", 0), FixtureProxy) as dedicated:
+            shared.marker = b"shared"
+            dedicated.marker = b"dedicated"
+            for proxy in (shared, dedicated):
+                threading.Thread(target=proxy.serve_forever, daemon=True).start()
+            try:
+                mixed_port = free_port()
+                tun_name = "MiliQATun"
+                config = {
+                    "mixed-port": mixed_port,
+                    "mode": "rule",
+                    "proxies": [
+                        {"name": name, "type": "http", "server": "127.0.0.1", "port": proxy.server_address[1]}
+                        for name, proxy in (("shared-exit", shared), ("dedicated-exit", dedicated))
+                    ],
+                    "proxy-groups": [
+                        {"name": "route", "type": "select", "proxies": ["shared", "dedicated"]},
+                        {"name": "shared", "type": "select", "proxies": ["shared-exit"]},
+                        {"name": "dedicated", "type": "select", "proxies": ["dedicated-exit"]},
+                    ],
+                    # Mihomo’s internal setup RPC takes the singular JSON key.
+                    "rule": ["MATCH,route"],
+                    "tun": {"enable": test_tun, "device": tun_name, "stack": "system", "auto-route": False, "auto-detect-interface": False},
+                }
+                require(rpc("setupConfig", {"config": config, "selected-map": {"route": "shared"}, "test-url": "http://qa.invalid/"}) == "", "fixture configuration failed")
+                require(rpc("startListener") is True, "core listener failed")
+                tun_destination = "192.0.2.55"
+                if test_tun:
+                    def tun_ready():
+                        result = subprocess.run(["powershell", "-NoProfile", "-Command", f"[bool](Get-NetAdapter -Name '{tun_name}' -ErrorAction SilentlyContinue)"], capture_output=True, text=True, timeout=10)
+                        return "True" in result.stdout
+                    eventually(tun_ready, "privileged core did not create the test TUN adapter")
+                    # Exercise packets through the adapter without replacing the runner's default route.
+                    subprocess.run(
+                        ["powershell", "-NoProfile", "-Command", f"New-NetRoute -PolicyStore ActiveStore -InterfaceAlias '{tun_name}' -DestinationPrefix '{tun_destination}/32' -NextHop 0.0.0.0 -ErrorAction Stop | Out-Null"],
+                        check=True, timeout=20,
+                    )
+                    print("TUN adapter created by the helper-owned core", flush=True)
+                for group in ("shared", "dedicated", "shared"):
+                    require(rpc("changeProxy", {"group-name": "route", "proxy-name": group}) == "", f"could not select {group}")
+                    require(rpc("getProxies")["route"]["now"] == group, f"unexpected core selection for {group}")
+                    destination, port = (tun_destination, 80) if test_tun else ("127.0.0.1", mixed_port)
+                    connection = http.client.HTTPConnection(destination, port, timeout=8)
+                    try:
+                        connection.request("GET", "/" if test_tun else "http://qa.invalid/", headers={"Host": "qa.invalid"})
+                        response = connection.getresponse()
+                        require(response.status == 200 and response.read() == group.encode(), f"traffic did not use the {group} exit")
+                    finally:
+                        connection.close()
+                rpc("stopListener")
+                source = "TUN" if test_tun else "HTTP proxy"
+                print(f"Shared -> dedicated -> shared switched upstream traffic over {source}", flush=True)
+            finally:
+                shared.shutdown()
+                dedicated.shutdown()
     finally:
         if test_tun:
             http_helper("stop", {})
@@ -210,6 +210,7 @@ def probe_core(bundle, test_tun):
         if bridge.poll() is None:
             bridge.terminate()
         bridge.wait(timeout=10)
+        home.cleanup()
 
 
 def main():
