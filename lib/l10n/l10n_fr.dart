@@ -6354,4 +6354,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xboardYearlyPayment => 'Yearly';
+
+  @override
+  String get miliDisclaimerDescription =>
+      'This software is currently in public beta. If you receive update reminders, please update promptly. Older versions may cause service instability or inability to use.';
 }

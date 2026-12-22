@@ -5964,4 +5964,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xboardYearlyPayment => '年付';
+
+  @override
+  String get miliDisclaimerDescription =>
+      '本软件目前在公测阶段，如果收到更新提醒，请前往更新。旧版本容易导致服务不稳定或无法使用。';
 }

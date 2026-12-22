@@ -6302,4 +6302,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get xboardYearlyPayment => 'Ежегодно';
+
+  @override
+  String get miliDisclaimerDescription =>
+      'Это программное обеспечение находится в стадии открытой беты. Если вы получите уведомление об обновлении, пожалуйста, обновите быстро. Старые версии могут привести к нестабильности сервиса или невозможности использования.';
 }

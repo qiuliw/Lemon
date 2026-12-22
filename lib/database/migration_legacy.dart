@@ -40,6 +40,12 @@ Future<MigrationData> migrateLegacyConfig({
   final appSettingProps =
       configMap['appSetting'] as Map<String, dynamic>? ?? {};
   appSettingProps['restoreStrategy'] = appSettingProps['recoveryStrategy'];
+  if (appSettingProps['disclaimerAccepted'] == true) {
+    appSettingProps.putIfAbsent(
+      'acceptedDisclaimerVersion',
+      () => disclaimerVersion,
+    );
+  }
   configMap['appSettingProps'] = appSettingProps;
   configMap['proxiesStyleProps'] = configMap['proxiesStyle'];
   final snapshot = await _migrateLegacyRows(configMap, sourcePath, targetPath);

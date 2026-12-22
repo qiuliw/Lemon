@@ -2188,5 +2188,6 @@
   "xboardValidityPeriod": "Expires",
   "xboardVerify": "Verify",
   "xboardWaitingPaymentCompletion": "Waiting for payment completion",
-  "xboardYearlyPayment": "Yearly"
+  "xboardYearlyPayment": "Yearly",
+  "miliDisclaimerDescription": "This software is currently in public beta. If you receive update reminders, please update promptly. Older versions may cause service instability or inability to use."
 }

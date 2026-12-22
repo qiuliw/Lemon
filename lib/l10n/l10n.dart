@@ -11090,6 +11090,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yearly'**
   String get xboardYearlyPayment;
+
+  /// No description provided for @miliDisclaimerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This software is currently in public beta. If you receive update reminders, please update promptly. Older versions may cause service instability or inability to use.'**
+  String get miliDisclaimerDescription;
 }
 
 class _AppLocalizationsDelegate

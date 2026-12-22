@@ -6041,4 +6041,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xboardYearlyPayment => '年払い';
+
+  @override
+  String get miliDisclaimerDescription =>
+      'このソフトウェアは現在公開ベータ段階です。更新の通知を受け取った場合は、速やかに更新してください。古いバージョンではサービスが不安定になったり、使用できなくなる場合があります。';
 }

@@ -1983,5 +1983,6 @@
   "xboardValidityPeriod": "有効期間",
   "xboardVerify": "検証",
   "xboardWaitingPaymentCompletion": "支払い完了を待機中",
-  "xboardYearlyPayment": "年払い"
+  "xboardYearlyPayment": "年払い",
+  "miliDisclaimerDescription": "このソフトウェアは現在公開ベータ段階です。更新の通知を受け取った場合は、速やかに更新してください。古いバージョンではサービスが不安定になったり、使用できなくなる場合があります。"
 }
