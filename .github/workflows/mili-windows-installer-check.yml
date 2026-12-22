@@ -1,0 +1,44 @@
+name: Verify Mili 2.6.19 installer repair
+
+on:
+  push:
+    branches: [fix/windows-2619-installer-locks]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: x64
+            setup_arch: x64os
+            id: 1ae7036d-f353-5333-935c-b4a2d4db13a9
+            sha256: 7f0a7cb77662230657ac4693aac772a242c52fe36cbb43f95d80841d62aec216
+          - runner: windows-11-arm
+            arch: arm64
+            setup_arch: arm64
+            id: 95d90a26-c94b-5590-b601-aed692f2fdc4
+            sha256: 20b878f3c9375607bbb4d3cd103c05d730c91d0846b7cfaf9cce39bc13d6c241
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repack and verify the published binaries
+        shell: pwsh
+        env:
+          RELEASE_URL: https://www.wafvpn.com/client-downloads/${{ matrix.id }}/mili-2.6.19-windows-${{ matrix.arch }}.exe
+          RELEASE_SHA256: ${{ matrix.sha256 }}
+          MILI_SETUP_ARCH: ${{ matrix.setup_arch }}
+          MILI_ARTIFACT_NAME: mili-2.6.19-windows-${{ matrix.arch }}-installer-repair
+        run: .github/diagnostics/windows-2611/installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mili-windows-${{ matrix.arch }}-installer-repair
+          path: artifacts/*.exe
+          if-no-files-found: error
+          retention-days: 7
