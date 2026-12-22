@@ -76,9 +76,10 @@ try {
     if ([IO.File]::ReadAllText($prefs) -ne $existing) { throw 'Setup changed the existing preferences' }
     if ((Get-Service $serviceName).Status -ne 'Running') { throw 'Upgrade did not restart the helper' }
     $installedCore = Join-Path $env:ProgramFiles 'MiliHelperService\FlClashCore.exe'
-    $firewallRules = @(Get-NetFirewallRule -DisplayName $serviceName -Enabled True -Direction Inbound -Action Allow | Where-Object {
-        [Environment]::ExpandEnvironmentVariables(($_ | Get-NetFirewallApplicationFilter).Program) -eq $installedCore
-    })
+    $firewallRules = @(Get-NetFirewallRule -DisplayName $serviceName |
+        Where-Object { $_.Enabled -eq 'True' -and $_.Direction -eq 'Inbound' -and $_.Action -eq 'Allow' } |
+        Get-NetFirewallApplicationFilter |
+        Where-Object { [Environment]::ExpandEnvironmentVariables($_.Program) -eq $installedCore })
     if ($firewallRules.Count -ne 1) { throw 'Expected one Helper firewall rule scoped to the installed Core' }
     Write-Host 'The installed Helper added one inbound firewall rule for its Core.'
     Assert-InstalledLogin $upgrade 'Overlay Windows installation'
