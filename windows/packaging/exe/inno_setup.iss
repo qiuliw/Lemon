@@ -1,43 +1,26 @@
 [Setup]
 AppId={{APP_ID}}
-AppVersion={{APP_VERSION}}
+AppVersion={{APP_BUILD_NAME}}
 AppName={{DISPLAY_NAME}}
 AppPublisher={{PUBLISHER_NAME}}
 AppPublisherURL={{PUBLISHER_URL}}
 AppSupportURL={{PUBLISHER_URL}}
 AppUpdatesURL={{PUBLISHER_URL}}
 DefaultDirName={{INSTALL_DIR_NAME}}
+DefaultGroupName={{DISPLAY_NAME}}
 DisableProgramGroupPage=yes
 OutputDir=.
 OutputBaseFilename={{OUTPUT_BASE_FILENAME}}
-Compression=lzma
+Compression=lzma2
 SolidCompression=yes
 SetupIconFile={{SETUP_ICON_FILE}}
 WizardStyle=modern
 PrivilegesRequired={{PRIVILEGES_REQUIRED}}
 ArchitecturesAllowed={{ARCH}}
 ArchitecturesInstallIn64BitMode={{ARCH}}
-
-[Code]
-procedure KillProcesses;
-var
-  Processes: TArrayOfString;
-  i: Integer;
-  ResultCode: Integer;
-begin
-  Processes := ['Mili.exe', 'MiliCore.exe', 'MiliHelperService.exe'];
-
-  for i := 0 to GetArrayLength(Processes)-1 do
-  begin
-    Exec('taskkill', '/f /im ' + Processes[i], '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  end;
-end;
-
-function InitializeSetup(): Boolean;
-begin
-  KillProcesses;
-  Result := True;
-end;
+MinVersion=10.0
+UninstallDisplayIcon={app}\{{EXECUTABLE_NAME}}
+RestartApplications=no
 
 [Languages]
 {% for locale in LOCALES %}
@@ -70,6 +53,12 @@ Name: "chineseSimplified"; MessagesFile: {% if locale.file %}{{ locale.file }}{%
 {% if locale.lang == 'uk' %}Name: "ukrainian"; MessagesFile: "compiler:Languages\\Ukrainian.isl"{% endif %}
 {% endfor %}
 
+[CustomMessages]
+chineseSimplified.MiliFilesBusy=无法关闭正在使用的米粒程序或虚拟网卡服务。请从托盘退出米粒，允许停止服务后重试。若仍失败，请重启 Windows。
+english.MiliFilesBusy=Could not close Mili or stop its virtual network adapter service. Exit Mili from the tray, allow the service to stop, and try again. Restart Windows if the files remain in use.
+chineseSimplified.MiliHelperStartFailed=米粒已更新，请在应用内重新启用虚拟网卡。
+english.MiliHelperStartFailed=Mili was updated. Re-enable the virtual network adapter in the app.
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: {% if CREATE_DESKTOP_ICON != true %}unchecked{% else %}checkedonce{% endif %}
 [Files]
@@ -81,3 +70,91 @@ Name: "{autoprograms}\\{{DISPLAY_NAME}}"; Filename: "{app}\\{{EXECUTABLE_NAME}}"
 Name: "{autodesktop}\\{{DISPLAY_NAME}}"; Filename: "{app}\\{{EXECUTABLE_NAME}}"; Tasks: desktopicon
 [Run]
 Filename: "{app}\\{{EXECUTABLE_NAME}}"; Description: "{cm:LaunchProgram,{{DISPLAY_NAME}}}"; Flags: {% if PRIVILEGES_REQUIRED == 'admin' %}runascurrentuser{% endif %} nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: files; Name: "{app}\MiliHelperService.1.exe"
+
+[Code]
+const
+  MiliService = 'MiliHelperService';
+  RestoreRunningService = 2;
+
+var
+  RestartMiliHelper: Boolean;
+
+function RunMiliCommand(FileName, Args: String; Elevated: Boolean): Integer;
+var
+  Started: Boolean;
+begin
+  Result := -1;
+  if Elevated and not IsAdmin then
+    Started := ShellExec('runas', FileName, Args, '', SW_HIDE, ewWaitUntilTerminated, Result)
+  else
+    Started := ExecAndLogOutput(FileName, Args, '', SW_HIDE, ewWaitUntilTerminated, Result, nil);
+  Log(ExtractFileName(FileName) + ' returned ' + IntToStr(Result));
+  if not Started then Result := -1;
+end;
+
+function ReleaseMiliFiles(Uninstalling: Boolean): Boolean;
+var
+  AppDir, ImagePath, Args, PowerShell: String;
+  OwnHelper: Boolean;
+  ExitCode: Integer;
+begin
+  AppDir := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+  Result := True;
+  if not DirExists(AppDir) then exit;
+  OwnHelper := RegQueryStringValue(HKLM,
+    'SYSTEM\CurrentControlSet\Services\' + MiliService, 'ImagePath', ImagePath);
+  ImagePath := RemoveQuotes(Trim(ImagePath));
+  OwnHelper := OwnHelper and ((CompareText(ImagePath, AddBackslash(AppDir) + MiliService + '.exe') = 0)
+    or (CompareText(ImagePath, AddBackslash(AppDir) + MiliService + '.1.exe') = 0));
+  StringChangeEx(AppDir, '''', '''''', True);
+  Args := '-NoProfile -NonInteractive -Command "' +
+    '$ErrorActionPreference = ''Stop''; $dir = ''' + AppDir + '''; $restart = $false; ';
+  if OwnHelper then
+    Args := Args + '$sc = Join-Path ([Environment]::SystemDirectory) ''sc.exe''; ' +
+      '$service = Get-Service -Name ' + MiliService + '; ' +
+      '$restart = $service.Status -eq ''Running''; ' +
+      'if ($service.Status -ne ''Stopped'') { ' +
+      'if ($service.Status -ne ''StopPending'') { & $sc stop ' + MiliService +
+      '; if ($LASTEXITCODE -eq 5) { exit 5 } }; ' +
+      '$service.WaitForStatus(''Stopped'', [TimeSpan]::FromSeconds(12)) }; ';
+  Args := Args + 'Get-Process -Name Mili,MiliCore,FlClashCore,MiliHelperService,MiliHelperService.1 ' +
+    '-ErrorAction SilentlyContinue | Where-Object { $_.Path -and ' +
+    '[IO.Path]::GetDirectoryName($_.Path) -eq $dir } | ForEach-Object { ' +
+    'if (!$_.HasExited) { Stop-Process -InputObject $_ -Force; ' +
+    'if (!$_.WaitForExit(7000)) { throw ''Mili process did not exit'' } } }; ';
+  if OwnHelper and Uninstalling then
+    Args := Args + '& $sc delete ' + MiliService + '; exit $LASTEXITCODE; ';
+  if not Uninstalling then
+    Args := Args + 'if ($restart) { exit ' + IntToStr(RestoreRunningService) + ' }; ';
+  Args := Args + 'exit 0"';
+  PowerShell := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+  ExitCode := RunMiliCommand(PowerShell, Args, False);
+  if (ExitCode <> 0) and (ExitCode <> RestoreRunningService) and OwnHelper and not IsAdmin then
+    ExitCode := RunMiliCommand(PowerShell, Args, True);
+  if (ExitCode = RestoreRunningService) and not Uninstalling then RestartMiliHelper := True;
+  Result := (ExitCode = 0) or ((ExitCode = RestoreRunningService) and not Uninstalling);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if not ReleaseMiliFiles(False) then Result := CustomMessage('MiliFilesBusy');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and RestartMiliHelper then
+    if RunMiliCommand(ExpandConstant('{sys}\sc.exe'), 'start ' + MiliService, True) <> 0 then
+      SuppressibleMsgBox(CustomMessage('MiliHelperStartFailed'), mbError, MB_OK, IDOK);
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep = usUninstall) and not ReleaseMiliFiles(True) then begin
+    SuppressibleMsgBox(CustomMessage('MiliFilesBusy'), mbError, MB_OK, IDOK);
+    Abort;
+  end;
+end;

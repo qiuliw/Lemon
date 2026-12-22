@@ -28,6 +28,8 @@ jobs:
             sha256: 20b878f3c9375607bbb4d3cd103c05d730c91d0846b7cfaf9cce39bc13d6c241
     steps:
       - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get --directory plugins/flutter_distributor/packages/flutter_app_packager
       - name: Repack and verify the published binaries
         shell: pwsh
         env:

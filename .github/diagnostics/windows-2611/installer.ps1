@@ -32,7 +32,7 @@ $installed = Join-Path $root "Mili's installed copy"
 $source = Join-Path $root 'source'
 $original = Join-Path $root 'official.exe'
 $inno = Join-Path $root 'inno-setup.exe'
-$compiler = Join-Path $root 'inno'
+$compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6'
 $artifacts = (New-Item -ItemType Directory -Path artifacts -Force).FullName
 $name = $env:MILI_ARTIFACT_NAME
 $candidate = Join-Path $artifacts "$name.exe"
@@ -45,7 +45,8 @@ Invoke-Installer $inno @("/DIR=`"$compiler`"") (Join-Path $root 'inno.log')
 Invoke-Installer $original @("/DIR=`"$installed`"") (Join-Path $root 'official.log')
 Get-ChildItem -LiteralPath $installed | Where-Object { $_.Name -notmatch '^unins\d+\.' } |
     Copy-Item -Destination $source -Recurse
-& (Join-Path $compiler 'ISCC.exe') '/DAppVersion=2.6.19' "/DSetupArch=$env:MILI_SETUP_ARCH" "/DAppSource=$source" "/O$artifacts" "/F$name" 'windows/packaging/exe/mili_setup.iss'
+$packager = 'plugins/flutter_distributor/packages/flutter_app_packager'
+dart "--packages=$packager/.dart_tool/package_config.json" windows/packaging/exe/package.dart $env:MILI_SETUP_ARCH $source $artifacts $name
 if ($LASTEXITCODE -ne 0) { throw 'Could not compile the repair installer' }
 
 $helper = Join-Path $installed 'MiliHelperService.1.exe'
@@ -59,9 +60,8 @@ try {
     Start-Service $serviceName
     $app = Start-MiliWithRuntime $installed
     Invoke-Installer $candidate @("/DIR=`"$installed`"") (Join-Path $root 'overlay.log')
-    if (-not $app.WaitForExit(2000) -or (Get-Service $serviceName).Status -ne 'Running') {
-        throw 'Upgrade did not close Mili and restart the previously running Helper'
-    }
+    if (-not $app.WaitForExit(2000)) { throw 'Upgrade did not close Mili' }
+    (Get-Service $serviceName).WaitForStatus('Running', [TimeSpan]::FromSeconds(15))
     foreach ($file in @('Mili.exe', 'MiliCore.exe', 'MiliHelperService.exe', 'vcruntime140.dll')) {
         if ((Get-FileHash (Join-Path $installed $file)).Hash -ne (Get-FileHash (Join-Path $source $file)).Hash) {
             throw "Installation changed the published payload for $file"

@@ -146,7 +146,7 @@ jobs:
           if (-not $crt) { throw 'Visual C++ runtime files for this architecture were not found' }
           Copy-Item (Join-Path $crt.FullName '*.dll') $source
           $innoInstaller = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
-          $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          $innoDir = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6'
           Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $innoInstaller
           if ((Get-AuthenticodeSignature $innoInstaller).Status -ne 'Valid') {
             throw 'Inno Setup download signature could not be verified'
@@ -156,7 +156,10 @@ jobs:
           New-Item -ItemType Directory -Path artifacts -Force | Out-Null
           $artifacts = (Resolve-Path artifacts).Path
           $name = "mili-$env:MILI_VERSION-windows-${{ matrix.build_arch }}-setup"
-          & (Join-Path $innoDir 'ISCC.exe') "/DAppVersion=$env:MILI_VERSION" "/DSetupArch=${{ matrix.setup_arch }}" "/DAppSource=$source" "/O$artifacts" "/F$name" 'windows/packaging/exe/mili_setup.iss'
+          $packager = 'plugins/flutter_distributor/packages/flutter_app_packager'
+          dart pub get --directory $packager
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dart "--packages=$packager/.dart_tool/package_config.json" windows/packaging/exe/package.dart '${{ matrix.setup_arch }}' $source $artifacts $name
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $installer = Join-Path $artifacts "$name.exe"
           $installed = Join-Path $env:RUNNER_TEMP 'mili-installed'

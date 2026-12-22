@@ -90,6 +90,7 @@ class InnoSetupScript {
       'APP_ID': makeConfig.appId,
       'APP_NAME': makeConfig.appName,
       'APP_VERSION': makeConfig.appVersion.toString(),
+      'APP_BUILD_NAME': makeConfig.appBuildName,
       'EXECUTABLE_NAME':
           makeConfig.executableName ?? makeConfig.defaultExecutableName,
       'DISPLAY_NAME': makeConfig.displayName,
