@@ -5,5 +5,4 @@ publisher: 江苏爱蒂米
 publisher_url: https://www.wafvpn.com/
 display_name: 米粒AI加速器
 executable_name: Mili.exe
-install_dir_name: '{localappdata}\Programs\Mili'
 setup_icon_file: windows\runner\resources\app_icon.ico

@@ -14,26 +14,13 @@ Compression=lzma
 SolidCompression=yes
 SetupIconFile={{SETUP_ICON_FILE}}
 WizardStyle=modern
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
 ArchitecturesAllowed={{ARCH}}
 ArchitecturesInstallIn64BitMode={{ARCH}}
 
 [Code]
 const
   SYNCHRONIZE = $00100000;
-  SC_MANAGER_CONNECT = 1;
-  SERVICE_QUERY_STATUS = 4;
-  SERVICE_STOPPED = 1;
-  SERVICE_RUNNING = 4;
-
-type
-  TMiliServiceStatus = record
-    ServiceType, CurrentState, ControlsAccepted, Win32ExitCode,
-    ServiceSpecificExitCode, CheckPoint, WaitHint: Cardinal;
-  end;
-
-var
-  RestartMiliHelper: Boolean;
 
 function OpenProcess(dwDesiredAccess: DWORD; bInheritHandle: BOOL; dwProcessId: DWORD): THandle;
   external 'OpenProcess@kernel32.dll stdcall';
@@ -41,40 +28,6 @@ function WaitForSingleObject(hHandle: THandle; dwMilliseconds: DWORD): DWORD;
   external 'WaitForSingleObject@kernel32.dll stdcall';
 function CloseHandle(hObject: THandle): BOOL;
   external 'CloseHandle@kernel32.dll stdcall';
-function GetCurrentProcessId: Cardinal;
-  external 'GetCurrentProcessId@kernel32.dll stdcall';
-function OpenSCManagerW(MachineName, DatabaseName: String; Access: Cardinal): THandle;
-  external 'OpenSCManagerW@advapi32.dll stdcall';
-function OpenServiceW(Manager: THandle; Name: String; Access: Cardinal): THandle;
-  external 'OpenServiceW@advapi32.dll stdcall';
-function QueryServiceStatus(Service: THandle; var Status: TMiliServiceStatus): Integer;
-  external 'QueryServiceStatus@advapi32.dll stdcall';
-function CloseServiceHandle(Service: THandle): Integer;
-  external 'CloseServiceHandle@advapi32.dll stdcall';
-
-function MiliHelperState: Cardinal;
-var
-  Manager, Service: THandle;
-  Status: TMiliServiceStatus;
-begin
-  Result := 0;
-  Manager := OpenSCManagerW('', '', SC_MANAGER_CONNECT);
-  if Manager = 0 then exit;
-  Service := OpenServiceW(Manager, 'MiliHelperService', SERVICE_QUERY_STATUS);
-  if Service <> 0 then begin
-    if QueryServiceStatus(Service, Status) <> 0 then Result := Status.CurrentState;
-    CloseServiceHandle(Service);
-  end;
-  CloseServiceHandle(Manager);
-end;
-
-function RunMiliAdminCommand(FileName, Args: String; var ResultCode: Integer): Boolean;
-begin
-  if IsAdmin then
-    Result := Exec(FileName, Args, '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
-  else
-    Result := ShellExec('runas', FileName, Args, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-end;
 
 // The app passes /updatefrom=<pid> (windowsUpdateArguments in lib/common)
 // and exits on its own, stopping the Core and clearing the system proxy.
@@ -112,36 +65,21 @@ begin
   AppDir := AddBackslash(ExpandConstant('{app}'));
   StringChangeEx(AppDir, '''', '''''', True);
   Exec('powershell.exe',
-    '-NoProfile -NonInteractive -Command "Get-Process -Name Mili,MiliCore,FlClashCore,MiliHelperService -ErrorAction SilentlyContinue | ' +
+    '-NoProfile -NonInteractive -Command "Get-Process -Name Mili,FlClashCore,MiliHelperService -ErrorAction SilentlyContinue | ' +
     'Where-Object { $_.Path -and $_.Path.StartsWith(''' + AppDir + ''', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force"',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-function UnregisterHelperService: Boolean;
+procedure UnregisterHelperService;
 var
-  LegacyHelperPath, ServicePath, CurrentHelperPath: String;
-  ResultCode, Attempt: Integer;
+  HelperPath: String;
+  ResultCode: Integer;
 begin
-  Result := True;
-  if not RegQueryStringValue(HKLM, 'SYSTEM\CurrentControlSet\Services\MiliHelperService', 'ImagePath', ServicePath) then exit;
-  LegacyHelperPath := ExpandConstant('{app}\MiliHelperService.exe');
-  CurrentHelperPath := ExpandConstant('{commonpf64}\MiliHelperService\MiliHelperService.exe');
-  if Pos(Lowercase(CurrentHelperPath), Lowercase(ServicePath)) > 0 then begin
-    RestartMiliHelper := MiliHelperState = SERVICE_RUNNING;
-    Result := RunMiliAdminCommand(CurrentHelperPath, 'uninstall', ResultCode) and (ResultCode = 0);
-    exit;
+  HelperPath := ExpandConstant('{app}\\MiliHelperService.exe');
+  if FileExists(HelperPath) then
+  begin
+    Exec(HelperPath, 'uninstall', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end;
-  if Pos(Lowercase(LegacyHelperPath), Lowercase(ServicePath)) = 0 then exit;
-  RestartMiliHelper := MiliHelperState = SERVICE_RUNNING;
-  if MiliHelperState = SERVICE_STOPPED then exit;
-  { Older MiLi helpers exit during STOP and have no uninstall command. }
-  RunMiliAdminCommand(ExpandConstant('{sys}\sc.exe'), 'stop MiliHelperService', ResultCode);
-  for Attempt := 1 to 100 do begin
-    if MiliHelperState = SERVICE_STOPPED then exit;
-    Sleep(100);
-  end;
-  Log('Stop previous Mili helper returned ' + IntToStr(ResultCode));
-  Result := False;
 end;
 
 procedure ClearStaleProxy;
@@ -221,28 +159,17 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   WaitForUpdatingApp;
-  if not UnregisterHelperService then begin
-    Result := 'Could not stop the previous Mili helper service.';
-    exit;
-  end;
+  UnregisterHelperService;
   KillProcesses;
   Result := '';
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
-var
-  ResultCode: Integer;
 begin
   if CurStep = ssPostInstall then
   begin
     ClearStaleProxy;
     RepointUserRegistrations;
-    if RestartMiliHelper then begin
-      if (not RunMiliAdminCommand(ExpandConstant('{app}\MiliHelperService.exe'),
-        'install --owner-pid ' + IntToStr(GetCurrentProcessId), ResultCode)) or (ResultCode <> 0) then
-        SuppressibleMsgBox('Could not restart the Mili helper service. Re-enable the virtual network adapter in Mili.',
-          mbError, MB_OK, IDOK);
-    end;
   end;
 end;
 

@@ -68,9 +68,8 @@ void main() {
       expect(installer['display_name'], miliLabel);
       expect(installer['executable_name'], '$miliName.exe');
       expect(installer['app_id'], '{{A641D6DD-72EB-4944-A061-F227C232570E}');
-      expect(installer['install_dir_name'], r'{localappdata}\Programs\Mili');
-
       final script = _read('windows/packaging/exe/inno_setup.iss');
+      expect(script, contains('PrivilegesRequired=admin'));
       for (final appData in ['userappdata', 'localappdata']) {
         expect(
           script,
