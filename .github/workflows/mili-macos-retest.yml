@@ -3,7 +3,7 @@ on:
   push:
     branches: [verification/mili-2619-macos-install]
 concurrency:
-  group: mili-macos-2-6-19-verify
+  group: mili-macos-2-6-19-intel-verify
   cancel-in-progress: true
 permissions:
   contents: read
@@ -20,10 +20,6 @@ jobs:
             host_arch: x86_64
             core_arch: amd64
             package_arch: x64
-          - runner: macos-15
-            host_arch: arm64
-            core_arch: arm64
-            package_arch: arm64
     env:
       MILI_HOST_ARCH: ${{ matrix.host_arch }}
       MILI_CORE_ARCH: ${{ matrix.core_arch }}
