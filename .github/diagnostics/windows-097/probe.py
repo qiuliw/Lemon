@@ -156,7 +156,8 @@ def probe_core(bundle, test_tun):
                             {"name": "shared", "type": "select", "proxies": ["shared-exit"]},
                             {"name": "dedicated", "type": "select", "proxies": ["dedicated-exit"]},
                         ],
-                        "rules": ["MATCH,route"],
+                        # Mihomo’s internal setup RPC takes the singular JSON key.
+                        "rule": ["MATCH,route"],
                         "tun": {"enable": test_tun, "device": tun_name, "stack": "system", "auto-route": False, "auto-detect-interface": False},
                     }
                     require(rpc("setupConfig", {"config": config, "selected-map": {"route": "shared"}, "test-url": "http://qa.invalid/"}) == "", "fixture configuration failed")
