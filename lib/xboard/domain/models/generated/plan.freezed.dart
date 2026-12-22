@@ -38,6 +38,8 @@ mixin _$DomainPlan {
   /// 标签列表
   List<String> get tags => throw _privateConstructorUsedError;
   Map<String, String> get ipCountries => throw _privateConstructorUsedError;
+  Map<String, Map<String, double>> get ipCountryPrices =>
+      throw _privateConstructorUsedError;
 
   /// 速度限制（Mbps）
   int? get speedLimit => throw _privateConstructorUsedError;
@@ -111,6 +113,7 @@ abstract class $DomainPlanCopyWith<$Res> {
       String? description,
       List<String> tags,
       Map<String, String> ipCountries,
+      Map<String, Map<String, double>> ipCountryPrices,
       int? speedLimit,
       int? deviceLimit,
       bool isVisible,
@@ -151,6 +154,7 @@ class _$DomainPlanCopyWithImpl<$Res, $Val extends DomainPlan>
     Object? description = freezed,
     Object? tags = null,
     Object? ipCountries = null,
+    Object? ipCountryPrices = null,
     Object? speedLimit = freezed,
     Object? deviceLimit = freezed,
     Object? isVisible = null,
@@ -197,6 +201,10 @@ class _$DomainPlanCopyWithImpl<$Res, $Val extends DomainPlan>
           ? _value.ipCountries
           : ipCountries // ignore: cast_nullable_to_non_nullable
               as Map<String, String>,
+      ipCountryPrices: null == ipCountryPrices
+          ? _value.ipCountryPrices
+          : ipCountryPrices // ignore: cast_nullable_to_non_nullable
+              as Map<String, Map<String, double>>,
       speedLimit: freezed == speedLimit
           ? _value.speedLimit
           : speedLimit // ignore: cast_nullable_to_non_nullable
@@ -281,6 +289,7 @@ abstract class _$$DomainPlanImplCopyWith<$Res>
       String? description,
       List<String> tags,
       Map<String, String> ipCountries,
+      Map<String, Map<String, double>> ipCountryPrices,
       int? speedLimit,
       int? deviceLimit,
       bool isVisible,
@@ -319,6 +328,7 @@ class __$$DomainPlanImplCopyWithImpl<$Res>
     Object? description = freezed,
     Object? tags = null,
     Object? ipCountries = null,
+    Object? ipCountryPrices = null,
     Object? speedLimit = freezed,
     Object? deviceLimit = freezed,
     Object? isVisible = null,
@@ -365,6 +375,10 @@ class __$$DomainPlanImplCopyWithImpl<$Res>
           ? _value._ipCountries
           : ipCountries // ignore: cast_nullable_to_non_nullable
               as Map<String, String>,
+      ipCountryPrices: null == ipCountryPrices
+          ? _value._ipCountryPrices
+          : ipCountryPrices // ignore: cast_nullable_to_non_nullable
+              as Map<String, Map<String, double>>,
       speedLimit: freezed == speedLimit
           ? _value.speedLimit
           : speedLimit // ignore: cast_nullable_to_non_nullable
@@ -444,6 +458,7 @@ class _$DomainPlanImpl extends _DomainPlan {
       this.description,
       final List<String> tags = const [],
       final Map<String, String> ipCountries = const {},
+      final Map<String, Map<String, double>> ipCountryPrices = const {},
       this.speedLimit,
       this.deviceLimit,
       this.isVisible = true,
@@ -462,6 +477,7 @@ class _$DomainPlanImpl extends _DomainPlan {
       final Map<String, dynamic> metadata = const {}})
       : _tags = tags,
         _ipCountries = ipCountries,
+        _ipCountryPrices = ipCountryPrices,
         _metadata = metadata,
         super._();
 
@@ -507,6 +523,15 @@ class _$DomainPlanImpl extends _DomainPlan {
     if (_ipCountries is EqualUnmodifiableMapView) return _ipCountries;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableMapView(_ipCountries);
+  }
+
+  final Map<String, Map<String, double>> _ipCountryPrices;
+  @override
+  @JsonKey()
+  Map<String, Map<String, double>> get ipCountryPrices {
+    if (_ipCountryPrices is EqualUnmodifiableMapView) return _ipCountryPrices;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_ipCountryPrices);
   }
 
   /// 速度限制（Mbps）
@@ -585,7 +610,7 @@ class _$DomainPlanImpl extends _DomainPlan {
 
   @override
   String toString() {
-    return 'DomainPlan(id: $id, name: $name, groupId: $groupId, transferQuota: $transferQuota, description: $description, tags: $tags, ipCountries: $ipCountries, speedLimit: $speedLimit, deviceLimit: $deviceLimit, isVisible: $isVisible, renewable: $renewable, sort: $sort, onetimePrice: $onetimePrice, monthlyPrice: $monthlyPrice, quarterlyPrice: $quarterlyPrice, halfYearlyPrice: $halfYearlyPrice, yearlyPrice: $yearlyPrice, twoYearPrice: $twoYearPrice, threeYearPrice: $threeYearPrice, resetPrice: $resetPrice, createdAt: $createdAt, updatedAt: $updatedAt, metadata: $metadata)';
+    return 'DomainPlan(id: $id, name: $name, groupId: $groupId, transferQuota: $transferQuota, description: $description, tags: $tags, ipCountries: $ipCountries, ipCountryPrices: $ipCountryPrices, speedLimit: $speedLimit, deviceLimit: $deviceLimit, isVisible: $isVisible, renewable: $renewable, sort: $sort, onetimePrice: $onetimePrice, monthlyPrice: $monthlyPrice, quarterlyPrice: $quarterlyPrice, halfYearlyPrice: $halfYearlyPrice, yearlyPrice: $yearlyPrice, twoYearPrice: $twoYearPrice, threeYearPrice: $threeYearPrice, resetPrice: $resetPrice, createdAt: $createdAt, updatedAt: $updatedAt, metadata: $metadata)';
   }
 
   @override
@@ -603,6 +628,8 @@ class _$DomainPlanImpl extends _DomainPlan {
             const DeepCollectionEquality().equals(other._tags, _tags) &&
             const DeepCollectionEquality()
                 .equals(other._ipCountries, _ipCountries) &&
+            const DeepCollectionEquality()
+                .equals(other._ipCountryPrices, _ipCountryPrices) &&
             (identical(other.speedLimit, speedLimit) ||
                 other.speedLimit == speedLimit) &&
             (identical(other.deviceLimit, deviceLimit) ||
@@ -646,6 +673,7 @@ class _$DomainPlanImpl extends _DomainPlan {
         description,
         const DeepCollectionEquality().hash(_tags),
         const DeepCollectionEquality().hash(_ipCountries),
+        const DeepCollectionEquality().hash(_ipCountryPrices),
         speedLimit,
         deviceLimit,
         isVisible,
@@ -689,6 +717,7 @@ abstract class _DomainPlan extends DomainPlan {
       final String? description,
       final List<String> tags,
       final Map<String, String> ipCountries,
+      final Map<String, Map<String, double>> ipCountryPrices,
       final int? speedLimit,
       final int? deviceLimit,
       final bool isVisible,
@@ -735,6 +764,8 @@ abstract class _DomainPlan extends DomainPlan {
   List<String> get tags;
   @override
   Map<String, String> get ipCountries;
+  @override
+  Map<String, Map<String, double>> get ipCountryPrices;
 
   /// 速度限制（Mbps）
   @override

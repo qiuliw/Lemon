@@ -37,6 +37,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     
     // ✅ 调用统一初始化服务
     _initializeXBoard();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) debugPrint('[Startup] Login page rendered');
+    });
   }
   
   /// 加载应用信息（标题和网站）

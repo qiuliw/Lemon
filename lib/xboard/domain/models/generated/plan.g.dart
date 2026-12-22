@@ -20,6 +20,14 @@ _$DomainPlanImpl _$$DomainPlanImplFromJson(Map<String, dynamic> json) =>
             (k, e) => MapEntry(k, e as String),
           ) ??
           const {},
+      ipCountryPrices: (json['ipCountryPrices'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(
+                k,
+                (e as Map<String, dynamic>).map(
+                  (k, e) => MapEntry(k, (e as num).toDouble()),
+                )),
+          ) ??
+          const {},
       speedLimit: (json['speedLimit'] as num?)?.toInt(),
       deviceLimit: (json['deviceLimit'] as num?)?.toInt(),
       isVisible: json['isVisible'] as bool? ?? true,
@@ -51,6 +59,7 @@ Map<String, dynamic> _$$DomainPlanImplToJson(_$DomainPlanImpl instance) =>
       'description': instance.description,
       'tags': instance.tags,
       'ipCountries': instance.ipCountries,
+      'ipCountryPrices': instance.ipCountryPrices,
       'speedLimit': instance.speedLimit,
       'deviceLimit': instance.deviceLimit,
       'isVisible': instance.isVisible,

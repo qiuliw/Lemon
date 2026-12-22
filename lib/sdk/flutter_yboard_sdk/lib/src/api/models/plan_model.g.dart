@@ -17,6 +17,14 @@ _$PlanModelImpl _$$PlanModelImplFromJson(Map<String, dynamic> json) =>
             (k, e) => MapEntry(k, e as String),
           ) ??
           const {},
+      ipCountryPrices: (json['ipCountryPrices'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(
+                k,
+                (e as Map<String, dynamic>).map(
+                  (k, e) => MapEntry(k, (e as num).toDouble()),
+                )),
+          ) ??
+          const {},
       speedLimit: (json['speed_limit'] as num?)?.toInt(),
       show: _intToBool(json['show']),
       content: json['content'] as String?,
@@ -46,6 +54,7 @@ Map<String, dynamic> _$$PlanModelImplToJson(_$PlanModelImpl instance) =>
       'name': instance.name,
       'tags': instance.tags,
       'ipCountries': instance.ipCountries,
+      'ipCountryPrices': instance.ipCountryPrices,
       'speed_limit': instance.speedLimit,
       'show': _boolToInt(instance.show),
       'content': instance.content,

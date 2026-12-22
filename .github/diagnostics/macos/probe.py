@@ -39,7 +39,7 @@ def wait_for_account(account):
     raise RuntimeError('Could not authenticate the disposable production account')
 
 
-def verify_home(app, token, temp):
+def verify_startup(app, temp, token=None):
     preferences = temp / 'preferences.plist'
     settings = {
         'appSetting': {'disclaimerAccepted': True, 'autoLaunch': False, 'autoRun': False},
@@ -47,8 +47,11 @@ def verify_home(app, token, temp):
         'patchClashConfig': {'tun': {'enable': False}},
         'themeProps': {},
     }
+    values = {'flutter.config': json.dumps(settings)}
+    if token:
+        values['flutter.xboard_token'] = token
     with preferences.open('wb') as output:
-        plistlib.dump({'flutter.xboard_token': token, 'flutter.config': json.dumps(settings)}, output)
+        plistlib.dump(values, output)
     subprocess.run(['/usr/bin/defaults', 'import', DOMAIN, str(preferences)], check=True)
     log = temp / 'application.log'
     try:
@@ -59,13 +62,17 @@ def verify_home(app, token, temp):
                 deadline = time.monotonic() + 70
                 while time.monotonic() < deadline and process.poll() is None:
                     text = log.read_text(errors='replace')
-                    if '快速认证成功' in text and '订阅配置导入成功' in text:
+                    if not token and '[Startup] Login page rendered' in text:
+                        print('The app installed from the DMG rendered its first login screen.', flush=True)
+                        return
+                    if token and '快速认证成功' in text and '订阅配置导入成功' in text:
                         print('The app installed from the DMG reached its home page and imported production nodes.', flush=True)
                         return
                     time.sleep(1)
                 if process.poll() is not None:
                     print(f'Application exit status: {process.returncode}', flush=True)
-                raise RuntimeError('The packaged macOS app did not import the subscription')
+                expected = 'import the subscription' if token else 'render the login screen'
+                raise RuntimeError(f'The packaged macOS app did not {expected}')
             finally:
                 with contextlib.suppress(ProcessLookupError):
                     os.killpg(process.pid, signal.SIGTERM)
@@ -131,9 +138,10 @@ def test_packaged_core(app, token, temp):
 app = Path(sys.argv[1])
 account_path = Path(sys.argv[2])
 try:
-    token = wait_for_account(json.loads(account_path.read_text()))
     with tempfile.TemporaryDirectory(prefix='mili-macos-release-') as name:
-        verify_home(app, token, Path(name))
+        verify_startup(app, Path(name))
+        token = wait_for_account(json.loads(account_path.read_text()))
+        verify_startup(app, Path(name), token)
         test_packaged_core(app, token, Path(name))
 finally:
     account_path.unlink(missing_ok=True)

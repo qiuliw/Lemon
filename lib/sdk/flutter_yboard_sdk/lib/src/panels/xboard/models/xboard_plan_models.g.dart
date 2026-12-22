@@ -15,6 +15,10 @@ _$PlanImpl _$$PlanImplFromJson(Map<String, dynamic> json) => _$PlanImpl(
       ipCountries: json['ip_countries'] == null
           ? const {}
           : _ipCountriesFromJson(json['ip_countries'] as List?),
+      ipCountryPrices: _readIpCountries(json, 'ipCountryPrices') == null
+          ? const {}
+          : _ipCountryPricesFromJson(
+              _readIpCountries(json, 'ipCountryPrices') as List?),
       speedLimit: (json['speed_limit'] as num?)?.toInt(),
       show: _intToBool(json['show']),
       content: json['content'] as String?,

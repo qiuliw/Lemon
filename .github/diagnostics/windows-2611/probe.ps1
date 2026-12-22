@@ -266,15 +266,7 @@ function Await-Account {
     throw 'Disposable account was not provisioned before the deadline'
 }
 
-function Prepare-AuthenticatedProfile {
-    Await-Account
-    $result = $script:loginResponse
-    $script:authToken = $result.data.auth_data
-    if (-not $script:authToken -or $script:authToken -notmatch '^Bearer ') { throw 'Production login did not return a bearer token' }
-    $sub = Invoke-RestMethod -Uri 'https://www.wafvpn.com/api/v1/user/getSubscribe' -UserAgent 'Lemon/2.6.1' `
-        -Headers @{ Authorization = $script:authToken }
-    if (-not $sub.data.plan_id) { throw 'The test user did not receive its shared subscription' }
-
+function Prepare-Profile([string]$Token) {
     $info = (Get-Item (Join-Path $bundle 'Mili.exe')).VersionInfo
     $folder = Join-Path (Join-Path $env:APPDATA $info.CompanyName) $info.ProductName
     New-Item -Path $folder -ItemType Directory -Force | Out-Null
@@ -287,11 +279,40 @@ function Prepare-AuthenticatedProfile {
         themeProps = @{}
     }
     $prefs = @{
-        'flutter.xboard_token' = $script:authToken
         'flutter.config' = ($config | ConvertTo-Json -Compress -Depth 5)
     }
+    if ($Token) { $prefs['flutter.xboard_token'] = $Token }
     [IO.File]::WriteAllText($script:prefsPath, ($prefs | ConvertTo-Json -Compress))
+}
+
+function Prepare-AuthenticatedProfile {
+    Await-Account
+    $script:authToken = $script:loginResponse.data.auth_data
+    if (-not $script:authToken -or $script:authToken -notmatch '^Bearer ') { throw 'Production login did not return a bearer token' }
+    $sub = Invoke-RestMethod -Uri 'https://www.wafvpn.com/api/v1/user/getSubscribe' -UserAgent 'Lemon/2.6.1' `
+        -Headers @{ Authorization = $script:authToken }
+    if (-not $sub.data.plan_id) { throw 'The test user did not receive its shared subscription' }
+    Prepare-Profile $script:authToken
     Write-Evidence 'Authenticated to the production panel and prepared a Windows profile with an existing valid shared subscription'
+}
+
+function Await-LoginPage {
+    $deadline = [DateTime]::UtcNow.AddSeconds(60)
+    $logPath = Join-Path $root 'first-launch-stdout.log'
+    do {
+        $app.Refresh()
+        if ($app.HasExited) { throw 'The installed app exited before rendering the login page' }
+        try {
+            if ($app.MainWindowHandle -ne 0 -and (Read-SharedText $logPath).Contains('[Startup] Login page rendered')) {
+                Capture-State 'first-launch-login'
+                Write-Evidence 'The installed app rendered its first login screen'
+                return
+            }
+        } catch [IO.IOException] {}
+        Start-Sleep -Seconds 1
+    } while ([DateTime]::UtcNow -lt $deadline)
+    Capture-State 'first-launch-stalled'
+    throw 'The installed app did not render the first login screen'
 }
 
 function Assert-NodeTraffic([string]$Scenario) {
@@ -380,6 +401,11 @@ try {
     [IO.File]::WriteAllText($legacyFile, '{"coexistence_probe":"keep"}')
 
     Probe-PackagedCore
+    Prepare-Profile
+    Start-Mili 'first-launch'
+    Await-LoginPage
+    Stop-Mili
+    Start-Sleep -Seconds 2
     Prepare-AuthenticatedProfile
     Start-Mili 'clean'
     Await-AuthenticatedHome 'clean'

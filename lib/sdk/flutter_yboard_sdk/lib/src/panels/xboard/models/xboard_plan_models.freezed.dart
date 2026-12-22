@@ -32,6 +32,12 @@ mixin _$Plan {
       fromJson: _ipCountriesFromJson,
       includeToJson: false)
   Map<String, String> get ipCountries => throw _privateConstructorUsedError;
+  @JsonKey(
+      readValue: _readIpCountries,
+      fromJson: _ipCountryPricesFromJson,
+      includeToJson: false)
+  Map<String, Map<String, double>> get ipCountryPrices =>
+      throw _privateConstructorUsedError;
   @JsonKey(name: 'speed_limit')
   int? get speedLimit => throw _privateConstructorUsedError;
   @JsonKey(fromJson: _intToBool, toJson: _boolToInt)
@@ -99,6 +105,11 @@ abstract class $PlanCopyWith<$Res> {
           fromJson: _ipCountriesFromJson,
           includeToJson: false)
       Map<String, String> ipCountries,
+      @JsonKey(
+          readValue: _readIpCountries,
+          fromJson: _ipCountryPricesFromJson,
+          includeToJson: false)
+      Map<String, Map<String, double>> ipCountryPrices,
       @JsonKey(name: 'speed_limit') int? speedLimit,
       @JsonKey(fromJson: _intToBool, toJson: _boolToInt) bool show,
       String? content,
@@ -164,6 +175,7 @@ class _$PlanCopyWithImpl<$Res, $Val extends Plan>
     Object? name = null,
     Object? tags = freezed,
     Object? ipCountries = null,
+    Object? ipCountryPrices = null,
     Object? speedLimit = freezed,
     Object? show = null,
     Object? content = freezed,
@@ -209,6 +221,10 @@ class _$PlanCopyWithImpl<$Res, $Val extends Plan>
           ? _value.ipCountries
           : ipCountries // ignore: cast_nullable_to_non_nullable
               as Map<String, String>,
+      ipCountryPrices: null == ipCountryPrices
+          ? _value.ipCountryPrices
+          : ipCountryPrices // ignore: cast_nullable_to_non_nullable
+              as Map<String, Map<String, double>>,
       speedLimit: freezed == speedLimit
           ? _value.speedLimit
           : speedLimit // ignore: cast_nullable_to_non_nullable
@@ -307,6 +323,11 @@ abstract class _$$PlanImplCopyWith<$Res> implements $PlanCopyWith<$Res> {
           fromJson: _ipCountriesFromJson,
           includeToJson: false)
       Map<String, String> ipCountries,
+      @JsonKey(
+          readValue: _readIpCountries,
+          fromJson: _ipCountryPricesFromJson,
+          includeToJson: false)
+      Map<String, Map<String, double>> ipCountryPrices,
       @JsonKey(name: 'speed_limit') int? speedLimit,
       @JsonKey(fromJson: _intToBool, toJson: _boolToInt) bool show,
       String? content,
@@ -369,6 +390,7 @@ class __$$PlanImplCopyWithImpl<$Res>
     Object? name = null,
     Object? tags = freezed,
     Object? ipCountries = null,
+    Object? ipCountryPrices = null,
     Object? speedLimit = freezed,
     Object? show = null,
     Object? content = freezed,
@@ -414,6 +436,10 @@ class __$$PlanImplCopyWithImpl<$Res>
           ? _value._ipCountries
           : ipCountries // ignore: cast_nullable_to_non_nullable
               as Map<String, String>,
+      ipCountryPrices: null == ipCountryPrices
+          ? _value._ipCountryPrices
+          : ipCountryPrices // ignore: cast_nullable_to_non_nullable
+              as Map<String, Map<String, double>>,
       speedLimit: freezed == speedLimit
           ? _value.speedLimit
           : speedLimit // ignore: cast_nullable_to_non_nullable
@@ -508,6 +534,11 @@ class _$PlanImpl extends _Plan {
           fromJson: _ipCountriesFromJson,
           includeToJson: false)
       final Map<String, String> ipCountries = const {},
+      @JsonKey(
+          readValue: _readIpCountries,
+          fromJson: _ipCountryPricesFromJson,
+          includeToJson: false)
+      final Map<String, Map<String, double>> ipCountryPrices = const {},
       @JsonKey(name: 'speed_limit') this.speedLimit,
       @JsonKey(fromJson: _intToBool, toJson: _boolToInt) required this.show,
       this.content,
@@ -552,6 +583,7 @@ class _$PlanImpl extends _Plan {
       @JsonKey(name: 'updated_at') this.updatedAt})
       : _tags = tags,
         _ipCountries = ipCountries,
+        _ipCountryPrices = ipCountryPrices,
         super._();
 
   factory _$PlanImpl.fromJson(Map<String, dynamic> json) =>
@@ -587,6 +619,18 @@ class _$PlanImpl extends _Plan {
     if (_ipCountries is EqualUnmodifiableMapView) return _ipCountries;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableMapView(_ipCountries);
+  }
+
+  final Map<String, Map<String, double>> _ipCountryPrices;
+  @override
+  @JsonKey(
+      readValue: _readIpCountries,
+      fromJson: _ipCountryPricesFromJson,
+      includeToJson: false)
+  Map<String, Map<String, double>> get ipCountryPrices {
+    if (_ipCountryPrices is EqualUnmodifiableMapView) return _ipCountryPrices;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_ipCountryPrices);
   }
 
   @override
@@ -652,7 +696,7 @@ class _$PlanImpl extends _Plan {
 
   @override
   String toString() {
-    return 'Plan(id: $id, groupId: $groupId, transferEnable: $transferEnable, name: $name, tags: $tags, ipCountries: $ipCountries, speedLimit: $speedLimit, show: $show, content: $content, onetimePrice: $onetimePrice, monthPrice: $monthPrice, quarterPrice: $quarterPrice, halfYearPrice: $halfYearPrice, yearPrice: $yearPrice, twoYearPrice: $twoYearPrice, threeYearPrice: $threeYearPrice, resetPrice: $resetPrice, capacityLimit: $capacityLimit, deviceLimit: $deviceLimit, sell: $sell, renew: $renew, resetTrafficMethod: $resetTrafficMethod, sort: $sort, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Plan(id: $id, groupId: $groupId, transferEnable: $transferEnable, name: $name, tags: $tags, ipCountries: $ipCountries, ipCountryPrices: $ipCountryPrices, speedLimit: $speedLimit, show: $show, content: $content, onetimePrice: $onetimePrice, monthPrice: $monthPrice, quarterPrice: $quarterPrice, halfYearPrice: $halfYearPrice, yearPrice: $yearPrice, twoYearPrice: $twoYearPrice, threeYearPrice: $threeYearPrice, resetPrice: $resetPrice, capacityLimit: $capacityLimit, deviceLimit: $deviceLimit, sell: $sell, renew: $renew, resetTrafficMethod: $resetTrafficMethod, sort: $sort, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -668,6 +712,8 @@ class _$PlanImpl extends _Plan {
             const DeepCollectionEquality().equals(other._tags, _tags) &&
             const DeepCollectionEquality()
                 .equals(other._ipCountries, _ipCountries) &&
+            const DeepCollectionEquality()
+                .equals(other._ipCountryPrices, _ipCountryPrices) &&
             (identical(other.speedLimit, speedLimit) ||
                 other.speedLimit == speedLimit) &&
             (identical(other.show, show) || other.show == show) &&
@@ -713,6 +759,7 @@ class _$PlanImpl extends _Plan {
         name,
         const DeepCollectionEquality().hash(_tags),
         const DeepCollectionEquality().hash(_ipCountries),
+        const DeepCollectionEquality().hash(_ipCountryPrices),
         speedLimit,
         show,
         content,
@@ -762,6 +809,11 @@ abstract class _Plan extends Plan {
           fromJson: _ipCountriesFromJson,
           includeToJson: false)
       final Map<String, String> ipCountries,
+      @JsonKey(
+          readValue: _readIpCountries,
+          fromJson: _ipCountryPricesFromJson,
+          includeToJson: false)
+      final Map<String, Map<String, double>> ipCountryPrices,
       @JsonKey(name: 'speed_limit') final int? speedLimit,
       @JsonKey(fromJson: _intToBool, toJson: _boolToInt)
       required final bool show,
@@ -828,6 +880,12 @@ abstract class _Plan extends Plan {
       fromJson: _ipCountriesFromJson,
       includeToJson: false)
   Map<String, String> get ipCountries;
+  @override
+  @JsonKey(
+      readValue: _readIpCountries,
+      fromJson: _ipCountryPricesFromJson,
+      includeToJson: false)
+  Map<String, Map<String, double>> get ipCountryPrices;
   @override
   @JsonKey(name: 'speed_limit')
   int? get speedLimit;
