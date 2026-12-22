@@ -80,19 +80,6 @@ class _PlansViewState extends ConsumerState<PlansView> {
     }
     return '${transferEnable.toStringAsFixed(0)}GB';
   }
-  String _getLowestPrice(DomainPlan plan) {
-    List<double> prices = [];
-    if (plan.monthlyPrice != null) prices.add(plan.monthlyPrice!);
-    if (plan.quarterlyPrice != null) prices.add(plan.quarterlyPrice!);
-    if (plan.halfYearlyPrice != null) prices.add(plan.halfYearlyPrice!);
-    if (plan.yearlyPrice != null) prices.add(plan.yearlyPrice!);
-    if (plan.twoYearPrice != null) prices.add(plan.twoYearPrice!);
-    if (plan.threeYearPrice != null) prices.add(plan.threeYearPrice!);
-    if (plan.onetimePrice != null) prices.add(plan.onetimePrice!);
-    if (prices.isEmpty) return '-';
-    final lowestPrice = prices.reduce((a, b) => a < b ? a : b);
-    return _formatPrice(lowestPrice);
-  }
   String _getSpeedLimitText(DomainPlan plan) {
     if (plan.speedLimit == null) {
       return AppLocalizations.of(context).xboardUnlimited; // 不限速
@@ -135,7 +122,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
-                      _getLowestPrice(plan),
+                      _formatPrice(plan.lowestPrice),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 14,

@@ -112,12 +112,14 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
     final List<Map<String, dynamic>> periods = [];
     final plan = widget.plan;
     final l10n = AppLocalizations.of(context);
+    double priceFor(PlanPeriod period) =>
+        plan.getPriceByPeriod(period, country: _selectedCountry)!;
 
     if (plan.monthlyPrice != null) {
       periods.add({
         'period': 'month_price',
         'label': l10n.xboardMonthlyPayment,
-        'price': plan.monthlyPrice!,
+        'price': priceFor(PlanPeriod.monthly),
         'description': l10n.xboardMonthlyRenewal,
       });
     }
@@ -125,7 +127,7 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
       periods.add({
         'period': 'quarter_price',
         'label': l10n.xboardQuarterlyPayment,
-        'price': plan.quarterlyPrice!,
+        'price': priceFor(PlanPeriod.quarterly),
         'description': l10n.xboardThreeMonthCycle,
       });
     }
@@ -133,7 +135,7 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
       periods.add({
         'period': 'half_year_price',
         'label': l10n.xboardHalfYearlyPayment,
-        'price': plan.halfYearlyPrice!,
+        'price': priceFor(PlanPeriod.halfYearly),
         'description': l10n.xboardSixMonthCycle,
       });
     }
@@ -141,7 +143,7 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
       periods.add({
         'period': 'year_price',
         'label': l10n.xboardYearlyPayment,
-        'price': plan.yearlyPrice!,
+        'price': priceFor(PlanPeriod.yearly),
         'description': l10n.xboardTwelveMonthCycle,
       });
     }
@@ -149,7 +151,7 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
       periods.add({
         'period': 'two_year_price',
         'label': l10n.xboardTwoYearPayment,
-        'price': plan.twoYearPrice!,
+        'price': priceFor(PlanPeriod.twoYear),
         'description': l10n.xboardTwentyFourMonthCycle,
       });
     }
@@ -157,7 +159,7 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
       periods.add({
         'period': 'three_year_price',
         'label': l10n.xboardThreeYearPayment,
-        'price': plan.threeYearPrice!,
+        'price': priceFor(PlanPeriod.threeYear),
         'description': l10n.xboardThirtySixMonthCycle,
       });
     }
@@ -165,7 +167,7 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
       periods.add({
         'period': 'onetime_price',
         'label': l10n.xboardOneTimePayment,
-        'price': plan.onetimePrice!,
+        'price': priceFor(PlanPeriod.onetime),
         'description': l10n.xboardBuyoutPlan,
       });
     }
@@ -609,7 +611,10 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
                             child: Text(country.value),
                           ))
                       .toList(),
-                  onChanged: (country) => setState(() => _selectedCountry = country),
+                  onChanged: (country) {
+                    setState(() => _selectedCountry = country);
+                    _recalculateDiscount();
+                  },
                 ),
                 const SizedBox(height: 20),
               ],
@@ -619,12 +624,8 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
                 periods: periods,
                 selectedPeriod: _selectedPeriod,
                 onPeriodSelected: (period) {
-                          setState(() {
-                    _selectedPeriod = period;
-                    if (_couponCode != null) {
-                      _recalculateDiscount();
-                    }
-                  });
+                  setState(() => _selectedPeriod = period);
+                  _recalculateDiscount();
                 },
                 couponType: _couponType,
                 couponValue: _couponValue,
@@ -644,7 +645,9 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
               const SizedBox(height: 20),
 
               // 价格汇总
-              if (_selectedPeriod != null)
+              if (_selectedPeriod != null &&
+                  (widget.plan.ipCountryPrices.isEmpty ||
+                      _selectedCountry != null))
                 PriceSummaryCard(
                   originalPrice: currentPrice,
                   finalPrice: _finalPrice,
