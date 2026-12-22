@@ -137,22 +137,22 @@ abstract class ClashHandlerInterface with ClashInterface {
       }
     }
 
-    sendMessage(
-      json.encode(
-        Action(
-          id: id,
-          method: method,
-          data: data,
-        ),
-      ),
-    );
+    try {
+      await sendMessage(
+        json.encode(Action(id: id, method: method, data: data)),
+      );
+    } catch (_) {
+      callbackCompleterMap.remove(id);
+      rethrow;
+    }
 
     return (callbackCompleterMap[id] as Completer<T>).safeFuture(
       timeout: timeout,
       onLast: () {
         callbackCompleterMap.remove(id);
       },
-      onTimeout: onTimeout ??
+      onTimeout:
+          onTimeout ??
           () {
             return mDefaultValue;
           },

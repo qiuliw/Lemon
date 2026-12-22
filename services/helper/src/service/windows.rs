@@ -1,6 +1,11 @@
 use crate::service::hub::run_service;
 
 use std::ffi::OsString;
+use std::io;
+use std::os::windows::process::CommandExt;
+use std::path::PathBuf;
+use std::process::Command;
+use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
 
 use std::time::Duration;
 
@@ -19,6 +24,32 @@ use windows_service::{
 const SERVICE_NAME: &str = "MiliHelperService";
 
 const SERVICE_TYPE: ServiceType = ServiceType::OWN_PROCESS;
+
+/// Runs only from the user's elevated TUN installation request.
+pub fn allow_loopback() -> anyhow::Result<()> {
+    let mut directory = [0u16; 260];
+    let len =
+        unsafe { GetSystemDirectoryW(directory.as_mut_ptr(), directory.len() as u32) } as usize;
+    if len == 0 || len >= directory.len() {
+        return Err(io::Error::last_os_error().into());
+    }
+    let system = PathBuf::from(String::from_utf16(&directory[..len])?);
+    let helper = std::env::current_exe()?;
+    super::firewall::allow_helper(&helper, |arguments| {
+        let status = Command::new(system.join("netsh.exe"))
+            .args(arguments)
+            .creation_flags(0x0800_0000)
+            .status()?;
+        if status.success() {
+            Ok(())
+        } else {
+            Err(io::Error::other(
+                "Windows Firewall rejected the helper rule",
+            ))
+        }
+    })?;
+    Ok(())
+}
 
 pub fn main() -> Result<()> {
     start_service()
@@ -43,7 +74,10 @@ async fn run_windows_service() -> anyhow::Result<()> {
         move |event| -> ServiceControlHandlerResult {
             match event {
                 ServiceControl::Interrogate => ServiceControlHandlerResult::NoError,
-                ServiceControl::Stop => std::process::exit(0),
+                ServiceControl::Stop => {
+                    crate::service::hub::stop_managed_core();
+                    std::process::exit(0)
+                }
                 _ => ServiceControlHandlerResult::NotImplemented,
             }
         },
@@ -61,7 +95,3 @@ async fn run_windows_service() -> anyhow::Result<()> {
 
     run_service().await
 }
-
-
-
-

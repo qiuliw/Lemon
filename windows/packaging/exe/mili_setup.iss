@@ -34,3 +34,32 @@ Name: "{autodesktop}\米粒AI加速器"; Filename: "{app}\Mili.exe"; Tasks: desk
 
 [Run]
 Filename: "{app}\Mili.exe"; Description: "{cm:LaunchProgram,米粒AI加速器}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ServicePath: String;
+  ResultCode: Integer;
+begin
+  Result := '';
+  if not RegQueryStringValue(HKLM,
+    'SYSTEM\CurrentControlSet\Services\MiliHelperService', 'ImagePath', ServicePath) then
+    exit;
+  if Pos(Lowercase(ExpandConstant('{app}\MiliHelperService.exe')), Lowercase(ServicePath)) = 0 then
+    exit;
+  if not Exec(ExpandConstant('{cmd}'),
+    '/C sc.exe query MiliHelperService | findstr.exe /R /C:"STATE *: *1 " >nul',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then begin
+    Result := 'Could not check the previous Mili helper service.';
+    exit;
+  end;
+  if ResultCode = 0 then
+    exit;
+  if not ShellExec('runas', ExpandConstant('{sys}\sc.exe'), 'stop MiliHelperService',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then begin
+    Result := 'Allow the installer to stop the previous Mili helper service, then retry.';
+    exit;
+  end;
+  if (ResultCode <> 0) and (ResultCode <> 1062) then
+    Result := 'Could not stop the previous Mili helper service.';
+end;

@@ -1,0 +1,136 @@
+name: Windows upstream integration check
+
+on:
+  push:
+    branches: [integration/flclash-0.9.7]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    name: Windows ${{ matrix.build_arch }} installed runtime
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    env:
+      MILI_VERSION: 2.6.19
+      MILI_BUILD: 2026122203
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: amd64
+            build_arch: x64
+            rust_arch: x86_64-pc-windows-msvc
+            pe_machine: 34404
+            setup_arch: x64os
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: core/go.sum
+      - name: Set up native Flutter
+        shell: pwsh
+        run: |
+          $flutter = Join-Path $env:RUNNER_TEMP 'flutter'
+          git clone --branch 3.47.4 --depth 1 https://github.com/flutter/flutter.git $flutter
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "$flutter\bin" >> $env:GITHUB_PATH
+          & "$flutter\bin\flutter.bat" precache --windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build application and core
+        shell: pwsh
+        run: |
+          Copy-Item assets/config/xboard.yboard.yaml assets/config/xboard.config.yaml
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dart setup.dart windows --arch ${{ matrix.arch }} --out core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:TOKEN = (Get-FileHash 'libclash/windows/MiliCore.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          rustup target add ${{ matrix.rust_arch }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location services/helper
+          cargo build --locked --release --features windows-service --target ${{ matrix.rust_arch }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          Copy-Item 'services/helper/target/${{ matrix.rust_arch }}/release/helper.exe' libclash/windows/MiliHelperService.exe
+          $sha = (Get-FileHash 'libclash/windows/MiliCore.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          flutter build windows --release --no-pub --build-name=$env:MILI_VERSION --build-number=$env:MILI_BUILD --dart-define=APP_ENV=stable --dart-define="CORE_SHA256=$sha"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $output = 'build/windows/${{ matrix.build_arch }}/runner/Release'
+          $expectedConfig = (Get-FileHash 'assets/config/xboard.yboard.yaml').Hash
+          $packagedConfig = Join-Path $output 'data/flutter_assets/assets/config/xboard.config.yaml'
+          if ((Get-FileHash $packagedConfig).Hash -ne $expectedConfig) {
+            throw 'The packaged bootstrap configuration differs from the release source'
+          }
+          $packagedLogo = Join-Path $output 'data/flutter_assets/assets/images/icon.png'
+          if ((Get-FileHash $packagedLogo).Hash -ne (Get-FileHash 'assets/images/icon.png').Hash) {
+            throw 'The packaged application icon differs from the release artwork'
+          }
+          $qr = Join-Path $output 'data/flutter_assets/assets/images/wechat-support.jpg'
+          if ((Get-FileHash $qr).Hash -ne (Get-FileHash 'assets/images/wechat-support.jpg').Hash) {
+            throw 'The packaged support QR differs from the release asset'
+          }
+          foreach ($file in @('Mili.exe', 'MiliCore.exe', 'MiliHelperService.exe')) {
+            $stream = [IO.File]::OpenRead((Join-Path $output $file))
+            try {
+              $reader = [IO.BinaryReader]::new($stream)
+              $stream.Position = 60
+              $stream.Position = $reader.ReadInt32() + 4
+              $machine = $reader.ReadUInt16()
+              if ($machine -ne ${{ matrix.pe_machine }}) {
+                throw "Incorrect architecture for $file ($machine)"
+              }
+            }
+            finally {
+              $stream.Dispose()
+            }
+          }
+      - name: Build and install the Windows setup package
+        shell: pwsh
+        run: |
+          $source = (Resolve-Path 'build/windows/${{ matrix.build_arch }}/runner/Release').Path
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vsHome = & $vswhere -latest -products '*' -property installationPath | Select-Object -First 1
+          $versions = Get-ChildItem (Join-Path $vsHome 'VC/Redist/MSVC') -Directory |
+            Where-Object { $_.Name -match '^\d+(\.\d+){1,3}$' } |
+            Sort-Object { [version] $_.Name } -Descending
+          $crt = $versions | ForEach-Object {
+            $archDir = Join-Path $_.FullName '${{ matrix.build_arch }}'
+            if (Test-Path $archDir) {
+              Get-ChildItem $archDir -Directory -Filter 'Microsoft.VC*.CRT'
+            }
+          } | Where-Object { Test-Path (Join-Path $_.FullName 'msvcp140.dll') } | Select-Object -First 1
+          if (-not $crt) { throw 'Visual C++ runtime files for this architecture were not found' }
+          Copy-Item (Join-Path $crt.FullName '*.dll') $source
+          $innoInstaller = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $innoInstaller
+          if ((Get-AuthenticodeSignature $innoInstaller).Status -ne 'Valid') {
+            throw 'Inno Setup download signature could not be verified'
+          }
+          $inno = Start-Process $innoInstaller -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$innoDir`"") -Wait -PassThru
+          if ($inno.ExitCode -ne 0) { throw "Inno Setup installation failed ($($inno.ExitCode))" }
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          $artifacts = (Resolve-Path artifacts).Path
+          $name = "mili-$env:MILI_VERSION-windows-${{ matrix.build_arch }}-integration"
+          & (Join-Path $innoDir 'ISCC.exe') "/DAppVersion=$env:MILI_VERSION" "/DSetupArch=${{ matrix.setup_arch }}" "/DAppSource=$source" "/O$artifacts" "/F$name" 'windows/packaging/exe/mili_setup.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $installer = Join-Path $artifacts "$name.exe"
+      - uses: actions/download-artifact@v4
+        with:
+          name: mili-2.6.19-windows-${{ matrix.build_arch }}-setup
+          github-token: ${{ github.token }}
+          run-id: 50968049815
+          path: previous
+      - name: Clean install, upgrade, TUN and traffic selection
+        shell: pwsh
+        run: |
+          $candidate = (Resolve-Path 'artifacts/mili-2.6.19-windows-${{ matrix.build_arch }}-integration.exe').Path
+          $previous = (Resolve-Path 'previous/mili-2.6.19-windows-${{ matrix.build_arch }}-setup.exe').Path
+          .github/diagnostics/windows-097/install.ps1 -Candidate $candidate -Previous $previous

@@ -5,12 +5,10 @@ package main
 import (
 	"bufio"
 	"encoding/json"
-	"fmt"
-	"net"
-	"strconv"
+	"io"
 )
 
-var conn net.Conn
+var conn io.ReadWriteCloser
 
 func (result ActionResult) send() {
 	data, err := result.Json()
@@ -37,20 +35,12 @@ func send(data []byte) {
 
 func startServer(arg string) {
 
-	_, err := strconv.Atoi(arg)
-
-	if err != nil {
-		conn, err = net.Dial("unix", arg)
-	} else {
-		conn, err = net.Dial("tcp", fmt.Sprintf("127.0.0.1:%s", arg))
-	}
+	var err error
+	conn, err = dialCore(arg)
 	if err != nil {
 		panic(err.Error())
 	}
-
-	defer func(conn net.Conn) {
-		_ = conn.Close()
-	}(conn)
+	defer conn.Close()
 
 	reader := bufio.NewReader(conn)
 

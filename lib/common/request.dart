@@ -14,6 +14,7 @@ class Request {
   late final Dio _dio;
   late final Dio _clashDio;
   late final Dio _subscriptionDio;
+  late final Dio _helperDio;
   String? userAgent;
 
   Request() {
@@ -30,6 +31,10 @@ class Request {
         receiveTimeout: const Duration(seconds: 30),
       ),
     );
+    _helperDio = Dio();
+    _helperDio.httpClientAdapter = IOHttpClientAdapter(createHttpClient: () {
+      return HttpClient()..findProxy = (_) => 'DIRECT';
+    });
     _clashDio = Dio();
     _clashDio.httpClientAdapter = IOHttpClientAdapter(createHttpClient: () {
       final client = HttpClient();
@@ -139,7 +144,7 @@ class Request {
 
   Future<bool> pingHelper() async {
     try {
-      final response = await _dio
+      final response = await _helperDio
           .get(
             "http://$localhost:$helperPort/ping",
             options: Options(
@@ -160,9 +165,9 @@ class Request {
     }
   }
 
-  Future<bool> startCoreByHelper(String arg) async {
+  Future<int?> startCoreByHelper(String arg) async {
     try {
-      final response = await _dio
+      final response = await _helperDio
           .post(
             "http://$localhost:$helperPort/start",
             data: json.encode({
@@ -179,18 +184,18 @@ class Request {
             ),
           );
       if (response.statusCode != HttpStatus.ok) {
-        return false;
+        return null;
       }
       final data = response.data as String;
-      return data.isEmpty;
+      return int.tryParse(data);
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
   Future<bool> stopCoreByHelper() async {
     try {
-      final response = await _dio
+      final response = await _helperDio
           .post(
             "http://$localhost:$helperPort/stop",
             options: Options(

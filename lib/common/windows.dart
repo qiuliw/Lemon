@@ -68,7 +68,7 @@ class Windows {
     //   return WindowsHelperServiceStatus.none;
     // }
     final result = await Process.run('sc', ['query', appHelperService]);
-    if(result.exitCode != 0){
+    if (result.exitCode != 0) {
       return WindowsHelperServiceStatus.none;
     }
     final output = result.stdout.toString();
@@ -110,11 +110,13 @@ class Windows {
 
     final res = runas("cmd.exe", command);
 
-    await Future.delayed(
-      Duration(milliseconds: 300),
-    );
-
-    return res;
+    if (!res) return false;
+    final wait = Stopwatch()..start();
+    while (wait.elapsed < const Duration(seconds: 12)) {
+      if (await request.pingHelper()) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    return false;
   }
 
   Future<bool> registerTask(String appName) async {

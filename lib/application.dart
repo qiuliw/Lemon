@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:fl_clash/clash/clash.dart';
@@ -59,9 +60,13 @@ class ApplicationState extends ConsumerState<Application> {
       if (currentContext != null) {
         globalState.appController = AppController(currentContext, ref);
       }
-      await globalState.appController.init();
-      globalState.appController.initLink();
-      app?.initShortcuts();
+      if (Platform.isWindows) {
+        if (!ref.read(appSettingProvider).silentLaunch) await window?.show();
+      } else {
+        await globalState.appController.init();
+        globalState.appController.initLink();
+        app?.initShortcuts();
+      }
 
       // 等待初始化完成后再执行快速认证
       await WidgetsBinding.instance.endOfFrame;

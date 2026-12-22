@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:fl_clash/plugins/app.dart';
+import 'package:fl_clash/state.dart';
+
 import 'package:fl_clash/xboard/config/xboard_config.dart';
 import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,14 +27,40 @@ class _StartupHttpOverrides extends HttpOverrides {}
 /// 提供统一的初始化入口和状态管理
 class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
   final Ref ref;
-  
+  bool _startingWindowsCore = false;
+  bool _windowsCoreReady = false;
+
   XBoardInitializationNotifier(this.ref) : super(const InitializationState()) {
     _logger.info('[Initialization] Provider 已创建');
   }
 
   Future<void> initializeStartup() async {
-    if (state.isInitializing || ref.read(xboardUserProvider).isInitialized) {
+    if (state.isInitializing ||
+        _startingWindowsCore ||
+        ref.read(xboardUserProvider).isInitialized) {
       return;
+    }
+    if (Platform.isWindows && !_windowsCoreReady) {
+      _startingWindowsCore = true;
+      try {
+        state = state.copyWith(
+            status: InitializationStatus.idle, errorMessage: null);
+        await globalState.appController.init();
+        if (!mounted) return;
+        globalState.appController.initLink();
+        app?.initShortcuts();
+        _windowsCoreReady = true;
+      } catch (error, stackTrace) {
+        _logger.error('Windows core initialization failed', error, stackTrace);
+        if (mounted) {
+          state = state.copyWith(
+              status: InitializationStatus.failed,
+              errorMessage: error.toString());
+        }
+        return;
+      } finally {
+        _startingWindowsCore = false;
+      }
     }
     try {
       await initialize(startupTimeout: const Duration(seconds: 30));
@@ -42,7 +71,7 @@ class XBoardInitializationNotifier extends StateNotifier<InitializationState> {
     // SDK 已初始化，执行快速认证
     if (mounted) await ref.read(xboardUserProvider.notifier).quickAuth();
   }
-  
+
   /// 统一初始化入口
   /// 
   /// 执行完整的初始化流程，包括：

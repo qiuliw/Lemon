@@ -39,6 +39,10 @@ static PROCESS: Lazy<Arc<Mutex<Option<std::process::Child>>>> =
     Lazy::new(|| Arc::new(Mutex::new(None)));
 
 fn start(start_params: StartParams) -> impl Reply {
+    #[cfg(all(feature = "windows-service", target_os = "windows"))]
+    if !super::pipe::is_core_pipe(&start_params.arg) {
+        return "invalid core pipe address".to_string();
+    }
     let sha256 = sha256_file(start_params.path.as_str()).unwrap_or("".to_string());
     if sha256 != env!("TOKEN") {
         return format!("The SHA256 hash of the program requesting execution is: {}. The helper program only allows execution of applications with the SHA256 hash: {}.", sha256,  env!("TOKEN"),);
@@ -51,6 +55,7 @@ fn start(start_params: StartParams) -> impl Reply {
         .spawn()
     {
         Ok(child) => {
+            let pid = child.id();
             *process = Some(child);
             if let Some(ref mut child) = *process {
                 let stderr = child.stderr.take().unwrap();
@@ -68,7 +73,7 @@ fn start(start_params: StartParams) -> impl Reply {
                     }
                 });
             }
-            "".to_string()
+            pid.to_string()
         }
         Err(e) => {
             log_message(e.to_string());
@@ -78,13 +83,17 @@ fn start(start_params: StartParams) -> impl Reply {
 }
 
 fn stop() -> impl Reply {
+    stop_managed_core();
+    "".to_string()
+}
+
+pub fn stop_managed_core() {
     let mut process = PROCESS.lock().unwrap();
     if let Some(mut child) = process.take() {
         let _ = child.kill();
         let _ = child.wait();
     }
     *process = None;
-    "".to_string()
 }
 
 fn log_message(message: String) {
