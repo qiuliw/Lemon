@@ -20,7 +20,6 @@ ArchitecturesAllowed={{ARCH}}
 ArchitecturesInstallIn64BitMode={{ARCH}}
 MinVersion=10.0
 UninstallDisplayIcon={app}\{{EXECUTABLE_NAME}}
-RestartApplications=no
 
 [Languages]
 {% for locale in LOCALES %}
