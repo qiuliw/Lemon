@@ -9,71 +9,80 @@ String _read(String path) => File(path).readAsStringSync();
 YamlMap _yaml(String path) => loadYaml(_read(path)) as YamlMap;
 
 void main() {
-  test('the app keeps its name', () {
+  const miliName = 'Mili';
+  const miliLabel = '米粒AI加速器';
+  const miliBundleId = 'com.wafvpn.mili';
+
+  test('the upstream Core keeps its protocol names', () {
     expect(appName, 'FlClash');
-    final installer = _yaml('windows/packaging/exe/make_config.yaml');
-    expect(
-      installer['display_name'],
-      appName,
-      reason: 'the installer repoints the autostart Run value by this name',
-    );
+    expect(packageName, 'com.follow.clash');
   });
 
-  test('macOS names and labels the bundle as the package', () {
+  test('macOS keeps the installed Mili app identity', () {
+    final appInfo = _read('macos/Runner/Configs/AppInfo.xcconfig');
+    expect(appInfo, contains('PRODUCT_NAME = $miliName\n'));
+    expect(appInfo, contains('PRODUCT_BUNDLE_IDENTIFIER = $miliBundleId\n'));
+
+    final project = _read('macos/Runner.xcodeproj/project.pbxproj');
     expect(
-      _read('macos/Runner/Configs/AppInfo.xcconfig'),
-      contains('PRODUCT_NAME = $appName\n'),
-    );
-    expect(
-      _read('macos/Runner/Configs/AppInfo.xcconfig'),
-      contains('PRODUCT_BUNDLE_IDENTIFIER = $packageName\n'),
-    );
-    expect(
-      'INFOPLIST_KEY_CFBundleDisplayName = $appName;'
-          .allMatches(_read('macos/Runner.xcodeproj/project.pbxproj'))
+      'INFOPLIST_KEY_CFBundleDisplayName = "$miliLabel";'
+          .allMatches(project)
           .length,
       3,
     );
-    expect(_yaml('build_config.yaml')['core_bundle_id'], '$packageName.core');
+    expect(
+      project,
+      contains('PRODUCT_BUNDLE_IDENTIFIER = $miliBundleId.debug;'),
+    );
+    expect(project, contains('path = $miliName.app;'));
+    expect(
+      _read('macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme'),
+      isNot(contains('BuildableName = "FlClash.app"')),
+    );
+
+    expect(_yaml('build_config.yaml')['core_bundle_id'], '$miliBundleId.core');
     final dmg = _yaml('macos/packaging/dmg/make_config.yaml');
-    expect(dmg['title'], appName);
+    expect(dmg['title'], miliName);
     expect(
       (dmg['contents'] as YamlList).map((item) => item['path']),
-      contains('$appName.app'),
+      contains('$miliName.app'),
     );
   });
 
-  test('Windows names the installer, folders and data directory', () {
-    const productDirectory = 'clash';
-    const binary = appName;
-    expect(
-      _read('windows/CMakeLists.txt'),
-      contains('set(BINARY_NAME "$binary")'),
-    );
-    final runner = _read('windows/runner/Runner.rc');
-    expect(runner, contains('"FileDescription", "$appName"'));
-    expect(runner, contains('"ProductName", "$productDirectory"'));
-    expect(runner, contains('"OriginalFilename", "$binary.exe"'));
-    expect(runner, contains('"InternalName", "clash"'));
-    expect(
-      _read('windows/runner/main.cpp'),
-      contains('window.Create(L"$appName"'),
-    );
+  test(
+    'Windows keeps the Mili installer and uses its own data directories',
+    () {
+      expect(
+        _read('windows/CMakeLists.txt'),
+        contains('set(BINARY_NAME "$miliName")'),
+      );
+      final runner = _read('windows/runner/Runner.rc');
+      expect(runner, contains('"CompanyName", "com.wafvpn"'));
+      expect(runner, contains('"FileDescription", "$miliLabel"'));
+      expect(runner, contains('"ProductName", "$miliLabel"'));
+      expect(runner, contains('"OriginalFilename", "$miliName.exe"'));
+      expect(runner, contains('"InternalName", "$miliName"'));
 
-    final installer = _yaml('windows/packaging/exe/make_config.yaml');
-    expect(installer['app_name'], appName);
-    expect(installer['display_name'], appName);
-    expect(installer['executable_name'], '$binary.exe');
-    expect(installer['app_id'], '728B3532-C74B-4870-9068-BE70FE12A3E6');
-    expect(installer['install_dir_name'], isNull);
-    expect(
-      _read('windows/packaging/exe/inno_setup.iss'),
-      contains(
-        r'{userappdata}\com.follow\'
-        '$productDirectory',
-      ),
-    );
-  });
+      final installer = _yaml('windows/packaging/exe/make_config.yaml');
+      expect(installer['app_name'], miliName);
+      expect(installer['display_name'], miliLabel);
+      expect(installer['executable_name'], '$miliName.exe');
+      expect(installer['app_id'], '{{A641D6DD-72EB-4944-A061-F227C232570E}');
+      expect(installer['install_dir_name'], r'{localappdata}\Programs\Mili');
+
+      final script = _read('windows/packaging/exe/inno_setup.iss');
+      for (final appData in ['userappdata', 'localappdata']) {
+        expect(
+          script,
+          contains(
+            '{$appData}'
+            r'\com.wafvpn\{{DISPLAY_NAME}}',
+          ),
+        );
+      }
+      expect(script, isNot(contains(r'\com.follow\clash')));
+    },
+  );
 
   test('Linux installs under the app binary and package names', () {
     expect(
@@ -103,14 +112,14 @@ void main() {
     );
   });
 
-  test('Android installs and labels the launcher as the app', () {
+  test('Android keeps the installed Mili app identity', () {
     expect(
       _read('android/common/src/main/res/values/strings.xml'),
-      contains('<string name="app_name">$appName</string>'),
+      contains('<string name="app_name">$miliLabel</string>'),
     );
     expect(
       _read('android/app/build.gradle.kts'),
-      contains('applicationId = "$packageName"'),
+      contains('applicationId = "$miliBundleId"'),
     );
   });
 }

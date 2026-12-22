@@ -258,10 +258,10 @@ end;
 // windows/runner/Runner.rc.
 procedure RemoveUserData;
 begin
-  DelTree(ExpandConstant('{userappdata}\com.follow\clash'), True, True, True);
-  DelTree(ExpandConstant('{localappdata}\com.follow\clash'), True, True, True);
-  RemoveDir(ExpandConstant('{userappdata}\com.follow'));
-  RemoveDir(ExpandConstant('{localappdata}\com.follow'));
+  DelTree(ExpandConstant('{userappdata}\com.wafvpn\{{DISPLAY_NAME}}'), True, True, True);
+  DelTree(ExpandConstant('{localappdata}\com.wafvpn\{{DISPLAY_NAME}}'), True, True, True);
+  RemoveDir(ExpandConstant('{userappdata}\com.wafvpn'));
+  RemoveDir(ExpandConstant('{localappdata}\com.wafvpn'));
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
