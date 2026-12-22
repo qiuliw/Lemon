@@ -1,8 +1,9 @@
 script_template: inno_setup.iss
-app_id: 728B3532-C74B-4870-9068-BE70FE12A3E6
-app_name: FlClash
-publisher: chen08209
-publisher_url: https://github.com/concord-net/FlClash
-display_name: FlClash
-executable_name: FlClash.exe
+app_id: '{{A641D6DD-72EB-4944-A061-F227C232570E}'
+app_name: Mili
+publisher: 江苏爱蒂米
+publisher_url: https://www.wafvpn.com/
+display_name: 米粒AI加速器
+executable_name: Mili.exe
+install_dir_name: '{localappdata}\Programs\Mili'
 setup_icon_file: windows\runner\resources\app_icon.ico

@@ -1564,5 +1564,424 @@
   "certificate": "証明書",
   "mitmNoCertificateTip": "HTTPS の復号には、FlClash がこの端末で生成するルート証明書が必要です。",
   "generate": "生成",
-  "mitmTrustNotGenerated": "未生成"
+  "mitmTrustNotGenerated": "未生成",
+  "alreadyHaveAccount": "Already have an account?",
+  "availableCommission": "Available",
+  "backToLogin": "Back to Login",
+  "checking": "確認中...",
+  "commissionHistory": "Commission History",
+  "commissionRate": "Rate",
+  "commissionSettled": "Commission settled after friend subscription",
+  "complete": "Complete",
+  "confirmLogout": "Confirm Logout",
+  "confirmNewPassword": "Confirm New Password",
+  "confirmTransfer": "Confirm Transfer",
+  "copiedToClipboard": "Copied to clipboard",
+  "createAccount": "Create Account",
+  "currentCommissionRate": "Current commission rate: {rate}%",
+  "@currentCommissionRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "emailAddress": "Email Address",
+  "emailVerificationCode": "Email Verification Code",
+  "enterEmailForReset": "Please enter your email address and we will send a verification code to your email",
+  "enterTransferAmount": "Enter transfer amount",
+  "enterTransferAmountError": "Please enter transfer amount",
+  "expand": "標準",
+  "fillInfoToRegister": "Please fill in the following information to complete registration",
+  "forgotPassword": "Forgot Password",
+  "friendInviteReward": "Earn commission when your invited friends spend",
+  "generatingInviteCode": "Generating invite code...",
+  "iUnderstand": "I Understand",
+  "invalidTransferAmount": "Please enter valid transfer amount",
+  "invite": "Invite",
+  "inviteCodeGenFailed": "Invite code generation failed",
+  "inviteCodeOptional": "Invite Code (optional)",
+  "inviteCodeRequired": "Invite Code Required",
+  "inviteCodeRequiredMessage": "Registration requires an invite code. Please contact a registered user to get an invite code before registering.",
+  "inviteRegisterReward": "Invite friends to register and subscribe to earn commission",
+  "inviteRules": "Invite Rules",
+  "inviteStats": "Invite Stats",
+  "lemonAnnouncements": "お知らせ",
+  "lemonClashSettings": "Clash settings",
+  "lemonCurrentPlan": "現在のプラン",
+  "lemonLanConnection": "LAN connections",
+  "lemonLaunchAtStartup": "Launch at startup",
+  "lemonPlanUsage": "プラン使用量",
+  "lemonProxyConnected": "接続済み",
+  "lemonProxyConnection": "プロキシ接続",
+  "lemonProxyDisconnected": "未接続",
+  "lemonSubscriptionRules": "サブスクリプション上書き",
+  "lemonSupportedApps": "対応アプリ",
+  "loadMore": "Load More",
+  "loggedOutSuccess": "Logged out successfully",
+  "loginNow": "Login Now",
+  "logout": "Logout",
+  "logoutConfirmMsg": "Are you sure to logout? You need to login again.",
+  "logoutFailed": "Logout failed: {error}",
+  "@logoutFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "maxTransferable": "Max transferable: ¥{amount}",
+  "@maxTransferable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "min": "最小化",
+  "newMessageFromSupport": "New message from support",
+  "newPassword": "New Password",
+  "noCommissionRecord": "No commission records",
+  "onlineSupport": "オンラインサポート",
+  "onlineSupportAddMore": "さらに追加",
+  "onlineSupportApiConfigNotFound": "オンラインサポートAPI設定が見つかりません。設定を確認してください",
+  "onlineSupportCancel": "キャンセル",
+  "onlineSupportClickToSelect": "クリックして画像を選択",
+  "onlineSupportConnected": "サポートシステムに正常に接続しました",
+  "onlineSupportConnecting": "接続中...",
+  "onlineSupportConnectionError": "接続エラー",
+  "onlineSupportDisconnected": "切断されました",
+  "onlineSupportGetMessagesFailed": "メッセージの取得に失敗しました: {statusCode}",
+  "@onlineSupportGetMessagesFailed": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "onlineSupportInputHint": "ご質問を入力してください...",
+  "onlineSupportSelectImages": "画像を選択",
+  "onlineSupportSelectImagesFailed": "画像の選択に失敗しました: {error}",
+  "@onlineSupportSelectImagesFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSupportSend": "送信",
+  "onlineSupportSendImage": "画像を送信",
+  "onlineSupportSendMessageFailed": "メッセージの送信に失敗しました: 認証トークンを取得できません",
+  "onlineSupportTitle": "オンラインサポート",
+  "onlineSupportTokenNotFound": "認証トークンが見つかりません",
+  "onlineSupportUnsupportedHttpMethod": "サポートされていないHTTPメソッド: {method}",
+  "@onlineSupportUnsupportedHttpMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSupportUploadFailed": "アップロードに失敗しました: {error}",
+  "@onlineSupportUploadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSupportWebSocketConfigNotFound": "オンラインサポートWebSocket設定が見つかりません。設定を確認してください",
+  "orderNumber": "Order: {orderNo}",
+  "@orderNumber": {
+    "placeholders": {
+      "orderNo": {
+        "type": "String"
+      }
+    }
+  },
+  "pageNumber": "Page {page}",
+  "@pageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordMin8Chars": "Password must be at least 8 characters",
+  "passwordMinLength": "Password must be at least 6 characters",
+  "passwordMismatch": "Passwords do not match",
+  "passwordResetFailed": "Password reset failed",
+  "passwordResetSuccessful": "Password reset successful! Please login with your new password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "pendingCommission": "Pending",
+  "pleaseConfirmNewPassword": "Please re-enter new password",
+  "pleaseConfirmPassword": "Please confirm password",
+  "pleaseEnterAtLeast8CharsPassword": "Please enter at least 8 characters password",
+  "pleaseEnterEmail": "Please enter email address",
+  "pleaseEnterEmailAddress": "Please enter email address",
+  "pleaseEnterEmailVerificationCode": "Please enter email verification code",
+  "pleaseEnterInviteCode": "Please enter invite code",
+  "pleaseEnterNewPassword": "Please enter new password",
+  "pleaseEnterPassword": "Please enter password",
+  "pleaseEnterValidEmail": "Please enter a valid email address",
+  "pleaseEnterValidEmailAddress": "Please enter a valid email address",
+  "pleaseEnterValidVerificationCode": "Please enter a valid verification code",
+  "pleaseEnterVerificationCode": "Please enter email verification code",
+  "pleaseEnterYourEmailAddress": "Please enter your email address",
+  "pleaseReEnterPassword": "Please re-enter password",
+  "proxyPort": "プロキシポート",
+  "refresh": "Refresh",
+  "registerAccount": "Register Account",
+  "rememberPassword": "Remember your password?",
+  "resendVerificationCode": "Resend Verification Code",
+  "resetPassword": "Reset Password",
+  "selectTheme": "Select Theme",
+  "selected": "選択済み",
+  "sendCodeFailed": "Failed to send verification code",
+  "sendVerificationCode": "Send Verification Code",
+  "sendVerificationCodeFailed": "Failed to send verification code: {e}",
+  "@sendVerificationCodeFailed": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "setNewPassword": "Set New Password",
+  "shrink": "縮小",
+  "subscriptionExpired": "サブスクリプションが期限切れです",
+  "subscriptionExpiredDetail": "プランは{date}に期限切れになりました。継続利用には更新してください",
+  "@subscriptionExpiredDetail": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionExpiresToday": "サブスクリプションが本日期限切れ",
+  "subscriptionExpiresTodayDetail": "プランが本日期限切れになります。サービス中断を避けるため即座に更新してください",
+  "subscriptionExpiringInDays": "サブスクリプションがまもなく期限切れ",
+  "subscriptionExpiringInDaysDetail": "プランは{days}日後に期限切れになります。タイムリーに更新してください",
+  "@subscriptionExpiringInDaysDetail": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionNoSubscription": "サブスクリプションがありません",
+  "subscriptionNoSubscriptionDetail": "利用可能なサブスクリプションプランが見つかりません。ご利用にはプランをご購入ください",
+  "subscriptionNotLoggedIn": "未ログイン",
+  "subscriptionNotLoggedInDetail": "まずログインしてください",
+  "subscriptionTrafficExhausted": "トラフィックを使い切りました",
+  "subscriptionTrafficExhaustedDetail": "プランのトラフィックを使い切りました。より多くのトラフィックを購入するかプランをアップグレードしてください",
+  "subscriptionValid": "サブスクリプション有効",
+  "subscriptionValidDetail": "サブスクリプションは{days}日後に期限切れになります",
+  "@subscriptionValidDetail": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "switchTheme": "Switch Theme",
+  "totalCommission": "Earnings",
+  "totalInvites": "Invites",
+  "totalRecords": "Total {count} records",
+  "@totalRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transfer": "Transfer",
+  "transferAmount": "Transfer Amount",
+  "transferAmountExceeded": "Transfer amount cannot exceed ¥{amount}",
+  "@transferAmountExceeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFailed": "Transfer failed: {error}",
+  "@transferFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "transferNote": "Transferred balance can be used for in-app purchases",
+  "transferSuccess": "Transfer Success!",
+  "transferSuccessMsg": "Transfer success! Transferred ¥{amount} to wallet",
+  "@transferSuccessMsg": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transferToWallet": "Transfer to Wallet",
+  "transferring": "Transferring...",
+  "updateCheckAllServersUnavailable": "設定されたすべてのアップデートサーバーが利用できません",
+  "updateCheckCurrentVersion": "現在のバージョン: {version}",
+  "@updateCheckCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckForceUpdate": "強制アップデート: {version}",
+  "@updateCheckForceUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckMustUpdate": "アップデート必須",
+  "updateCheckNewVersionFound": "新しいバージョンが見つかりました: {version}",
+  "@updateCheckNewVersionFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckNoServerUrlsConfigured": "アップデートサーバーURLが設定されていません。設定を確認してください",
+  "updateCheckReleaseNotes": "リリースノート：",
+  "updateCheckServerError": "サーバーがエラーステータスコード {statusCode} を返しました",
+  "@updateCheckServerError": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "updateCheckServerTemporarilyUnavailable": "サーバーが一時的に利用できません。しばらくしてから再試行してください",
+  "updateCheckServerUrlNotConfigured": "アップデートサーバーURLが設定されていません。設定を確認してください",
+  "updateCheckUpdateLater": "後でアップデート",
+  "updateCheckUpdateNow": "今すぐアップデート",
+  "userCenter": "User Center",
+  "verificationCode": "Verification Code",
+  "verificationCode6Digits": "Verification code should be 6 digits",
+  "verificationCodeSent": "Verification code has been sent to your email, please check",
+  "verificationCodeSentCheckEmail": "Verification code sent, please check your email",
+  "verificationCodeSentTo": "Verification code has been sent to {email}, please check and enter the verification code and new password",
+  "@verificationCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "viewHistory": "View History",
+  "walletBalance": "Balance",
+  "walletDetails": "Wallet Details",
+  "wechatSupport": "WeChat サポート",
+  "wechatSupportScan": "WeChat でコードを読み取り、サポートを追加してください。",
+  "withdraw": "Withdraw",
+  "withdrawCommission": "Withdraw Commission",
+  "withdrawalAvailable": "Available commission can be withdrawn",
+  "xboard24HourCustomerService": "24時間カスタマーサービスサポート",
+  "xboardAfterPurchasingPlan": "プラン購入後、あなたは以下を享受できます：",
+  "xboardBuyMoreTrafficOrUpgrade": "より多くのトラフィックを購入するかプランをアップグレードしてください",
+  "xboardBuyNow": "今すぐ購入",
+  "xboardBuyoutPlan": "買い切りプラン",
+  "xboardClickToSetupNodes": "クリックしてノードを設定",
+  "xboardConfirm": "確認",
+  "xboardConfirmAction": "確認",
+  "xboardConfirmPurchase": "購入を確認",
+  "xboardCongratulationsSubscriptionActivated": "おめでとうございます！サブスクリプションが正常に購入され、有効化されました",
+  "xboardConnectGlobalQualityNodes": "グローバル品質ノードに接続",
+  "xboardCouponOptional": "クーポン（オプション）",
+  "xboardCreatingOrder": "注文を作成中",
+  "xboardCreatingOrderPleaseWait": "新しい注文を作成しています。お待ちください",
+  "xboardDays": "日",
+  "xboardEmail": "メール",
+  "xboardEnjoyFastNetworkExperience": "高速ネットワーク体験をお楽しみください",
+  "xboardEnterCouponCode": "クーポンコードを入力",
+  "xboardExpiryTime": "有効期限",
+  "xboardForgotPassword": "パスワードを忘れた",
+  "xboardGlobalNodes": "グローバルノード",
+  "xboardHalfYearlyPayment": "半年払い",
+  "xboardHandleLater": "後で処理",
+  "xboardHandlingFee": "Handling fee",
+  "xboardHighSpeedNetwork": "高速ネットワーク",
+  "xboardHome": "Home",
+  "xboardInvalidOrExpiredCoupon": "無効または期限切れのクーポンコード",
+  "xboardInviteCode": "招待コード",
+  "xboardIpCountry": "IP の国・地域",
+  "xboardLoadingFailed": "読み込みに失敗しました",
+  "xboardLoadingPaymentPage": "支払いページを読み込み中",
+  "xboardLogin": "ログイン",
+  "xboardLoginSuccess": "ログイン成功",
+  "xboardLoginToViewSubscription": "サブスクリプション使用状況を確認するにはログインしてください",
+  "xboardMonthlyPayment": "月払い",
+  "xboardMonthlyRenewal": "毎月更新",
+  "xboardNoAvailableNodes": "利用可能なノードがありません",
+  "xboardNoAvailablePlan": "利用可能なプランがありません",
+  "xboardNoAvailableSubscription": "利用可能なサブスクリプションがありません",
+  "xboardNoSubscriptionInfo": "サブスクリプション情報がありません",
+  "xboardOneTimePayment": "一回払い",
+  "xboardOrderCreationFailed": "注文作成に失敗しました",
+  "xboardPassword": "パスワード",
+  "xboardPaymentMethodVerified": "支払い方法が確認されました",
+  "xboardPaymentMethodVerifiedPreparing": "支払い方法が確認されました。支払いページにリダイレクトする準備中です",
+  "xboardPaymentSuccess": "支払い成功",
+  "xboardPlanInfo": "プラン情報",
+  "xboardPlans": "プラン",
+  "xboardPleaseSelectPaymentPeriod": "支払い期間を選択してください",
+  "xboardPreparingPaymentPage": "支払いページを準備中、まもなくリダイレクトします",
+  "xboardProcessing": "処理中...",
+  "xboardProfessionalSupport": "プロフェッショナルサポート",
+  "xboardProtectNetworkPrivacy": "ネットワークプライバシーを保護",
+  "xboardProxy": "プロキシ",
+  "xboardProxyMode": "プロキシモード",
+  "xboardPurchasePlan": "プランを購入",
+  "xboardPurchaseSubscription": "サブスクリプション購入",
+  "xboardPurchaseSubscriptionToUse": "使用するにはサブスクリプションを購入してください",
+  "xboardPurchaseTraffic": "トラフィックを購入",
+  "xboardQuarterlyPayment": "四半期払い",
+  "xboardRefreshStatus": "ステータスを更新",
+  "xboardRegister": "登録",
+  "xboardRegisterSuccess": "登録成功！ログインページにリダイレクトしています...",
+  "xboardRelogin": "再ログイン",
+  "xboardRememberPassword": "パスワードを記憶",
+  "xboardRenewPlan": "プランを更新",
+  "xboardRenewToContinue": "引き続き使用するには更新してください",
+  "xboardRetry": "再試行",
+  "xboardSecureEncryption": "セキュア暗号化",
+  "xboardSelectIpCountry": "国・地域を選択してください",
+  "xboardSelectPaymentMethod": "Select payment method",
+  "xboardSelectPaymentPeriod": "支払い期間を選択",
+  "xboardSixMonthCycle": "6ヶ月サイクル",
+  "xboardSpeedLimit": "速度制限",
+  "xboardStartProxy": "プロキシ開始",
+  "xboardStopProxy": "プロキシ停止",
+  "xboardSubscriptionExpired": "サブスクリプションが期限切れです",
+  "xboardSubscriptionHasExpired": "サブスクリプションが期限切れです",
+  "xboardSubscriptionStatus": "サブスクリプションステータス",
+  "xboardThirtySixMonthCycle": "36ヶ月サイクル",
+  "xboardThreeMonthCycle": "3ヶ月サイクル",
+  "xboardThreeYearPayment": "3年払い",
+  "xboardTimeout": "タイムアウト",
+  "xboardTokenExpiredContent": "ログインセッションが期限切れです。続行するには再度ログインしてください。",
+  "xboardTokenExpiredTitle": "ログイン期限切れ",
+  "xboardTraffic": "トラフィック",
+  "xboardTrafficExhausted": "トラフィックを使い切りました",
+  "xboardTrafficUsedUp": "トラフィックを使い切りました",
+  "xboardTwelveMonthCycle": "12ヶ月サイクル",
+  "xboardTwentyFourMonthCycle": "24ヶ月サイクル",
+  "xboardTwoYearPayment": "2年払い",
+  "xboardUnlimited": "無制限",
+  "xboardUsedTraffic": "使用済み",
+  "xboardValidationFailed": "検証に失敗しました",
+  "xboardValidityPeriod": "有効期間",
+  "xboardVerify": "検証",
+  "xboardWaitingPaymentCompletion": "支払い完了を待機中",
+  "xboardYearlyPayment": "年払い"
 }

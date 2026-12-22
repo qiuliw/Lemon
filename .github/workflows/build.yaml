@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - '**'
+      - '!integration/flclash-0.9.7-base'
     tags:
       - 'v*'
   workflow_dispatch:

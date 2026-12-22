@@ -1564,5 +1564,424 @@
   "certificate": "Certificat",
   "mitmNoCertificateTip": "Le déchiffrement HTTPS nécessite un certificat racine que FlClash génère sur cet appareil.",
   "generate": "Générer",
-  "mitmTrustNotGenerated": "Non généré"
+  "mitmTrustNotGenerated": "Non généré",
+  "alreadyHaveAccount": "Already have an account?",
+  "availableCommission": "Available",
+  "backToLogin": "Back to Login",
+  "checking": "Checking...",
+  "commissionHistory": "Commission History",
+  "commissionRate": "Rate",
+  "commissionSettled": "Commission settled after friend subscription",
+  "complete": "Complete",
+  "confirmLogout": "Confirm Logout",
+  "confirmNewPassword": "Confirm New Password",
+  "confirmTransfer": "Confirm Transfer",
+  "copiedToClipboard": "Copied to clipboard",
+  "createAccount": "Create Account",
+  "currentCommissionRate": "Current commission rate: {rate}%",
+  "@currentCommissionRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "emailAddress": "Email Address",
+  "emailVerificationCode": "Email Verification Code",
+  "enterEmailForReset": "Please enter your email address and we will send a verification code to your email",
+  "enterTransferAmount": "Enter transfer amount",
+  "enterTransferAmountError": "Please enter transfer amount",
+  "expand": "Standard",
+  "fillInfoToRegister": "Please fill in the following information to complete registration",
+  "forgotPassword": "Forgot Password",
+  "friendInviteReward": "Earn commission when your invited friends spend",
+  "generatingInviteCode": "Generating invite code...",
+  "iUnderstand": "I Understand",
+  "invalidTransferAmount": "Please enter valid transfer amount",
+  "invite": "Invite",
+  "inviteCodeGenFailed": "Invite code generation failed",
+  "inviteCodeOptional": "Invite Code (optional)",
+  "inviteCodeRequired": "Invite Code Required",
+  "inviteCodeRequiredMessage": "Registration requires an invite code. Please contact a registered user to get an invite code before registering.",
+  "inviteRegisterReward": "Invite friends to register and subscribe to earn commission",
+  "inviteRules": "Invite Rules",
+  "inviteStats": "Invite Stats",
+  "lemonAnnouncements": "Announcements",
+  "lemonClashSettings": "Clash settings",
+  "lemonCurrentPlan": "Current plan",
+  "lemonLanConnection": "LAN connections",
+  "lemonLaunchAtStartup": "Launch at startup",
+  "lemonPlanUsage": "Plan usage",
+  "lemonProxyConnected": "Connected",
+  "lemonProxyConnection": "Proxy connection",
+  "lemonProxyDisconnected": "Disconnected",
+  "lemonSubscriptionRules": "Subscription overrides",
+  "lemonSupportedApps": "Supported apps",
+  "loadMore": "Load More",
+  "loggedOutSuccess": "Logged out successfully",
+  "loginNow": "Login Now",
+  "logout": "Logout",
+  "logoutConfirmMsg": "Are you sure to logout? You need to login again.",
+  "logoutFailed": "Logout failed: {error}",
+  "@logoutFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "maxTransferable": "Max transferable: ¥{amount}",
+  "@maxTransferable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "min": "Min",
+  "newMessageFromSupport": "New message from support",
+  "newPassword": "New Password",
+  "noCommissionRecord": "No commission records",
+  "onlineSupport": "Support",
+  "onlineSupportAddMore": "Add More",
+  "onlineSupportApiConfigNotFound": "Online support API configuration not found, please check configuration",
+  "onlineSupportCancel": "Cancel",
+  "onlineSupportClickToSelect": "Click to select images",
+  "onlineSupportConnected": "Successfully connected to support system",
+  "onlineSupportConnecting": "Connecting...",
+  "onlineSupportConnectionError": "Connection error",
+  "onlineSupportDisconnected": "Disconnected",
+  "onlineSupportGetMessagesFailed": "Failed to get messages: {statusCode}",
+  "@onlineSupportGetMessagesFailed": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "onlineSupportInputHint": "Please enter your question...",
+  "onlineSupportSelectImages": "Select Images",
+  "onlineSupportSelectImagesFailed": "Failed to select images: {error}",
+  "@onlineSupportSelectImagesFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSupportSend": "Send",
+  "onlineSupportSendImage": "Send image",
+  "onlineSupportSendMessageFailed": "Failed to send message: Unable to get authentication token",
+  "onlineSupportTitle": "Online Support",
+  "onlineSupportTokenNotFound": "Authentication token not found",
+  "onlineSupportUnsupportedHttpMethod": "Unsupported HTTP method: {method}",
+  "@onlineSupportUnsupportedHttpMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSupportUploadFailed": "Upload failed: {error}",
+  "@onlineSupportUploadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSupportWebSocketConfigNotFound": "Online support WebSocket configuration not found, please check configuration",
+  "orderNumber": "Order: {orderNo}",
+  "@orderNumber": {
+    "placeholders": {
+      "orderNo": {
+        "type": "String"
+      }
+    }
+  },
+  "pageNumber": "Page {page}",
+  "@pageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordMin8Chars": "Password must be at least 8 characters",
+  "passwordMinLength": "Password must be at least 6 characters",
+  "passwordMismatch": "Passwords do not match",
+  "passwordResetFailed": "Password reset failed",
+  "passwordResetSuccessful": "Password reset successful! Please login with your new password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "pendingCommission": "Pending",
+  "pleaseConfirmNewPassword": "Please re-enter new password",
+  "pleaseConfirmPassword": "Please confirm password",
+  "pleaseEnterAtLeast8CharsPassword": "Please enter at least 8 characters password",
+  "pleaseEnterEmail": "Please enter email address",
+  "pleaseEnterEmailAddress": "Please enter email address",
+  "pleaseEnterEmailVerificationCode": "Please enter email verification code",
+  "pleaseEnterInviteCode": "Please enter invite code",
+  "pleaseEnterNewPassword": "Please enter new password",
+  "pleaseEnterPassword": "Please enter password",
+  "pleaseEnterValidEmail": "Please enter a valid email address",
+  "pleaseEnterValidEmailAddress": "Please enter a valid email address",
+  "pleaseEnterValidVerificationCode": "Please enter a valid verification code",
+  "pleaseEnterVerificationCode": "Please enter email verification code",
+  "pleaseEnterYourEmailAddress": "Please enter your email address",
+  "pleaseReEnterPassword": "Please re-enter password",
+  "proxyPort": "ProxyPort",
+  "refresh": "Refresh",
+  "registerAccount": "Register Account",
+  "rememberPassword": "Remember your password?",
+  "resendVerificationCode": "Resend Verification Code",
+  "resetPassword": "Reset Password",
+  "selectTheme": "Select Theme",
+  "selected": "Selected",
+  "sendCodeFailed": "Failed to send verification code",
+  "sendVerificationCode": "Send Verification Code",
+  "sendVerificationCodeFailed": "Failed to send verification code: {e}",
+  "@sendVerificationCodeFailed": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "setNewPassword": "Set New Password",
+  "shrink": "Shrink",
+  "subscriptionExpired": "Subscription expired",
+  "subscriptionExpiredDetail": "Plan expired on {date}, please renew to continue using",
+  "@subscriptionExpiredDetail": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionExpiresToday": "Subscription expires today",
+  "subscriptionExpiresTodayDetail": "Plan will expire today, please renew immediately to avoid service interruption",
+  "subscriptionExpiringInDays": "Subscription expiring soon",
+  "subscriptionExpiringInDaysDetail": "Plan will expire in {days} days, please renew in time",
+  "@subscriptionExpiringInDaysDetail": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionNoSubscription": "No subscription",
+  "subscriptionNoSubscriptionDetail": "No available subscription plan found, please purchase a plan to use",
+  "subscriptionNotLoggedIn": "Not logged in",
+  "subscriptionNotLoggedInDetail": "Please login first",
+  "subscriptionTrafficExhausted": "Traffic exhausted",
+  "subscriptionTrafficExhaustedDetail": "Plan traffic has been used up, please purchase more traffic or upgrade plan",
+  "subscriptionValid": "Subscription valid",
+  "subscriptionValidDetail": "Subscription will expire in {days} days",
+  "@subscriptionValidDetail": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "switchTheme": "Switch Theme",
+  "totalCommission": "Earnings",
+  "totalInvites": "Invites",
+  "totalRecords": "Total {count} records",
+  "@totalRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transfer": "Transfer",
+  "transferAmount": "Transfer Amount",
+  "transferAmountExceeded": "Transfer amount cannot exceed ¥{amount}",
+  "@transferAmountExceeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFailed": "Transfer failed: {error}",
+  "@transferFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "transferNote": "Transferred balance can be used for in-app purchases",
+  "transferSuccess": "Transfer Success!",
+  "transferSuccessMsg": "Transfer success! Transferred ¥{amount} to wallet",
+  "@transferSuccessMsg": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transferToWallet": "Transfer to Wallet",
+  "transferring": "Transferring...",
+  "updateCheckAllServersUnavailable": "All configured update servers are unavailable",
+  "updateCheckCurrentVersion": "Current version: {version}",
+  "@updateCheckCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckForceUpdate": "Force update: {version}",
+  "@updateCheckForceUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckMustUpdate": "Must Update",
+  "updateCheckNewVersionFound": "New version found: {version}",
+  "@updateCheckNewVersionFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckNoServerUrlsConfigured": "No update server URLs configured, please check configuration",
+  "updateCheckReleaseNotes": "Release Notes:",
+  "updateCheckServerError": "Server returned error status code {statusCode}",
+  "@updateCheckServerError": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "updateCheckServerTemporarilyUnavailable": "Server temporarily unavailable, please try again later",
+  "updateCheckServerUrlNotConfigured": "Update server URL not configured, please check configuration",
+  "updateCheckUpdateLater": "Update Later",
+  "updateCheckUpdateNow": "Update Now",
+  "userCenter": "User Center",
+  "verificationCode": "Verification Code",
+  "verificationCode6Digits": "Verification code should be 6 digits",
+  "verificationCodeSent": "Verification code has been sent to your email, please check",
+  "verificationCodeSentCheckEmail": "Verification code sent, please check your email",
+  "verificationCodeSentTo": "Verification code has been sent to {email}, please check and enter the verification code and new password",
+  "@verificationCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "viewHistory": "View History",
+  "walletBalance": "Balance",
+  "walletDetails": "Wallet Details",
+  "wechatSupport": "WeChat support",
+  "wechatSupportScan": "Scan with WeChat to add support.",
+  "withdraw": "Withdraw",
+  "withdrawCommission": "Withdraw Commission",
+  "withdrawalAvailable": "Available commission can be withdrawn",
+  "xboard24HourCustomerService": "24-hour customer service support",
+  "xboardAfterPurchasingPlan": "After purchasing a plan, you will enjoy:",
+  "xboardBuyMoreTrafficOrUpgrade": "Please buy more traffic or upgrade plan",
+  "xboardBuyNow": "Buy Now",
+  "xboardBuyoutPlan": "Buyout plan",
+  "xboardClickToSetupNodes": "Click to setup nodes",
+  "xboardConfirm": "Confirm",
+  "xboardConfirmAction": "Confirm",
+  "xboardConfirmPurchase": "Confirm purchase",
+  "xboardCongratulationsSubscriptionActivated": "Congratulations! Your subscription has been successfully purchased and activated",
+  "xboardConnectGlobalQualityNodes": "Connect to global quality nodes",
+  "xboardCouponOptional": "Coupon (optional)",
+  "xboardCreatingOrder": "Creating order",
+  "xboardCreatingOrderPleaseWait": "We are creating a new order for you, please wait",
+  "xboardDays": "days",
+  "xboardEmail": "Email",
+  "xboardEnjoyFastNetworkExperience": "Enjoy fast network experience",
+  "xboardEnterCouponCode": "Enter coupon code",
+  "xboardExpiryTime": "Expiry time",
+  "xboardForgotPassword": "Forgot Password",
+  "xboardGlobalNodes": "Global nodes",
+  "xboardHalfYearlyPayment": "Half-yearly",
+  "xboardHandleLater": "Handle later",
+  "xboardHandlingFee": "Handling fee",
+  "xboardHighSpeedNetwork": "High-speed network",
+  "xboardHome": "Home",
+  "xboardInvalidOrExpiredCoupon": "Invalid or expired coupon code",
+  "xboardInviteCode": "Invite Code",
+  "xboardIpCountry": "IP location",
+  "xboardLoadingFailed": "Loading failed",
+  "xboardLoadingPaymentPage": "Loading payment page",
+  "xboardLogin": "Login",
+  "xboardLoginSuccess": "Login successful",
+  "xboardLoginToViewSubscription": "Please login to view subscription usage",
+  "xboardMonthlyPayment": "Monthly",
+  "xboardMonthlyRenewal": "Monthly renewal",
+  "xboardNoAvailableNodes": "No available nodes",
+  "xboardNoAvailablePlan": "No available plan",
+  "xboardNoAvailableSubscription": "No available subscription",
+  "xboardNoSubscriptionInfo": "No subscription information",
+  "xboardOneTimePayment": "One-time",
+  "xboardOrderCreationFailed": "Order creation failed",
+  "xboardPassword": "Password",
+  "xboardPaymentMethodVerified": "Payment method verified",
+  "xboardPaymentMethodVerifiedPreparing": "Payment method verified, preparing to redirect to payment page",
+  "xboardPaymentSuccess": "Payment successful",
+  "xboardPlanInfo": "Plans",
+  "xboardPlans": "Plans",
+  "xboardPleaseSelectPaymentPeriod": "Please select payment period",
+  "xboardPreparingPaymentPage": "Preparing payment page, redirecting soon",
+  "xboardProcessing": "Processing...",
+  "xboardProfessionalSupport": "Professional support",
+  "xboardProtectNetworkPrivacy": "Protect your network privacy",
+  "xboardProxy": "Proxy",
+  "xboardProxyMode": "Proxy Mode",
+  "xboardPurchasePlan": "Purchase plan",
+  "xboardPurchaseSubscription": "Purchase subscription",
+  "xboardPurchaseSubscriptionToUse": "Please purchase a subscription to use",
+  "xboardPurchaseTraffic": "Purchase traffic",
+  "xboardQuarterlyPayment": "Quarterly",
+  "xboardRefreshStatus": "Refresh status",
+  "xboardRegister": "Register",
+  "xboardRegisterSuccess": "Registration successful! Redirecting to login page...",
+  "xboardRelogin": "Login Again",
+  "xboardRememberPassword": "Remember Password",
+  "xboardRenewPlan": "Renew plan",
+  "xboardRenewToContinue": "Please renew to continue using",
+  "xboardRetry": "Retry",
+  "xboardSecureEncryption": "Secure encryption",
+  "xboardSelectIpCountry": "Choose a country or region",
+  "xboardSelectPaymentMethod": "Select payment method",
+  "xboardSelectPaymentPeriod": "Select payment period",
+  "xboardSixMonthCycle": "6-month cycle",
+  "xboardSpeedLimit": "Speed",
+  "xboardStartProxy": "Start Proxy",
+  "xboardStopProxy": "Stop Proxy",
+  "xboardSubscriptionExpired": "Subscription expired",
+  "xboardSubscriptionHasExpired": "Subscription has expired",
+  "xboardSubscriptionStatus": "Subscription status",
+  "xboardThirtySixMonthCycle": "36-month cycle",
+  "xboardThreeMonthCycle": "3-month cycle",
+  "xboardThreeYearPayment": "Three-year",
+  "xboardTimeout": "Timeout",
+  "xboardTokenExpiredContent": "Your login session has expired. Please login again to continue.",
+  "xboardTokenExpiredTitle": "Login Expired",
+  "xboardTraffic": "Traffic",
+  "xboardTrafficExhausted": "Traffic exhausted",
+  "xboardTrafficUsedUp": "Traffic used up",
+  "xboardTwelveMonthCycle": "12-month cycle",
+  "xboardTwentyFourMonthCycle": "24-month cycle",
+  "xboardTwoYearPayment": "Two-year",
+  "xboardUnlimited": "Unlimited",
+  "xboardUsedTraffic": "Used",
+  "xboardValidationFailed": "Validation failed",
+  "xboardValidityPeriod": "Expires",
+  "xboardVerify": "Verify",
+  "xboardWaitingPaymentCompletion": "Waiting for payment completion",
+  "xboardYearlyPayment": "Yearly"
 }

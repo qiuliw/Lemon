@@ -1,7 +1,7 @@
 name: fl_clash
 description: A multi-platform proxy client based on the Concord core, simple and easy to use, open-source and ad-free.
 publish_to: 'none'
-version: 0.9.7+2026110401
+version: 2.6.19+2026122203
 environment:
   sdk: '>=3.10.0 <4.0.0'
   flutter: '>=3.50.0'
@@ -59,6 +59,20 @@ dependencies:
     path: plugins/prism_ui
   setup:
     path: plugins/setup
+  connectivity_plus: ^6.1.0
+  device_info_plus: ^13.3.0
+  encrypt: ^5.0.1
+  flutter_markdown: ^0.7.4+1
+  flutter_widget_from_html: ^0.17.1
+  go_router: ^14.6.2
+  http: ^1.1.0
+  http_parser: ^4.0.2
+  qr_flutter: ^4.1.0
+  socks5_proxy: ^2.1.1
+  uuid: ^4.4.0
+  web_socket_channel: ^3.0.3
+  flutter_yboard_sdk:
+    path: lib/sdk/flutter_yboard_sdk
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -81,6 +95,7 @@ dev_dependencies:
 
 flutter:
   generate: true
+  uses-material-design: true
   shaders:
     - shaders/flag_globe.frag
   assets:
@@ -88,7 +103,10 @@ flutter:
     - assets/fonts/
     - assets/images/
     - assets/images/avatar/
+    - assets/images/avatars/
+    - assets/images/ink/
     - assets/images/services/
+    - assets/config/xboard.yboard.yaml
     - concord/assets/ca-certificates.crt
     - path: assets/images/tray/unix/
       platforms: [ linux, macos ]

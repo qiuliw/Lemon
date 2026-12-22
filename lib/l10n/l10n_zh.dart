@@ -5125,4 +5125,843 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get alreadyHaveAccount => '已有账号？';
+
+  @override
+  String get availableCommission => '可用佣金';
+
+  @override
+  String get backToLogin => '返回登录';
+
+  @override
+  String get checking => '检测中...';
+
+  @override
+  String get commissionHistory => '佣金历史';
+
+  @override
+  String get commissionRate => '佣金比例';
+
+  @override
+  String get commissionSettled => '佣金将在好友订阅成功后结算到账户';
+
+  @override
+  String get complete => '完成';
+
+  @override
+  String get confirmLogout => '确认登出';
+
+  @override
+  String get confirmNewPassword => '确认新密码';
+
+  @override
+  String get confirmTransfer => '确认划转';
+
+  @override
+  String get copiedToClipboard => '已复制到剪贴板';
+
+  @override
+  String get createAccount => '创建账号';
+
+  @override
+  String currentCommissionRate(String rate) {
+    return '当前综合佣金返利比例：$rate%';
+  }
+
+  @override
+  String get emailAddress => '邮箱地址';
+
+  @override
+  String get emailVerificationCode => '邮箱验证码';
+
+  @override
+  String get enterEmailForReset => '请输入您的邮箱地址，我们会发送验证码到您的邮箱';
+
+  @override
+  String get enterTransferAmount => '请输入划转金额';
+
+  @override
+  String get enterTransferAmountError => '请输入划转金额';
+
+  @override
+  String get expand => '标准';
+
+  @override
+  String get fillInfoToRegister => '请填写以下信息完成注册';
+
+  @override
+  String get forgotPassword => '忘记密码';
+
+  @override
+  String get friendInviteReward => '好友邀请的人成功消费，您也能赚取佣金';
+
+  @override
+  String get generatingInviteCode => '正在生成邀请码...';
+
+  @override
+  String get iUnderstand => '我知道了';
+
+  @override
+  String get invalidTransferAmount => '请输入有效的划转金额';
+
+  @override
+  String get invite => '邀请';
+
+  @override
+  String get inviteCodeGenFailed => '邀请码生成失败';
+
+  @override
+  String get inviteCodeOptional => '邀请码（可选）';
+
+  @override
+  String get inviteCodeRequired => '需要邀请码';
+
+  @override
+  String get inviteCodeRequiredMessage => '注册需要邀请码，请联系已注册用户获取邀请码后再进行注册。';
+
+  @override
+  String get inviteRegisterReward => '邀请好友注册并成功订阅，即可获得佣金奖励';
+
+  @override
+  String get inviteRules => '邀请规则';
+
+  @override
+  String get inviteStats => '邀请统计';
+
+  @override
+  String get lemonAnnouncements => '公告';
+
+  @override
+  String get lemonClashSettings => 'Clash 设置';
+
+  @override
+  String get lemonCurrentPlan => '当前套餐';
+
+  @override
+  String get lemonLanConnection => '局域网连接';
+
+  @override
+  String get lemonLaunchAtStartup => '开机自启';
+
+  @override
+  String get lemonPlanUsage => '套餐用量';
+
+  @override
+  String get lemonProxyConnected => '已连接';
+
+  @override
+  String get lemonProxyConnection => '代理连接';
+
+  @override
+  String get lemonProxyDisconnected => '已断开';
+
+  @override
+  String get lemonSubscriptionRules => '订阅覆写';
+
+  @override
+  String get lemonSupportedApps => '支持的应用';
+
+  @override
+  String get loadMore => '加载更多';
+
+  @override
+  String get loggedOutSuccess => '已成功登出';
+
+  @override
+  String get loginNow => '立即登录';
+
+  @override
+  String get logout => '登出';
+
+  @override
+  String get logoutConfirmMsg => '确定要登出当前账户吗？登出后需要重新登录。';
+
+  @override
+  String logoutFailed(String error) {
+    return '登出失败：$error';
+  }
+
+  @override
+  String maxTransferable(String amount) {
+    return '最大可划转: ¥$amount';
+  }
+
+  @override
+  String get min => '最小';
+
+  @override
+  String get newMessageFromSupport => '客服新消息';
+
+  @override
+  String get newPassword => '新密码';
+
+  @override
+  String get noCommissionRecord => '暂无佣金记录';
+
+  @override
+  String get onlineSupport => '在线客服';
+
+  @override
+  String get onlineSupportAddMore => '添加更多';
+
+  @override
+  String get onlineSupportApiConfigNotFound => '在线客服API配置未找到，请检查配置';
+
+  @override
+  String get onlineSupportCancel => '取消';
+
+  @override
+  String get onlineSupportClickToSelect => '点击选择图片';
+
+  @override
+  String get onlineSupportConnected => '成功连接客服系统';
+
+  @override
+  String get onlineSupportConnecting => '连接中...';
+
+  @override
+  String get onlineSupportConnectionError => '连接错误';
+
+  @override
+  String get onlineSupportDisconnected => '已断开';
+
+  @override
+  String onlineSupportGetMessagesFailed(int statusCode) {
+    return '获取消息失败: $statusCode';
+  }
+
+  @override
+  String get onlineSupportInputHint => '请输入您的问题...';
+
+  @override
+  String get onlineSupportSelectImages => '选择图片';
+
+  @override
+  String onlineSupportSelectImagesFailed(String error) {
+    return '选择图片失败: $error';
+  }
+
+  @override
+  String get onlineSupportSend => '发送';
+
+  @override
+  String get onlineSupportSendImage => '发送图片';
+
+  @override
+  String get onlineSupportSendMessageFailed => '发送消息失败: 无法获取认证token';
+
+  @override
+  String get onlineSupportTitle => '在线客服';
+
+  @override
+  String get onlineSupportTokenNotFound => '未找到认证token';
+
+  @override
+  String onlineSupportUnsupportedHttpMethod(String method) {
+    return '不支持的HTTP方法: $method';
+  }
+
+  @override
+  String onlineSupportUploadFailed(String error) {
+    return '上传失败: $error';
+  }
+
+  @override
+  String get onlineSupportWebSocketConfigNotFound => '在线客服WebSocket配置未找到，请检查配置';
+
+  @override
+  String orderNumber(String orderNo) {
+    return '订单: $orderNo';
+  }
+
+  @override
+  String pageNumber(int page) {
+    return '第 $page 页';
+  }
+
+  @override
+  String get passwordMin8Chars => '密码至少需要8位字符';
+
+  @override
+  String get passwordMinLength => '密码长度至少6位';
+
+  @override
+  String get passwordMismatch => '两次输入的密码不一致';
+
+  @override
+  String get passwordResetFailed => '密码重置失败';
+
+  @override
+  String get passwordResetSuccessful => '密码重置成功！请使用新密码登录';
+
+  @override
+  String get passwordsDoNotMatch => '两次输入的密码不一致';
+
+  @override
+  String get pendingCommission => '待确认佣金';
+
+  @override
+  String get pleaseConfirmNewPassword => '请再次输入新密码';
+
+  @override
+  String get pleaseConfirmPassword => '请确认密码';
+
+  @override
+  String get pleaseEnterAtLeast8CharsPassword => '请输入至少8位密码';
+
+  @override
+  String get pleaseEnterEmail => '请输入邮箱地址';
+
+  @override
+  String get pleaseEnterEmailAddress => '请先输入邮箱地址';
+
+  @override
+  String get pleaseEnterEmailVerificationCode => '请输入邮箱验证码';
+
+  @override
+  String get pleaseEnterInviteCode => '请输入邀请码';
+
+  @override
+  String get pleaseEnterNewPassword => '请输入新密码';
+
+  @override
+  String get pleaseEnterPassword => '请输入密码';
+
+  @override
+  String get pleaseEnterValidEmail => '请输入有效的邮箱地址';
+
+  @override
+  String get pleaseEnterValidEmailAddress => '请输入有效的邮箱地址';
+
+  @override
+  String get pleaseEnterValidVerificationCode => '请输入有效的验证码';
+
+  @override
+  String get pleaseEnterVerificationCode => '请输入邮箱验证码';
+
+  @override
+  String get pleaseEnterYourEmailAddress => '请输入您的邮箱地址';
+
+  @override
+  String get pleaseReEnterPassword => '请再次输入密码';
+
+  @override
+  String get proxyPort => '代理端口';
+
+  @override
+  String get refresh => '刷新';
+
+  @override
+  String get registerAccount => '注册账号';
+
+  @override
+  String get rememberPassword => '记起密码了？';
+
+  @override
+  String get resendVerificationCode => '重新发送验证码';
+
+  @override
+  String get resetPassword => '重置密码';
+
+  @override
+  String get selectTheme => '选择主题';
+
+  @override
+  String get selected => '已选择';
+
+  @override
+  String get sendCodeFailed => '发送验证码失败';
+
+  @override
+  String get sendVerificationCode => '发送验证码';
+
+  @override
+  String sendVerificationCodeFailed(String e) {
+    return '发送验证码失败: $e';
+  }
+
+  @override
+  String get setNewPassword => '设置新密码';
+
+  @override
+  String get shrink => '紧凑';
+
+  @override
+  String get subscriptionExpired => '订阅已过期';
+
+  @override
+  String subscriptionExpiredDetail(String date) {
+    return '套餐已于 $date 过期，请续费后继续使用';
+  }
+
+  @override
+  String get subscriptionExpiresToday => '订阅今日过期';
+
+  @override
+  String get subscriptionExpiresTodayDetail => '套餐将在今日过期，请立即续费以免影响使用';
+
+  @override
+  String get subscriptionExpiringInDays => '订阅即将过期';
+
+  @override
+  String subscriptionExpiringInDaysDetail(int days) {
+    return '套餐将在 $days 天后过期，建议及时续费';
+  }
+
+  @override
+  String get subscriptionNoSubscription => '无订阅套餐';
+
+  @override
+  String get subscriptionNoSubscriptionDetail => '当前账户暂无可用的订阅套餐，请购买套餐后使用';
+
+  @override
+  String get subscriptionNotLoggedIn => '未登录';
+
+  @override
+  String get subscriptionNotLoggedInDetail => '请先登录账户';
+
+  @override
+  String get subscriptionTrafficExhausted => '流量已用完';
+
+  @override
+  String get subscriptionTrafficExhaustedDetail => '套餐流量已用完，请购买更多流量或升级套餐';
+
+  @override
+  String get subscriptionValid => '订阅有效';
+
+  @override
+  String subscriptionValidDetail(int days) {
+    return '订阅将在 $days 天后过期';
+  }
+
+  @override
+  String get switchTheme => '切换主题';
+
+  @override
+  String get totalCommission => '累计佣金';
+
+  @override
+  String get totalInvites => '总邀请数';
+
+  @override
+  String totalRecords(int count) {
+    return '共 $count 条记录';
+  }
+
+  @override
+  String get transfer => '划转';
+
+  @override
+  String get transferAmount => '划转金额';
+
+  @override
+  String transferAmountExceeded(String amount) {
+    return '划转金额不能超过 ¥$amount';
+  }
+
+  @override
+  String transferFailed(String error) {
+    return '划转失败：$error';
+  }
+
+  @override
+  String get transferNote => '划转到钱包的余额可以抵扣app内消费';
+
+  @override
+  String get transferSuccess => '划转成功！';
+
+  @override
+  String transferSuccessMsg(String amount) {
+    return '划转成功！已划转 ¥$amount 到钱包';
+  }
+
+  @override
+  String get transferToWallet => '划转到钱包';
+
+  @override
+  String get transferring => '正在划转...';
+
+  @override
+  String get updateCheckAllServersUnavailable => '所有配置的更新服务器都不可用';
+
+  @override
+  String updateCheckCurrentVersion(String version) {
+    return '当前版本: $version';
+  }
+
+  @override
+  String updateCheckForceUpdate(String version) {
+    return '强制更新: $version';
+  }
+
+  @override
+  String get updateCheckMustUpdate => '必须更新';
+
+  @override
+  String updateCheckNewVersionFound(String version) {
+    return '发现新版本: $version';
+  }
+
+  @override
+  String get updateCheckNoServerUrlsConfigured => '未配置任何更新服务器URL，请检查配置';
+
+  @override
+  String get updateCheckReleaseNotes => '更新内容：';
+
+  @override
+  String updateCheckServerError(int statusCode) {
+    return '服务器返回错误状态码 $statusCode';
+  }
+
+  @override
+  String get updateCheckServerTemporarilyUnavailable => '服务器暂时不可用，请稍后重试';
+
+  @override
+  String get updateCheckServerUrlNotConfigured => '未配置更新服务器URL，请检查配置';
+
+  @override
+  String get updateCheckUpdateLater => '稍后更新';
+
+  @override
+  String get updateCheckUpdateNow => '立即更新';
+
+  @override
+  String get userCenter => '个人中心';
+
+  @override
+  String get verificationCode => '验证码';
+
+  @override
+  String get verificationCode6Digits => '验证码应为6位数字';
+
+  @override
+  String get verificationCodeSent => '验证码已发送到您的邮箱，请查收';
+
+  @override
+  String get verificationCodeSentCheckEmail => '验证码已发送，请查收邮箱';
+
+  @override
+  String verificationCodeSentTo(String email) {
+    return '验证码已发送到 $email，请查收并输入验证码和新密码';
+  }
+
+  @override
+  String get viewHistory => '查看历史记录';
+
+  @override
+  String get walletBalance => '钱包余额';
+
+  @override
+  String get walletDetails => '钱包详情';
+
+  @override
+  String get wechatSupport => '微信客服';
+
+  @override
+  String get wechatSupportScan => '用微信扫码添加客服。';
+
+  @override
+  String get withdraw => '提现';
+
+  @override
+  String get withdrawCommission => '提现佣金';
+
+  @override
+  String get withdrawalAvailable => '可用佣金可申请提现';
+
+  @override
+  String get xboard24HourCustomerService => '24小时客服支持';
+
+  @override
+  String get xboardAfterPurchasingPlan => '购买套餐后您将享受：';
+
+  @override
+  String get xboardBuyMoreTrafficOrUpgrade => '请购买更多流量或升级套餐';
+
+  @override
+  String get xboardBuyNow => '立即购买';
+
+  @override
+  String get xboardBuyoutPlan => '买断制';
+
+  @override
+  String get xboardClickToSetupNodes => '点击设置节点';
+
+  @override
+  String get xboardConfirm => '确定';
+
+  @override
+  String get xboardConfirmAction => '确定';
+
+  @override
+  String get xboardConfirmPurchase => '确认购买';
+
+  @override
+  String get xboardCongratulationsSubscriptionActivated => '恭喜！您的套餐已成功购买并生效';
+
+  @override
+  String get xboardConnectGlobalQualityNodes => '连接全球优质节点';
+
+  @override
+  String get xboardCouponOptional => '优惠券（可选）';
+
+  @override
+  String get xboardCreatingOrder => '正在创建订单';
+
+  @override
+  String get xboardCreatingOrderPleaseWait => '我们正在为您创建新订单，请稍候';
+
+  @override
+  String get xboardDays => '天';
+
+  @override
+  String get xboardEmail => '邮箱';
+
+  @override
+  String get xboardEnjoyFastNetworkExperience => '享受极速网络体验';
+
+  @override
+  String get xboardEnterCouponCode => '请输入优惠券代码';
+
+  @override
+  String get xboardExpiryTime => '过期时间';
+
+  @override
+  String get xboardForgotPassword => '忘记密码';
+
+  @override
+  String get xboardGlobalNodes => '全球节点';
+
+  @override
+  String get xboardHalfYearlyPayment => '半年付';
+
+  @override
+  String get xboardHandleLater => '稍后再说';
+
+  @override
+  String get xboardHandlingFee => '手续费';
+
+  @override
+  String get xboardHighSpeedNetwork => '高速网络';
+
+  @override
+  String get xboardHome => '首页';
+
+  @override
+  String get xboardInvalidOrExpiredCoupon => '优惠券代码无效或已过期';
+
+  @override
+  String get xboardInviteCode => '邀请码';
+
+  @override
+  String get xboardIpCountry => 'IP 所在国家或地区';
+
+  @override
+  String get xboardLoadingFailed => '加载失败';
+
+  @override
+  String get xboardLoadingPaymentPage => '正在加载支付页面';
+
+  @override
+  String get xboardLogin => '登录';
+
+  @override
+  String get xboardLoginSuccess => '登录成功';
+
+  @override
+  String get xboardLoginToViewSubscription => '请登录后查看套餐使用情况';
+
+  @override
+  String get xboardMonthlyPayment => '月付';
+
+  @override
+  String get xboardMonthlyRenewal => '每月续费';
+
+  @override
+  String get xboardNoAvailableNodes => '无可用节点';
+
+  @override
+  String get xboardNoAvailablePlan => '无可用套餐';
+
+  @override
+  String get xboardNoAvailableSubscription => '无可用套餐';
+
+  @override
+  String get xboardNoSubscriptionInfo => '暂无套餐信息';
+
+  @override
+  String get xboardOneTimePayment => '一次性';
+
+  @override
+  String get xboardOrderCreationFailed => '创建订单失败';
+
+  @override
+  String get xboardPassword => '密码';
+
+  @override
+  String get xboardPaymentMethodVerified => '支付方式验证通过';
+
+  @override
+  String get xboardPaymentMethodVerifiedPreparing => '支付方式已验证，准备跳转到支付页面';
+
+  @override
+  String get xboardPaymentSuccess => '支付成功';
+
+  @override
+  String get xboardPlanInfo => '购买订阅';
+
+  @override
+  String get xboardPlans => '套餐';
+
+  @override
+  String get xboardPleaseSelectPaymentPeriod => '请选择购买周期';
+
+  @override
+  String get xboardPreparingPaymentPage => '正在准备支付页面，即将跳转';
+
+  @override
+  String get xboardProcessing => '处理中...';
+
+  @override
+  String get xboardProfessionalSupport => '专业客服';
+
+  @override
+  String get xboardProtectNetworkPrivacy => '保护您的网络隐私';
+
+  @override
+  String get xboardProxy => '代理';
+
+  @override
+  String get xboardProxyMode => '代理模式';
+
+  @override
+  String get xboardPurchasePlan => '购买套餐';
+
+  @override
+  String get xboardPurchaseSubscription => '购买套餐';
+
+  @override
+  String get xboardPurchaseSubscriptionToUse => '请购买套餐后使用';
+
+  @override
+  String get xboardPurchaseTraffic => '购买流量';
+
+  @override
+  String get xboardQuarterlyPayment => '季付';
+
+  @override
+  String get xboardRefreshStatus => '刷新状态';
+
+  @override
+  String get xboardRegister => '注册';
+
+  @override
+  String get xboardRegisterSuccess => '注册成功！正在跳转到登录页面...';
+
+  @override
+  String get xboardRelogin => '重新登录';
+
+  @override
+  String get xboardRememberPassword => '记住密码';
+
+  @override
+  String get xboardRenewPlan => '续费套餐';
+
+  @override
+  String get xboardRenewToContinue => '请续费后继续使用';
+
+  @override
+  String get xboardRetry => '重试';
+
+  @override
+  String get xboardSecureEncryption => '安全加密';
+
+  @override
+  String get xboardSelectIpCountry => '请选择国家或地区';
+
+  @override
+  String get xboardSelectPaymentMethod => '选择支付方式';
+
+  @override
+  String get xboardSelectPaymentPeriod => '选择购买周期';
+
+  @override
+  String get xboardSixMonthCycle => '6个月周期';
+
+  @override
+  String get xboardSpeedLimit => '限速';
+
+  @override
+  String get xboardStartProxy => '启动代理';
+
+  @override
+  String get xboardStopProxy => '停止代理';
+
+  @override
+  String get xboardSubscriptionExpired => '订阅已过期';
+
+  @override
+  String get xboardSubscriptionHasExpired => '订阅已过期';
+
+  @override
+  String get xboardSubscriptionStatus => '订阅状态';
+
+  @override
+  String get xboardThirtySixMonthCycle => '36个月周期';
+
+  @override
+  String get xboardThreeMonthCycle => '3个月周期';
+
+  @override
+  String get xboardThreeYearPayment => '三年付';
+
+  @override
+  String get xboardTimeout => '超时';
+
+  @override
+  String get xboardTokenExpiredContent => '您的登录状态已过期，请重新登录以继续使用。';
+
+  @override
+  String get xboardTokenExpiredTitle => '登录已过期';
+
+  @override
+  String get xboardTraffic => '流量';
+
+  @override
+  String get xboardTrafficExhausted => '流量已用完';
+
+  @override
+  String get xboardTrafficUsedUp => '流量已用完';
+
+  @override
+  String get xboardTwelveMonthCycle => '12个月周期';
+
+  @override
+  String get xboardTwentyFourMonthCycle => '24个月周期';
+
+  @override
+  String get xboardTwoYearPayment => '两年付';
+
+  @override
+  String get xboardUnlimited => '不限速';
+
+  @override
+  String get xboardUsedTraffic => '已用';
+
+  @override
+  String get xboardValidationFailed => '验证失败';
+
+  @override
+  String get xboardValidityPeriod => '有效期';
+
+  @override
+  String get xboardVerify => '核验';
+
+  @override
+  String get xboardWaitingPaymentCompletion => '等待支付完成';
+
+  @override
+  String get xboardYearlyPayment => '年付';
 }

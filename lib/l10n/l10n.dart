@@ -9500,6 +9500,1596 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not generated'**
   String get mitmTrustNotGenerated;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @availableCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get availableCommission;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Login'**
+  String get backToLogin;
+
+  /// No description provided for @checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get checking;
+
+  /// No description provided for @commissionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission History'**
+  String get commissionHistory;
+
+  /// No description provided for @commissionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get commissionRate;
+
+  /// No description provided for @commissionSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission settled after friend subscription'**
+  String get commissionSettled;
+
+  /// No description provided for @complete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get complete;
+
+  /// No description provided for @confirmLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Logout'**
+  String get confirmLogout;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @confirmTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Transfer'**
+  String get confirmTransfer;
+
+  /// No description provided for @copiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get copiedToClipboard;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get createAccount;
+
+  /// No description provided for @currentCommissionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Current commission rate: {rate}%'**
+  String currentCommissionRate(String rate);
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get emailAddress;
+
+  /// No description provided for @emailVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Verification Code'**
+  String get emailVerificationCode;
+
+  /// No description provided for @enterEmailForReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address and we will send a verification code to your email'**
+  String get enterEmailForReset;
+
+  /// No description provided for @enterTransferAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter transfer amount'**
+  String get enterTransferAmount;
+
+  /// No description provided for @enterTransferAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter transfer amount'**
+  String get enterTransferAmountError;
+
+  /// No description provided for @expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get expand;
+
+  /// No description provided for @fillInfoToRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in the following information to complete registration'**
+  String get fillInfoToRegister;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password'**
+  String get forgotPassword;
+
+  /// No description provided for @friendInviteReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn commission when your invited friends spend'**
+  String get friendInviteReward;
+
+  /// No description provided for @generatingInviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating invite code...'**
+  String get generatingInviteCode;
+
+  /// No description provided for @iUnderstand.
+  ///
+  /// In en, this message translates to:
+  /// **'I Understand'**
+  String get iUnderstand;
+
+  /// No description provided for @invalidTransferAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter valid transfer amount'**
+  String get invalidTransferAmount;
+
+  /// No description provided for @invite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get invite;
+
+  /// No description provided for @inviteCodeGenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code generation failed'**
+  String get inviteCodeGenFailed;
+
+  /// No description provided for @inviteCodeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Code (optional)'**
+  String get inviteCodeOptional;
+
+  /// No description provided for @inviteCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Code Required'**
+  String get inviteCodeRequired;
+
+  /// No description provided for @inviteCodeRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration requires an invite code. Please contact a registered user to get an invite code before registering.'**
+  String get inviteCodeRequiredMessage;
+
+  /// No description provided for @inviteRegisterReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends to register and subscribe to earn commission'**
+  String get inviteRegisterReward;
+
+  /// No description provided for @inviteRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Rules'**
+  String get inviteRules;
+
+  /// No description provided for @inviteStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Stats'**
+  String get inviteStats;
+
+  /// No description provided for @lemonAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get lemonAnnouncements;
+
+  /// No description provided for @lemonClashSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Clash settings'**
+  String get lemonClashSettings;
+
+  /// No description provided for @lemonCurrentPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Current plan'**
+  String get lemonCurrentPlan;
+
+  /// No description provided for @lemonLanConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN connections'**
+  String get lemonLanConnection;
+
+  /// No description provided for @lemonLaunchAtStartup.
+  ///
+  /// In en, this message translates to:
+  /// **'Launch at startup'**
+  String get lemonLaunchAtStartup;
+
+  /// No description provided for @lemonPlanUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan usage'**
+  String get lemonPlanUsage;
+
+  /// No description provided for @lemonProxyConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get lemonProxyConnected;
+
+  /// No description provided for @lemonProxyConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy connection'**
+  String get lemonProxyConnection;
+
+  /// No description provided for @lemonProxyDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get lemonProxyDisconnected;
+
+  /// No description provided for @lemonSubscriptionRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription overrides'**
+  String get lemonSubscriptionRules;
+
+  /// No description provided for @lemonSupportedApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported apps'**
+  String get lemonSupportedApps;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load More'**
+  String get loadMore;
+
+  /// No description provided for @loggedOutSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged out successfully'**
+  String get loggedOutSuccess;
+
+  /// No description provided for @loginNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Login Now'**
+  String get loginNow;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @logoutConfirmMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure to logout? You need to login again.'**
+  String get logoutConfirmMsg;
+
+  /// No description provided for @logoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout failed: {error}'**
+  String logoutFailed(String error);
+
+  /// No description provided for @maxTransferable.
+  ///
+  /// In en, this message translates to:
+  /// **'Max transferable: ¥{amount}'**
+  String maxTransferable(String amount);
+
+  /// No description provided for @min.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get min;
+
+  /// No description provided for @newMessageFromSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'New message from support'**
+  String get newMessageFromSupport;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// No description provided for @noCommissionRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'No commission records'**
+  String get noCommissionRecord;
+
+  /// No description provided for @onlineSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get onlineSupport;
+
+  /// No description provided for @onlineSupportAddMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add More'**
+  String get onlineSupportAddMore;
+
+  /// No description provided for @onlineSupportApiConfigNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Online support API configuration not found, please check configuration'**
+  String get onlineSupportApiConfigNotFound;
+
+  /// No description provided for @onlineSupportCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get onlineSupportCancel;
+
+  /// No description provided for @onlineSupportClickToSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to select images'**
+  String get onlineSupportClickToSelect;
+
+  /// No description provided for @onlineSupportConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Successfully connected to support system'**
+  String get onlineSupportConnected;
+
+  /// No description provided for @onlineSupportConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get onlineSupportConnecting;
+
+  /// No description provided for @onlineSupportConnectionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection error'**
+  String get onlineSupportConnectionError;
+
+  /// No description provided for @onlineSupportDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get onlineSupportDisconnected;
+
+  /// No description provided for @onlineSupportGetMessagesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to get messages: {statusCode}'**
+  String onlineSupportGetMessagesFailed(int statusCode);
+
+  /// No description provided for @onlineSupportInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your question...'**
+  String get onlineSupportInputHint;
+
+  /// No description provided for @onlineSupportSelectImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Images'**
+  String get onlineSupportSelectImages;
+
+  /// No description provided for @onlineSupportSelectImagesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to select images: {error}'**
+  String onlineSupportSelectImagesFailed(String error);
+
+  /// No description provided for @onlineSupportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get onlineSupportSend;
+
+  /// No description provided for @onlineSupportSendImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send image'**
+  String get onlineSupportSendImage;
+
+  /// No description provided for @onlineSupportSendMessageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send message: Unable to get authentication token'**
+  String get onlineSupportSendMessageFailed;
+
+  /// No description provided for @onlineSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online Support'**
+  String get onlineSupportTitle;
+
+  /// No description provided for @onlineSupportTokenNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication token not found'**
+  String get onlineSupportTokenNotFound;
+
+  /// No description provided for @onlineSupportUnsupportedHttpMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported HTTP method: {method}'**
+  String onlineSupportUnsupportedHttpMethod(String method);
+
+  /// No description provided for @onlineSupportUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed: {error}'**
+  String onlineSupportUploadFailed(String error);
+
+  /// No description provided for @onlineSupportWebSocketConfigNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Online support WebSocket configuration not found, please check configuration'**
+  String get onlineSupportWebSocketConfigNotFound;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order: {orderNo}'**
+  String orderNumber(String orderNo);
+
+  /// No description provided for @pageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String pageNumber(int page);
+
+  /// No description provided for @passwordMin8Chars.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get passwordMin8Chars;
+
+  /// No description provided for @passwordMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters'**
+  String get passwordMinLength;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset failed'**
+  String get passwordResetFailed;
+
+  /// No description provided for @passwordResetSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset successful! Please login with your new password'**
+  String get passwordResetSuccessful;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @pendingCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pendingCommission;
+
+  /// No description provided for @pleaseConfirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please re-enter new password'**
+  String get pleaseConfirmNewPassword;
+
+  /// No description provided for @pleaseConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm password'**
+  String get pleaseConfirmPassword;
+
+  /// No description provided for @pleaseEnterAtLeast8CharsPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least 8 characters password'**
+  String get pleaseEnterAtLeast8CharsPassword;
+
+  /// No description provided for @pleaseEnterEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter email address'**
+  String get pleaseEnterEmail;
+
+  /// No description provided for @pleaseEnterEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter email address'**
+  String get pleaseEnterEmailAddress;
+
+  /// No description provided for @pleaseEnterEmailVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter email verification code'**
+  String get pleaseEnterEmailVerificationCode;
+
+  /// No description provided for @pleaseEnterInviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter invite code'**
+  String get pleaseEnterInviteCode;
+
+  /// No description provided for @pleaseEnterNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter new password'**
+  String get pleaseEnterNewPassword;
+
+  /// No description provided for @pleaseEnterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter password'**
+  String get pleaseEnterPassword;
+
+  /// No description provided for @pleaseEnterValidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address'**
+  String get pleaseEnterValidEmail;
+
+  /// No description provided for @pleaseEnterValidEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address'**
+  String get pleaseEnterValidEmailAddress;
+
+  /// No description provided for @pleaseEnterValidVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid verification code'**
+  String get pleaseEnterValidVerificationCode;
+
+  /// No description provided for @pleaseEnterVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter email verification code'**
+  String get pleaseEnterVerificationCode;
+
+  /// No description provided for @pleaseEnterYourEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address'**
+  String get pleaseEnterYourEmailAddress;
+
+  /// No description provided for @pleaseReEnterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please re-enter password'**
+  String get pleaseReEnterPassword;
+
+  /// No description provided for @proxyPort.
+  ///
+  /// In en, this message translates to:
+  /// **'ProxyPort'**
+  String get proxyPort;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @registerAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Account'**
+  String get registerAccount;
+
+  /// No description provided for @rememberPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember your password?'**
+  String get rememberPassword;
+
+  /// No description provided for @resendVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Verification Code'**
+  String get resendVerificationCode;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPassword;
+
+  /// No description provided for @selectTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Theme'**
+  String get selectTheme;
+
+  /// No description provided for @selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selected;
+
+  /// No description provided for @sendCodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send verification code'**
+  String get sendCodeFailed;
+
+  /// No description provided for @sendVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Verification Code'**
+  String get sendVerificationCode;
+
+  /// No description provided for @sendVerificationCodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send verification code: {e}'**
+  String sendVerificationCodeFailed(String e);
+
+  /// No description provided for @setNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Set New Password'**
+  String get setNewPassword;
+
+  /// No description provided for @shrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrink'**
+  String get shrink;
+
+  /// No description provided for @subscriptionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription expired'**
+  String get subscriptionExpired;
+
+  /// No description provided for @subscriptionExpiredDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan expired on {date}, please renew to continue using'**
+  String subscriptionExpiredDetail(String date);
+
+  /// No description provided for @subscriptionExpiresToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription expires today'**
+  String get subscriptionExpiresToday;
+
+  /// No description provided for @subscriptionExpiresTodayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan will expire today, please renew immediately to avoid service interruption'**
+  String get subscriptionExpiresTodayDetail;
+
+  /// No description provided for @subscriptionExpiringInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription expiring soon'**
+  String get subscriptionExpiringInDays;
+
+  /// No description provided for @subscriptionExpiringInDaysDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan will expire in {days} days, please renew in time'**
+  String subscriptionExpiringInDaysDetail(int days);
+
+  /// No description provided for @subscriptionNoSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription'**
+  String get subscriptionNoSubscription;
+
+  /// No description provided for @subscriptionNoSubscriptionDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'No available subscription plan found, please purchase a plan to use'**
+  String get subscriptionNoSubscriptionDetail;
+
+  /// No description provided for @subscriptionNotLoggedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not logged in'**
+  String get subscriptionNotLoggedIn;
+
+  /// No description provided for @subscriptionNotLoggedInDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please login first'**
+  String get subscriptionNotLoggedInDetail;
+
+  /// No description provided for @subscriptionTrafficExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic exhausted'**
+  String get subscriptionTrafficExhausted;
+
+  /// No description provided for @subscriptionTrafficExhaustedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan traffic has been used up, please purchase more traffic or upgrade plan'**
+  String get subscriptionTrafficExhaustedDetail;
+
+  /// No description provided for @subscriptionValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription valid'**
+  String get subscriptionValid;
+
+  /// No description provided for @subscriptionValidDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription will expire in {days} days'**
+  String subscriptionValidDetail(int days);
+
+  /// No description provided for @switchTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Theme'**
+  String get switchTheme;
+
+  /// No description provided for @totalCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get totalCommission;
+
+  /// No description provided for @totalInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites'**
+  String get totalInvites;
+
+  /// No description provided for @totalRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {count} records'**
+  String totalRecords(int count);
+
+  /// No description provided for @transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get transfer;
+
+  /// No description provided for @transferAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Amount'**
+  String get transferAmount;
+
+  /// No description provided for @transferAmountExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer amount cannot exceed ¥{amount}'**
+  String transferAmountExceeded(String amount);
+
+  /// No description provided for @transferFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer failed: {error}'**
+  String transferFailed(String error);
+
+  /// No description provided for @transferNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred balance can be used for in-app purchases'**
+  String get transferNote;
+
+  /// No description provided for @transferSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Success!'**
+  String get transferSuccess;
+
+  /// No description provided for @transferSuccessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer success! Transferred ¥{amount} to wallet'**
+  String transferSuccessMsg(String amount);
+
+  /// No description provided for @transferToWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to Wallet'**
+  String get transferToWallet;
+
+  /// No description provided for @transferring.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferring...'**
+  String get transferring;
+
+  /// No description provided for @updateCheckAllServersUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'All configured update servers are unavailable'**
+  String get updateCheckAllServersUnavailable;
+
+  /// No description provided for @updateCheckCurrentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Current version: {version}'**
+  String updateCheckCurrentVersion(String version);
+
+  /// No description provided for @updateCheckForceUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Force update: {version}'**
+  String updateCheckForceUpdate(String version);
+
+  /// No description provided for @updateCheckMustUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Must Update'**
+  String get updateCheckMustUpdate;
+
+  /// No description provided for @updateCheckNewVersionFound.
+  ///
+  /// In en, this message translates to:
+  /// **'New version found: {version}'**
+  String updateCheckNewVersionFound(String version);
+
+  /// No description provided for @updateCheckNoServerUrlsConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'No update server URLs configured, please check configuration'**
+  String get updateCheckNoServerUrlsConfigured;
+
+  /// No description provided for @updateCheckReleaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release Notes:'**
+  String get updateCheckReleaseNotes;
+
+  /// No description provided for @updateCheckServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Server returned error status code {statusCode}'**
+  String updateCheckServerError(int statusCode);
+
+  /// No description provided for @updateCheckServerTemporarilyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Server temporarily unavailable, please try again later'**
+  String get updateCheckServerTemporarilyUnavailable;
+
+  /// No description provided for @updateCheckServerUrlNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Update server URL not configured, please check configuration'**
+  String get updateCheckServerUrlNotConfigured;
+
+  /// No description provided for @updateCheckUpdateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Later'**
+  String get updateCheckUpdateLater;
+
+  /// No description provided for @updateCheckUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Now'**
+  String get updateCheckUpdateNow;
+
+  /// No description provided for @userCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'User Center'**
+  String get userCenter;
+
+  /// No description provided for @verificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification Code'**
+  String get verificationCode;
+
+  /// No description provided for @verificationCode6Digits.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code should be 6 digits'**
+  String get verificationCode6Digits;
+
+  /// No description provided for @verificationCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code has been sent to your email, please check'**
+  String get verificationCodeSent;
+
+  /// No description provided for @verificationCodeSentCheckEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code sent, please check your email'**
+  String get verificationCodeSentCheckEmail;
+
+  /// No description provided for @verificationCodeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code has been sent to {email}, please check and enter the verification code and new password'**
+  String verificationCodeSentTo(String email);
+
+  /// No description provided for @viewHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View History'**
+  String get viewHistory;
+
+  /// No description provided for @walletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get walletBalance;
+
+  /// No description provided for @walletDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Details'**
+  String get walletDetails;
+
+  /// No description provided for @wechatSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'WeChat support'**
+  String get wechatSupport;
+
+  /// No description provided for @wechatSupportScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with WeChat to add support.'**
+  String get wechatSupportScan;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdraw;
+
+  /// No description provided for @withdrawCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw Commission'**
+  String get withdrawCommission;
+
+  /// No description provided for @withdrawalAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available commission can be withdrawn'**
+  String get withdrawalAvailable;
+
+  /// No description provided for @xboard24HourCustomerService.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour customer service support'**
+  String get xboard24HourCustomerService;
+
+  /// No description provided for @xboardAfterPurchasingPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'After purchasing a plan, you will enjoy:'**
+  String get xboardAfterPurchasingPlan;
+
+  /// No description provided for @xboardBuyMoreTrafficOrUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Please buy more traffic or upgrade plan'**
+  String get xboardBuyMoreTrafficOrUpgrade;
+
+  /// No description provided for @xboardBuyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Now'**
+  String get xboardBuyNow;
+
+  /// No description provided for @xboardBuyoutPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyout plan'**
+  String get xboardBuyoutPlan;
+
+  /// No description provided for @xboardClickToSetupNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to setup nodes'**
+  String get xboardClickToSetupNodes;
+
+  /// No description provided for @xboardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get xboardConfirm;
+
+  /// No description provided for @xboardConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get xboardConfirmAction;
+
+  /// No description provided for @xboardConfirmPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm purchase'**
+  String get xboardConfirmPurchase;
+
+  /// No description provided for @xboardCongratulationsSubscriptionActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! Your subscription has been successfully purchased and activated'**
+  String get xboardCongratulationsSubscriptionActivated;
+
+  /// No description provided for @xboardConnectGlobalQualityNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to global quality nodes'**
+  String get xboardConnectGlobalQualityNodes;
+
+  /// No description provided for @xboardCouponOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon (optional)'**
+  String get xboardCouponOptional;
+
+  /// No description provided for @xboardCreatingOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating order'**
+  String get xboardCreatingOrder;
+
+  /// No description provided for @xboardCreatingOrderPleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'We are creating a new order for you, please wait'**
+  String get xboardCreatingOrderPleaseWait;
+
+  /// No description provided for @xboardDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get xboardDays;
+
+  /// No description provided for @xboardEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get xboardEmail;
+
+  /// No description provided for @xboardEnjoyFastNetworkExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy fast network experience'**
+  String get xboardEnjoyFastNetworkExperience;
+
+  /// No description provided for @xboardEnterCouponCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter coupon code'**
+  String get xboardEnterCouponCode;
+
+  /// No description provided for @xboardExpiryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry time'**
+  String get xboardExpiryTime;
+
+  /// No description provided for @xboardForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password'**
+  String get xboardForgotPassword;
+
+  /// No description provided for @xboardGlobalNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Global nodes'**
+  String get xboardGlobalNodes;
+
+  /// No description provided for @xboardHalfYearlyPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Half-yearly'**
+  String get xboardHalfYearlyPayment;
+
+  /// No description provided for @xboardHandleLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Handle later'**
+  String get xboardHandleLater;
+
+  /// No description provided for @xboardHandlingFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Handling fee'**
+  String get xboardHandlingFee;
+
+  /// No description provided for @xboardHighSpeedNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'High-speed network'**
+  String get xboardHighSpeedNetwork;
+
+  /// No description provided for @xboardHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get xboardHome;
+
+  /// No description provided for @xboardInvalidOrExpiredCoupon.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired coupon code'**
+  String get xboardInvalidOrExpiredCoupon;
+
+  /// No description provided for @xboardInviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Code'**
+  String get xboardInviteCode;
+
+  /// No description provided for @xboardIpCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'IP location'**
+  String get xboardIpCountry;
+
+  /// No description provided for @xboardLoadingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading failed'**
+  String get xboardLoadingFailed;
+
+  /// No description provided for @xboardLoadingPaymentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading payment page'**
+  String get xboardLoadingPaymentPage;
+
+  /// No description provided for @xboardLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get xboardLogin;
+
+  /// No description provided for @xboardLoginSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Login successful'**
+  String get xboardLoginSuccess;
+
+  /// No description provided for @xboardLoginToViewSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Please login to view subscription usage'**
+  String get xboardLoginToViewSubscription;
+
+  /// No description provided for @xboardMonthlyPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get xboardMonthlyPayment;
+
+  /// No description provided for @xboardMonthlyRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly renewal'**
+  String get xboardMonthlyRenewal;
+
+  /// No description provided for @xboardNoAvailableNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'No available nodes'**
+  String get xboardNoAvailableNodes;
+
+  /// No description provided for @xboardNoAvailablePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No available plan'**
+  String get xboardNoAvailablePlan;
+
+  /// No description provided for @xboardNoAvailableSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'No available subscription'**
+  String get xboardNoAvailableSubscription;
+
+  /// No description provided for @xboardNoSubscriptionInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription information'**
+  String get xboardNoSubscriptionInfo;
+
+  /// No description provided for @xboardOneTimePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time'**
+  String get xboardOneTimePayment;
+
+  /// No description provided for @xboardOrderCreationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Order creation failed'**
+  String get xboardOrderCreationFailed;
+
+  /// No description provided for @xboardPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get xboardPassword;
+
+  /// No description provided for @xboardPaymentMethodVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method verified'**
+  String get xboardPaymentMethodVerified;
+
+  /// No description provided for @xboardPaymentMethodVerifiedPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method verified, preparing to redirect to payment page'**
+  String get xboardPaymentMethodVerifiedPreparing;
+
+  /// No description provided for @xboardPaymentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful'**
+  String get xboardPaymentSuccess;
+
+  /// No description provided for @xboardPlanInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get xboardPlanInfo;
+
+  /// No description provided for @xboardPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get xboardPlans;
+
+  /// No description provided for @xboardPleaseSelectPaymentPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select payment period'**
+  String get xboardPleaseSelectPaymentPeriod;
+
+  /// No description provided for @xboardPreparingPaymentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing payment page, redirecting soon'**
+  String get xboardPreparingPaymentPage;
+
+  /// No description provided for @xboardProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing...'**
+  String get xboardProcessing;
+
+  /// No description provided for @xboardProfessionalSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional support'**
+  String get xboardProfessionalSupport;
+
+  /// No description provided for @xboardProtectNetworkPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your network privacy'**
+  String get xboardProtectNetworkPrivacy;
+
+  /// No description provided for @xboardProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get xboardProxy;
+
+  /// No description provided for @xboardProxyMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy Mode'**
+  String get xboardProxyMode;
+
+  /// No description provided for @xboardPurchasePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase plan'**
+  String get xboardPurchasePlan;
+
+  /// No description provided for @xboardPurchaseSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase subscription'**
+  String get xboardPurchaseSubscription;
+
+  /// No description provided for @xboardPurchaseSubscriptionToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Please purchase a subscription to use'**
+  String get xboardPurchaseSubscriptionToUse;
+
+  /// No description provided for @xboardPurchaseTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase traffic'**
+  String get xboardPurchaseTraffic;
+
+  /// No description provided for @xboardQuarterlyPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get xboardQuarterlyPayment;
+
+  /// No description provided for @xboardRefreshStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get xboardRefreshStatus;
+
+  /// No description provided for @xboardRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get xboardRegister;
+
+  /// No description provided for @xboardRegisterSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration successful! Redirecting to login page...'**
+  String get xboardRegisterSuccess;
+
+  /// No description provided for @xboardRelogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Login Again'**
+  String get xboardRelogin;
+
+  /// No description provided for @xboardRememberPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember Password'**
+  String get xboardRememberPassword;
+
+  /// No description provided for @xboardRenewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew plan'**
+  String get xboardRenewPlan;
+
+  /// No description provided for @xboardRenewToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Please renew to continue using'**
+  String get xboardRenewToContinue;
+
+  /// No description provided for @xboardRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get xboardRetry;
+
+  /// No description provided for @xboardSecureEncryption.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure encryption'**
+  String get xboardSecureEncryption;
+
+  /// No description provided for @xboardSelectIpCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a country or region'**
+  String get xboardSelectIpCountry;
+
+  /// No description provided for @xboardSelectPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Select payment method'**
+  String get xboardSelectPaymentMethod;
+
+  /// No description provided for @xboardSelectPaymentPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Select payment period'**
+  String get xboardSelectPaymentPeriod;
+
+  /// No description provided for @xboardSixMonthCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'6-month cycle'**
+  String get xboardSixMonthCycle;
+
+  /// No description provided for @xboardSpeedLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get xboardSpeedLimit;
+
+  /// No description provided for @xboardStartProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Proxy'**
+  String get xboardStartProxy;
+
+  /// No description provided for @xboardStopProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Proxy'**
+  String get xboardStopProxy;
+
+  /// No description provided for @xboardSubscriptionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription expired'**
+  String get xboardSubscriptionExpired;
+
+  /// No description provided for @xboardSubscriptionHasExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription has expired'**
+  String get xboardSubscriptionHasExpired;
+
+  /// No description provided for @xboardSubscriptionStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription status'**
+  String get xboardSubscriptionStatus;
+
+  /// No description provided for @xboardThirtySixMonthCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'36-month cycle'**
+  String get xboardThirtySixMonthCycle;
+
+  /// No description provided for @xboardThreeMonthCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'3-month cycle'**
+  String get xboardThreeMonthCycle;
+
+  /// No description provided for @xboardThreeYearPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Three-year'**
+  String get xboardThreeYearPayment;
+
+  /// No description provided for @xboardTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout'**
+  String get xboardTimeout;
+
+  /// No description provided for @xboardTokenExpiredContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your login session has expired. Please login again to continue.'**
+  String get xboardTokenExpiredContent;
+
+  /// No description provided for @xboardTokenExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Login Expired'**
+  String get xboardTokenExpiredTitle;
+
+  /// No description provided for @xboardTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic'**
+  String get xboardTraffic;
+
+  /// No description provided for @xboardTrafficExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic exhausted'**
+  String get xboardTrafficExhausted;
+
+  /// No description provided for @xboardTrafficUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic used up'**
+  String get xboardTrafficUsedUp;
+
+  /// No description provided for @xboardTwelveMonthCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'12-month cycle'**
+  String get xboardTwelveMonthCycle;
+
+  /// No description provided for @xboardTwentyFourMonthCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'24-month cycle'**
+  String get xboardTwentyFourMonthCycle;
+
+  /// No description provided for @xboardTwoYearPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-year'**
+  String get xboardTwoYearPayment;
+
+  /// No description provided for @xboardUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get xboardUnlimited;
+
+  /// No description provided for @xboardUsedTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get xboardUsedTraffic;
+
+  /// No description provided for @xboardValidationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation failed'**
+  String get xboardValidationFailed;
+
+  /// No description provided for @xboardValidityPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get xboardValidityPeriod;
+
+  /// No description provided for @xboardVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get xboardVerify;
+
+  /// No description provided for @xboardWaitingPaymentCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment completion'**
+  String get xboardWaitingPaymentCompletion;
+
+  /// No description provided for @xboardYearlyPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get xboardYearlyPayment;
 }
 
 class _AppLocalizationsDelegate

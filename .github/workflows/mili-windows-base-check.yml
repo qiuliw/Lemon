@@ -1,0 +1,74 @@
+name: Mili Concord Windows integration
+
+on:
+  push:
+    branches: [integration/flclash-0.9.7-base]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mili-concord-windows
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 65
+    env:
+      RUSTUP_TOOLCHAIN: '1.100.0'
+    steps:
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.3'
+          cache: true
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
+      - name: Install native toolchains
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          choco install nasm --no-progress -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          'C:\Program Files\NASM' >> $env:GITHUB_PATH
+          'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> $env:GITHUB_ENV
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          $directory = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $installer
+          if ((Get-AuthenticodeSignature $installer).Status -ne 'Valid') { throw 'Invalid Inno Setup signature' }
+          $setup = Start-Process $installer -ArgumentList @('/VERYSILENT','/NORESTART',"/DIR=`"$directory`"") -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw 'Could not install Inno Setup' }
+          "INNO_SETUP_PATH=$directory" >> $env:GITHUB_ENV
+      - name: Build Mili with the upstream Concord core
+        shell: pwsh
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dart tool/package.dart windows --env stable
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/download-artifact@v4
+        with:
+          name: mili-2.6.19-windows-x64-setup
+          github-token: ${{ github.token }}
+          run-id: 50968049815
+          path: previous
+      - name: Verify the installed app and legacy upgrade
+        shell: pwsh
+        run: |
+          $candidate = @(Get-ChildItem dist -Filter '*-setup.exe')
+          if ($candidate.Count -ne 1) { throw 'Expected one Windows setup package' }
+          .github/diagnostics/windows-concord/install.ps1 -Candidate $candidate[0].FullName `
+            -Previous (Resolve-Path 'previous/mili-2.6.19-windows-x64-setup.exe').Path

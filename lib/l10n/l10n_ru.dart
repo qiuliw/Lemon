@@ -5422,4 +5422,884 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Не создан';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get availableCommission => 'Available';
+
+  @override
+  String get backToLogin => 'Back to Login';
+
+  @override
+  String get checking => 'Проверка...';
+
+  @override
+  String get commissionHistory => 'Commission History';
+
+  @override
+  String get commissionRate => 'Rate';
+
+  @override
+  String get commissionSettled =>
+      'Commission settled after friend subscription';
+
+  @override
+  String get complete => 'Complete';
+
+  @override
+  String get confirmLogout => 'Confirm Logout';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get confirmTransfer => 'Confirm Transfer';
+
+  @override
+  String get copiedToClipboard => 'Copied to clipboard';
+
+  @override
+  String get createAccount => 'Create Account';
+
+  @override
+  String currentCommissionRate(String rate) {
+    return 'Current commission rate: $rate%';
+  }
+
+  @override
+  String get emailAddress => 'Email Address';
+
+  @override
+  String get emailVerificationCode => 'Email Verification Code';
+
+  @override
+  String get enterEmailForReset =>
+      'Please enter your email address and we will send a verification code to your email';
+
+  @override
+  String get enterTransferAmount => 'Enter transfer amount';
+
+  @override
+  String get enterTransferAmountError => 'Please enter transfer amount';
+
+  @override
+  String get expand => 'Стандартный';
+
+  @override
+  String get fillInfoToRegister =>
+      'Please fill in the following information to complete registration';
+
+  @override
+  String get forgotPassword => 'Forgot Password';
+
+  @override
+  String get friendInviteReward =>
+      'Earn commission when your invited friends spend';
+
+  @override
+  String get generatingInviteCode => 'Generating invite code...';
+
+  @override
+  String get iUnderstand => 'I Understand';
+
+  @override
+  String get invalidTransferAmount => 'Please enter valid transfer amount';
+
+  @override
+  String get invite => 'Invite';
+
+  @override
+  String get inviteCodeGenFailed => 'Invite code generation failed';
+
+  @override
+  String get inviteCodeOptional => 'Invite Code (optional)';
+
+  @override
+  String get inviteCodeRequired => 'Invite Code Required';
+
+  @override
+  String get inviteCodeRequiredMessage =>
+      'Registration requires an invite code. Please contact a registered user to get an invite code before registering.';
+
+  @override
+  String get inviteRegisterReward =>
+      'Invite friends to register and subscribe to earn commission';
+
+  @override
+  String get inviteRules => 'Invite Rules';
+
+  @override
+  String get inviteStats => 'Invite Stats';
+
+  @override
+  String get lemonAnnouncements => 'Объявления';
+
+  @override
+  String get lemonClashSettings => 'Clash settings';
+
+  @override
+  String get lemonCurrentPlan => 'Текущий тариф';
+
+  @override
+  String get lemonLanConnection => 'LAN connections';
+
+  @override
+  String get lemonLaunchAtStartup => 'Launch at startup';
+
+  @override
+  String get lemonPlanUsage => 'Расход трафика';
+
+  @override
+  String get lemonProxyConnected => 'Подключено';
+
+  @override
+  String get lemonProxyConnection => 'Подключение к прокси';
+
+  @override
+  String get lemonProxyDisconnected => 'Отключено';
+
+  @override
+  String get lemonSubscriptionRules => 'Переопределение подписки';
+
+  @override
+  String get lemonSupportedApps => 'Поддерживаемые приложения';
+
+  @override
+  String get loadMore => 'Load More';
+
+  @override
+  String get loggedOutSuccess => 'Logged out successfully';
+
+  @override
+  String get loginNow => 'Login Now';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get logoutConfirmMsg =>
+      'Are you sure to logout? You need to login again.';
+
+  @override
+  String logoutFailed(String error) {
+    return 'Logout failed: $error';
+  }
+
+  @override
+  String maxTransferable(String amount) {
+    return 'Max transferable: ¥$amount';
+  }
+
+  @override
+  String get min => 'Мин';
+
+  @override
+  String get newMessageFromSupport => 'New message from support';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get noCommissionRecord => 'No commission records';
+
+  @override
+  String get onlineSupport => 'Онлайн поддержка';
+
+  @override
+  String get onlineSupportAddMore => 'Добавить еще';
+
+  @override
+  String get onlineSupportApiConfigNotFound =>
+      'Конфигурация API онлайн поддержки не найдена, проверьте настройки';
+
+  @override
+  String get onlineSupportCancel => 'Отмена';
+
+  @override
+  String get onlineSupportClickToSelect => 'Нажмите для выбора изображений';
+
+  @override
+  String get onlineSupportConnected => 'Успешно подключено к системе поддержки';
+
+  @override
+  String get onlineSupportConnecting => 'Подключение...';
+
+  @override
+  String get onlineSupportConnectionError => 'Ошибка подключения';
+
+  @override
+  String get onlineSupportDisconnected => 'Отключено';
+
+  @override
+  String onlineSupportGetMessagesFailed(int statusCode) {
+    return 'Не удалось получить сообщения: $statusCode';
+  }
+
+  @override
+  String get onlineSupportInputHint => 'Пожалуйста, введите ваш вопрос...';
+
+  @override
+  String get onlineSupportSelectImages => 'Выбрать изображения';
+
+  @override
+  String onlineSupportSelectImagesFailed(String error) {
+    return 'Не удалось выбрать изображения: $error';
+  }
+
+  @override
+  String get onlineSupportSend => 'Отправить';
+
+  @override
+  String get onlineSupportSendImage => 'Отправить изображение';
+
+  @override
+  String get onlineSupportSendMessageFailed =>
+      'Не удалось отправить сообщение: Невозможно получить токен аутентификации';
+
+  @override
+  String get onlineSupportTitle => 'Онлайн поддержка';
+
+  @override
+  String get onlineSupportTokenNotFound => 'Токен аутентификации не найден';
+
+  @override
+  String onlineSupportUnsupportedHttpMethod(String method) {
+    return 'Неподдерживаемый HTTP метод: $method';
+  }
+
+  @override
+  String onlineSupportUploadFailed(String error) {
+    return 'Загрузка не удалась: $error';
+  }
+
+  @override
+  String get onlineSupportWebSocketConfigNotFound =>
+      'Конфигурация WebSocket онлайн поддержки не найдена, проверьте настройки';
+
+  @override
+  String orderNumber(String orderNo) {
+    return 'Order: $orderNo';
+  }
+
+  @override
+  String pageNumber(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get passwordMin8Chars => 'Password must be at least 8 characters';
+
+  @override
+  String get passwordMinLength => 'Password must be at least 6 characters';
+
+  @override
+  String get passwordMismatch => 'Passwords do not match';
+
+  @override
+  String get passwordResetFailed => 'Password reset failed';
+
+  @override
+  String get passwordResetSuccessful =>
+      'Password reset successful! Please login with your new password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get pendingCommission => 'Pending';
+
+  @override
+  String get pleaseConfirmNewPassword => 'Please re-enter new password';
+
+  @override
+  String get pleaseConfirmPassword => 'Please confirm password';
+
+  @override
+  String get pleaseEnterAtLeast8CharsPassword =>
+      'Please enter at least 8 characters password';
+
+  @override
+  String get pleaseEnterEmail => 'Please enter email address';
+
+  @override
+  String get pleaseEnterEmailAddress => 'Please enter email address';
+
+  @override
+  String get pleaseEnterEmailVerificationCode =>
+      'Please enter email verification code';
+
+  @override
+  String get pleaseEnterInviteCode => 'Please enter invite code';
+
+  @override
+  String get pleaseEnterNewPassword => 'Please enter new password';
+
+  @override
+  String get pleaseEnterPassword => 'Please enter password';
+
+  @override
+  String get pleaseEnterValidEmail => 'Please enter a valid email address';
+
+  @override
+  String get pleaseEnterValidEmailAddress =>
+      'Please enter a valid email address';
+
+  @override
+  String get pleaseEnterValidVerificationCode =>
+      'Please enter a valid verification code';
+
+  @override
+  String get pleaseEnterVerificationCode =>
+      'Please enter email verification code';
+
+  @override
+  String get pleaseEnterYourEmailAddress => 'Please enter your email address';
+
+  @override
+  String get pleaseReEnterPassword => 'Please re-enter password';
+
+  @override
+  String get proxyPort => 'Порт прокси';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get registerAccount => 'Register Account';
+
+  @override
+  String get rememberPassword => 'Remember your password?';
+
+  @override
+  String get resendVerificationCode => 'Resend Verification Code';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get selectTheme => 'Select Theme';
+
+  @override
+  String get selected => 'Выбрано';
+
+  @override
+  String get sendCodeFailed => 'Failed to send verification code';
+
+  @override
+  String get sendVerificationCode => 'Send Verification Code';
+
+  @override
+  String sendVerificationCodeFailed(String e) {
+    return 'Failed to send verification code: $e';
+  }
+
+  @override
+  String get setNewPassword => 'Set New Password';
+
+  @override
+  String get shrink => 'Сжать';
+
+  @override
+  String get subscriptionExpired => 'Подписка истекла';
+
+  @override
+  String subscriptionExpiredDetail(String date) {
+    return 'План истёк $date, пожалуйста продлите для продолжения использования';
+  }
+
+  @override
+  String get subscriptionExpiresToday => 'Подписка истекает сегодня';
+
+  @override
+  String get subscriptionExpiresTodayDetail =>
+      'План истёк сегодня, пожалуйста немедленно продлите чтобы избежать прерывания сервиса';
+
+  @override
+  String get subscriptionExpiringInDays => 'Подписка скоро истекает';
+
+  @override
+  String subscriptionExpiringInDaysDetail(int days) {
+    return 'План истёк через $days дней, пожалуйста продлите вовремя';
+  }
+
+  @override
+  String get subscriptionNoSubscription => 'Нет подписки';
+
+  @override
+  String get subscriptionNoSubscriptionDetail =>
+      'Не найдено доступных планов подписок, пожалуйста купите план для использования';
+
+  @override
+  String get subscriptionNotLoggedIn => 'Не авторизован';
+
+  @override
+  String get subscriptionNotLoggedInDetail => 'Сначала войдите в систему';
+
+  @override
+  String get subscriptionTrafficExhausted => 'Трафик исчерпан';
+
+  @override
+  String get subscriptionTrafficExhaustedDetail =>
+      'Трафик плана использован полностью, пожалуйста купите больше трафика или обновите план';
+
+  @override
+  String get subscriptionValid => 'Подписка действительна';
+
+  @override
+  String subscriptionValidDetail(int days) {
+    return 'Подписка истёк через $days дней';
+  }
+
+  @override
+  String get switchTheme => 'Switch Theme';
+
+  @override
+  String get totalCommission => 'Earnings';
+
+  @override
+  String get totalInvites => 'Invites';
+
+  @override
+  String totalRecords(int count) {
+    return 'Total $count records';
+  }
+
+  @override
+  String get transfer => 'Transfer';
+
+  @override
+  String get transferAmount => 'Transfer Amount';
+
+  @override
+  String transferAmountExceeded(String amount) {
+    return 'Transfer amount cannot exceed ¥$amount';
+  }
+
+  @override
+  String transferFailed(String error) {
+    return 'Transfer failed: $error';
+  }
+
+  @override
+  String get transferNote =>
+      'Transferred balance can be used for in-app purchases';
+
+  @override
+  String get transferSuccess => 'Transfer Success!';
+
+  @override
+  String transferSuccessMsg(String amount) {
+    return 'Transfer success! Transferred ¥$amount to wallet';
+  }
+
+  @override
+  String get transferToWallet => 'Transfer to Wallet';
+
+  @override
+  String get transferring => 'Transferring...';
+
+  @override
+  String get updateCheckAllServersUnavailable =>
+      'Все настроенные серверы обновлений недоступны';
+
+  @override
+  String updateCheckCurrentVersion(String version) {
+    return 'Текущая версия: $version';
+  }
+
+  @override
+  String updateCheckForceUpdate(String version) {
+    return 'Принудительное обновление: $version';
+  }
+
+  @override
+  String get updateCheckMustUpdate => 'Необходимо обновить';
+
+  @override
+  String updateCheckNewVersionFound(String version) {
+    return 'Найдена новая версия: $version';
+  }
+
+  @override
+  String get updateCheckNoServerUrlsConfigured =>
+      'URL серверов обновлений не настроены, проверьте конфигурацию';
+
+  @override
+  String get updateCheckReleaseNotes => 'Примечания к выпуску:';
+
+  @override
+  String updateCheckServerError(int statusCode) {
+    return 'Сервер вернул код ошибки $statusCode';
+  }
+
+  @override
+  String get updateCheckServerTemporarilyUnavailable =>
+      'Сервер временно недоступен, попробуйте позже';
+
+  @override
+  String get updateCheckServerUrlNotConfigured =>
+      'URL сервера обновлений не настроен, проверьте конфигурацию';
+
+  @override
+  String get updateCheckUpdateLater => 'Обновить позже';
+
+  @override
+  String get updateCheckUpdateNow => 'Обновить сейчас';
+
+  @override
+  String get userCenter => 'User Center';
+
+  @override
+  String get verificationCode => 'Verification Code';
+
+  @override
+  String get verificationCode6Digits => 'Verification code should be 6 digits';
+
+  @override
+  String get verificationCodeSent =>
+      'Verification code has been sent to your email, please check';
+
+  @override
+  String get verificationCodeSentCheckEmail =>
+      'Verification code sent, please check your email';
+
+  @override
+  String verificationCodeSentTo(String email) {
+    return 'Verification code has been sent to $email, please check and enter the verification code and new password';
+  }
+
+  @override
+  String get viewHistory => 'View History';
+
+  @override
+  String get walletBalance => 'Balance';
+
+  @override
+  String get walletDetails => 'Wallet Details';
+
+  @override
+  String get wechatSupport => 'Поддержка в WeChat';
+
+  @override
+  String get wechatSupportScan =>
+      'Отсканируйте код в WeChat, чтобы добавить поддержку.';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get withdrawCommission => 'Withdraw Commission';
+
+  @override
+  String get withdrawalAvailable => 'Available commission can be withdrawn';
+
+  @override
+  String get xboard24HourCustomerService => '24-часовая поддержка клиентов';
+
+  @override
+  String get xboardAfterPurchasingPlan => 'После покупки плана вы получите:';
+
+  @override
+  String get xboardBuyMoreTrafficOrUpgrade =>
+      'Купите больше трафика или обновите план';
+
+  @override
+  String get xboardBuyNow => 'Купить сейчас';
+
+  @override
+  String get xboardBuyoutPlan => 'План выкупа';
+
+  @override
+  String get xboardClickToSetupNodes => 'Нажмите для настройки узлов';
+
+  @override
+  String get xboardConfirm => 'Подтвердить';
+
+  @override
+  String get xboardConfirmAction => 'Подтвердить';
+
+  @override
+  String get xboardConfirmPurchase => 'Подтвердить покупку';
+
+  @override
+  String get xboardCongratulationsSubscriptionActivated =>
+      'Поздравляем! Ваша подписка была успешно приобретена и активирована';
+
+  @override
+  String get xboardConnectGlobalQualityNodes =>
+      'Подключитесь к глобальным качественным узлам';
+
+  @override
+  String get xboardCouponOptional => 'Купон (опционально)';
+
+  @override
+  String get xboardCreatingOrder => 'Создание заказа';
+
+  @override
+  String get xboardCreatingOrderPleaseWait =>
+      'Мы создаём новый заказ для вас, пожалуйста, подождите';
+
+  @override
+  String get xboardDays => 'дней';
+
+  @override
+  String get xboardEmail => 'Электронная почта';
+
+  @override
+  String get xboardEnjoyFastNetworkExperience =>
+      'Наслаждайтесь быстрым сетевым опытом';
+
+  @override
+  String get xboardEnterCouponCode => 'Введите код купона';
+
+  @override
+  String get xboardExpiryTime => 'Время истечения';
+
+  @override
+  String get xboardForgotPassword => 'Забыли пароль';
+
+  @override
+  String get xboardGlobalNodes => 'Глобальные узлы';
+
+  @override
+  String get xboardHalfYearlyPayment => 'Полугодично';
+
+  @override
+  String get xboardHandleLater => 'Обработать позже';
+
+  @override
+  String get xboardHandlingFee => 'Handling fee';
+
+  @override
+  String get xboardHighSpeedNetwork => 'Высокоскоростная сеть';
+
+  @override
+  String get xboardHome => 'Home';
+
+  @override
+  String get xboardInvalidOrExpiredCoupon =>
+      'Недействительный или просроченный код купона';
+
+  @override
+  String get xboardInviteCode => 'Код приглашения';
+
+  @override
+  String get xboardIpCountry => 'Страна или регион IP';
+
+  @override
+  String get xboardLoadingFailed => 'Загрузка не удалась';
+
+  @override
+  String get xboardLoadingPaymentPage => 'Загрузка страницы оплаты';
+
+  @override
+  String get xboardLogin => 'Вход';
+
+  @override
+  String get xboardLoginSuccess => 'Успешный вход';
+
+  @override
+  String get xboardLoginToViewSubscription =>
+      'Войдите в систему для просмотра использования подписки';
+
+  @override
+  String get xboardMonthlyPayment => 'Ежемесячно';
+
+  @override
+  String get xboardMonthlyRenewal => 'Ежемесячное продление';
+
+  @override
+  String get xboardNoAvailableNodes => 'Нет доступных узлов';
+
+  @override
+  String get xboardNoAvailablePlan => 'Нет доступных планов';
+
+  @override
+  String get xboardNoAvailableSubscription => 'Нет доступных подписок';
+
+  @override
+  String get xboardNoSubscriptionInfo => 'Нет информации о подписке';
+
+  @override
+  String get xboardOneTimePayment => 'Однократно';
+
+  @override
+  String get xboardOrderCreationFailed => 'Создание заказа не удалось';
+
+  @override
+  String get xboardPassword => 'Пароль';
+
+  @override
+  String get xboardPaymentMethodVerified => 'Способ оплаты подтверждён';
+
+  @override
+  String get xboardPaymentMethodVerifiedPreparing =>
+      'Способ оплаты подтверждён, готовимся к перенаправлению на страницу оплаты';
+
+  @override
+  String get xboardPaymentSuccess => 'Платёж успешен';
+
+  @override
+  String get xboardPlanInfo => 'Информация о плане';
+
+  @override
+  String get xboardPlans => 'Планы';
+
+  @override
+  String get xboardPleaseSelectPaymentPeriod => 'Выберите период оплаты';
+
+  @override
+  String get xboardPreparingPaymentPage =>
+      'Подготовка страницы оплаты, скоро перенаправим';
+
+  @override
+  String get xboardProcessing => 'Обработка...';
+
+  @override
+  String get xboardProfessionalSupport => 'Профессиональная поддержка';
+
+  @override
+  String get xboardProtectNetworkPrivacy =>
+      'Защитите вашу сетевую конфиденциальность';
+
+  @override
+  String get xboardProxy => 'Прокси';
+
+  @override
+  String get xboardProxyMode => 'Режим прокси';
+
+  @override
+  String get xboardPurchasePlan => 'Купить план';
+
+  @override
+  String get xboardPurchaseSubscription => 'Купить подписку';
+
+  @override
+  String get xboardPurchaseSubscriptionToUse =>
+      'Купите подписку для использования';
+
+  @override
+  String get xboardPurchaseTraffic => 'Купить трафик';
+
+  @override
+  String get xboardQuarterlyPayment => 'Ежеквартально';
+
+  @override
+  String get xboardRefreshStatus => 'Обновить статус';
+
+  @override
+  String get xboardRegister => 'Регистрация';
+
+  @override
+  String get xboardRegisterSuccess =>
+      'Регистрация успешна! Перенаправление на страницу входа...';
+
+  @override
+  String get xboardRelogin => 'Войти снова';
+
+  @override
+  String get xboardRememberPassword => 'Запомнить пароль';
+
+  @override
+  String get xboardRenewPlan => 'Продлить план';
+
+  @override
+  String get xboardRenewToContinue =>
+      'Продлите подписку для продолжения использования';
+
+  @override
+  String get xboardRetry => 'Повторить';
+
+  @override
+  String get xboardSecureEncryption => 'Безопасное шифрование';
+
+  @override
+  String get xboardSelectIpCountry => 'Выберите страну или регион';
+
+  @override
+  String get xboardSelectPaymentMethod => 'Select payment method';
+
+  @override
+  String get xboardSelectPaymentPeriod => 'Выберите период оплаты';
+
+  @override
+  String get xboardSixMonthCycle => '6-месячный цикл';
+
+  @override
+  String get xboardSpeedLimit => 'Ограничение скорости';
+
+  @override
+  String get xboardStartProxy => 'Запустить прокси';
+
+  @override
+  String get xboardStopProxy => 'Остановить прокси';
+
+  @override
+  String get xboardSubscriptionExpired => 'Срок подписки истёк';
+
+  @override
+  String get xboardSubscriptionHasExpired => 'Подписка истекла';
+
+  @override
+  String get xboardSubscriptionStatus => 'Статус подписки';
+
+  @override
+  String get xboardThirtySixMonthCycle => '36-месячный цикл';
+
+  @override
+  String get xboardThreeMonthCycle => '3-месячный цикл';
+
+  @override
+  String get xboardThreeYearPayment => 'Трёхлетний';
+
+  @override
+  String get xboardTimeout => 'Таймаут';
+
+  @override
+  String get xboardTokenExpiredContent =>
+      'Срок вашей сессии истёк. Пожалуйста, войдите снова для продолжения.';
+
+  @override
+  String get xboardTokenExpiredTitle => 'Срок входа истёк';
+
+  @override
+  String get xboardTraffic => 'Трафик';
+
+  @override
+  String get xboardTrafficExhausted => 'Трафик исчерпан';
+
+  @override
+  String get xboardTrafficUsedUp => 'Трафик исчерпан';
+
+  @override
+  String get xboardTwelveMonthCycle => '12-месячный цикл';
+
+  @override
+  String get xboardTwentyFourMonthCycle => '24-месячный цикл';
+
+  @override
+  String get xboardTwoYearPayment => 'Двухлетний';
+
+  @override
+  String get xboardUnlimited => 'Неограниченно';
+
+  @override
+  String get xboardUsedTraffic => 'Использовано';
+
+  @override
+  String get xboardValidationFailed => 'Проверка не удалась';
+
+  @override
+  String get xboardValidityPeriod => 'Период действия';
+
+  @override
+  String get xboardVerify => 'Проверить';
+
+  @override
+  String get xboardWaitingPaymentCompletion => 'Ожидание завершения оплаты';
+
+  @override
+  String get xboardYearlyPayment => 'Ежегодно';
 }

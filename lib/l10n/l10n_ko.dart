@@ -5260,4 +5260,882 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '생성되지 않음';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get availableCommission => 'Available';
+
+  @override
+  String get backToLogin => 'Back to Login';
+
+  @override
+  String get checking => 'Checking...';
+
+  @override
+  String get commissionHistory => 'Commission History';
+
+  @override
+  String get commissionRate => 'Rate';
+
+  @override
+  String get commissionSettled =>
+      'Commission settled after friend subscription';
+
+  @override
+  String get complete => 'Complete';
+
+  @override
+  String get confirmLogout => 'Confirm Logout';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get confirmTransfer => 'Confirm Transfer';
+
+  @override
+  String get copiedToClipboard => 'Copied to clipboard';
+
+  @override
+  String get createAccount => 'Create Account';
+
+  @override
+  String currentCommissionRate(String rate) {
+    return 'Current commission rate: $rate%';
+  }
+
+  @override
+  String get emailAddress => 'Email Address';
+
+  @override
+  String get emailVerificationCode => 'Email Verification Code';
+
+  @override
+  String get enterEmailForReset =>
+      'Please enter your email address and we will send a verification code to your email';
+
+  @override
+  String get enterTransferAmount => 'Enter transfer amount';
+
+  @override
+  String get enterTransferAmountError => 'Please enter transfer amount';
+
+  @override
+  String get expand => 'Standard';
+
+  @override
+  String get fillInfoToRegister =>
+      'Please fill in the following information to complete registration';
+
+  @override
+  String get forgotPassword => 'Forgot Password';
+
+  @override
+  String get friendInviteReward =>
+      'Earn commission when your invited friends spend';
+
+  @override
+  String get generatingInviteCode => 'Generating invite code...';
+
+  @override
+  String get iUnderstand => 'I Understand';
+
+  @override
+  String get invalidTransferAmount => 'Please enter valid transfer amount';
+
+  @override
+  String get invite => 'Invite';
+
+  @override
+  String get inviteCodeGenFailed => 'Invite code generation failed';
+
+  @override
+  String get inviteCodeOptional => 'Invite Code (optional)';
+
+  @override
+  String get inviteCodeRequired => 'Invite Code Required';
+
+  @override
+  String get inviteCodeRequiredMessage =>
+      'Registration requires an invite code. Please contact a registered user to get an invite code before registering.';
+
+  @override
+  String get inviteRegisterReward =>
+      'Invite friends to register and subscribe to earn commission';
+
+  @override
+  String get inviteRules => 'Invite Rules';
+
+  @override
+  String get inviteStats => 'Invite Stats';
+
+  @override
+  String get lemonAnnouncements => 'Announcements';
+
+  @override
+  String get lemonClashSettings => 'Clash settings';
+
+  @override
+  String get lemonCurrentPlan => 'Current plan';
+
+  @override
+  String get lemonLanConnection => 'LAN connections';
+
+  @override
+  String get lemonLaunchAtStartup => 'Launch at startup';
+
+  @override
+  String get lemonPlanUsage => 'Plan usage';
+
+  @override
+  String get lemonProxyConnected => 'Connected';
+
+  @override
+  String get lemonProxyConnection => 'Proxy connection';
+
+  @override
+  String get lemonProxyDisconnected => 'Disconnected';
+
+  @override
+  String get lemonSubscriptionRules => 'Subscription overrides';
+
+  @override
+  String get lemonSupportedApps => 'Supported apps';
+
+  @override
+  String get loadMore => 'Load More';
+
+  @override
+  String get loggedOutSuccess => 'Logged out successfully';
+
+  @override
+  String get loginNow => 'Login Now';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get logoutConfirmMsg =>
+      'Are you sure to logout? You need to login again.';
+
+  @override
+  String logoutFailed(String error) {
+    return 'Logout failed: $error';
+  }
+
+  @override
+  String maxTransferable(String amount) {
+    return 'Max transferable: ¥$amount';
+  }
+
+  @override
+  String get min => 'Min';
+
+  @override
+  String get newMessageFromSupport => 'New message from support';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get noCommissionRecord => 'No commission records';
+
+  @override
+  String get onlineSupport => 'Support';
+
+  @override
+  String get onlineSupportAddMore => 'Add More';
+
+  @override
+  String get onlineSupportApiConfigNotFound =>
+      'Online support API configuration not found, please check configuration';
+
+  @override
+  String get onlineSupportCancel => 'Cancel';
+
+  @override
+  String get onlineSupportClickToSelect => 'Click to select images';
+
+  @override
+  String get onlineSupportConnected =>
+      'Successfully connected to support system';
+
+  @override
+  String get onlineSupportConnecting => 'Connecting...';
+
+  @override
+  String get onlineSupportConnectionError => 'Connection error';
+
+  @override
+  String get onlineSupportDisconnected => 'Disconnected';
+
+  @override
+  String onlineSupportGetMessagesFailed(int statusCode) {
+    return 'Failed to get messages: $statusCode';
+  }
+
+  @override
+  String get onlineSupportInputHint => 'Please enter your question...';
+
+  @override
+  String get onlineSupportSelectImages => 'Select Images';
+
+  @override
+  String onlineSupportSelectImagesFailed(String error) {
+    return 'Failed to select images: $error';
+  }
+
+  @override
+  String get onlineSupportSend => 'Send';
+
+  @override
+  String get onlineSupportSendImage => 'Send image';
+
+  @override
+  String get onlineSupportSendMessageFailed =>
+      'Failed to send message: Unable to get authentication token';
+
+  @override
+  String get onlineSupportTitle => 'Online Support';
+
+  @override
+  String get onlineSupportTokenNotFound => 'Authentication token not found';
+
+  @override
+  String onlineSupportUnsupportedHttpMethod(String method) {
+    return 'Unsupported HTTP method: $method';
+  }
+
+  @override
+  String onlineSupportUploadFailed(String error) {
+    return 'Upload failed: $error';
+  }
+
+  @override
+  String get onlineSupportWebSocketConfigNotFound =>
+      'Online support WebSocket configuration not found, please check configuration';
+
+  @override
+  String orderNumber(String orderNo) {
+    return 'Order: $orderNo';
+  }
+
+  @override
+  String pageNumber(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get passwordMin8Chars => 'Password must be at least 8 characters';
+
+  @override
+  String get passwordMinLength => 'Password must be at least 6 characters';
+
+  @override
+  String get passwordMismatch => 'Passwords do not match';
+
+  @override
+  String get passwordResetFailed => 'Password reset failed';
+
+  @override
+  String get passwordResetSuccessful =>
+      'Password reset successful! Please login with your new password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get pendingCommission => 'Pending';
+
+  @override
+  String get pleaseConfirmNewPassword => 'Please re-enter new password';
+
+  @override
+  String get pleaseConfirmPassword => 'Please confirm password';
+
+  @override
+  String get pleaseEnterAtLeast8CharsPassword =>
+      'Please enter at least 8 characters password';
+
+  @override
+  String get pleaseEnterEmail => 'Please enter email address';
+
+  @override
+  String get pleaseEnterEmailAddress => 'Please enter email address';
+
+  @override
+  String get pleaseEnterEmailVerificationCode =>
+      'Please enter email verification code';
+
+  @override
+  String get pleaseEnterInviteCode => 'Please enter invite code';
+
+  @override
+  String get pleaseEnterNewPassword => 'Please enter new password';
+
+  @override
+  String get pleaseEnterPassword => 'Please enter password';
+
+  @override
+  String get pleaseEnterValidEmail => 'Please enter a valid email address';
+
+  @override
+  String get pleaseEnterValidEmailAddress =>
+      'Please enter a valid email address';
+
+  @override
+  String get pleaseEnterValidVerificationCode =>
+      'Please enter a valid verification code';
+
+  @override
+  String get pleaseEnterVerificationCode =>
+      'Please enter email verification code';
+
+  @override
+  String get pleaseEnterYourEmailAddress => 'Please enter your email address';
+
+  @override
+  String get pleaseReEnterPassword => 'Please re-enter password';
+
+  @override
+  String get proxyPort => 'ProxyPort';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get registerAccount => 'Register Account';
+
+  @override
+  String get rememberPassword => 'Remember your password?';
+
+  @override
+  String get resendVerificationCode => 'Resend Verification Code';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get selectTheme => 'Select Theme';
+
+  @override
+  String get selected => 'Selected';
+
+  @override
+  String get sendCodeFailed => 'Failed to send verification code';
+
+  @override
+  String get sendVerificationCode => 'Send Verification Code';
+
+  @override
+  String sendVerificationCodeFailed(String e) {
+    return 'Failed to send verification code: $e';
+  }
+
+  @override
+  String get setNewPassword => 'Set New Password';
+
+  @override
+  String get shrink => 'Shrink';
+
+  @override
+  String get subscriptionExpired => 'Subscription expired';
+
+  @override
+  String subscriptionExpiredDetail(String date) {
+    return 'Plan expired on $date, please renew to continue using';
+  }
+
+  @override
+  String get subscriptionExpiresToday => 'Subscription expires today';
+
+  @override
+  String get subscriptionExpiresTodayDetail =>
+      'Plan will expire today, please renew immediately to avoid service interruption';
+
+  @override
+  String get subscriptionExpiringInDays => 'Subscription expiring soon';
+
+  @override
+  String subscriptionExpiringInDaysDetail(int days) {
+    return 'Plan will expire in $days days, please renew in time';
+  }
+
+  @override
+  String get subscriptionNoSubscription => 'No subscription';
+
+  @override
+  String get subscriptionNoSubscriptionDetail =>
+      'No available subscription plan found, please purchase a plan to use';
+
+  @override
+  String get subscriptionNotLoggedIn => 'Not logged in';
+
+  @override
+  String get subscriptionNotLoggedInDetail => 'Please login first';
+
+  @override
+  String get subscriptionTrafficExhausted => 'Traffic exhausted';
+
+  @override
+  String get subscriptionTrafficExhaustedDetail =>
+      'Plan traffic has been used up, please purchase more traffic or upgrade plan';
+
+  @override
+  String get subscriptionValid => 'Subscription valid';
+
+  @override
+  String subscriptionValidDetail(int days) {
+    return 'Subscription will expire in $days days';
+  }
+
+  @override
+  String get switchTheme => 'Switch Theme';
+
+  @override
+  String get totalCommission => 'Earnings';
+
+  @override
+  String get totalInvites => 'Invites';
+
+  @override
+  String totalRecords(int count) {
+    return 'Total $count records';
+  }
+
+  @override
+  String get transfer => 'Transfer';
+
+  @override
+  String get transferAmount => 'Transfer Amount';
+
+  @override
+  String transferAmountExceeded(String amount) {
+    return 'Transfer amount cannot exceed ¥$amount';
+  }
+
+  @override
+  String transferFailed(String error) {
+    return 'Transfer failed: $error';
+  }
+
+  @override
+  String get transferNote =>
+      'Transferred balance can be used for in-app purchases';
+
+  @override
+  String get transferSuccess => 'Transfer Success!';
+
+  @override
+  String transferSuccessMsg(String amount) {
+    return 'Transfer success! Transferred ¥$amount to wallet';
+  }
+
+  @override
+  String get transferToWallet => 'Transfer to Wallet';
+
+  @override
+  String get transferring => 'Transferring...';
+
+  @override
+  String get updateCheckAllServersUnavailable =>
+      'All configured update servers are unavailable';
+
+  @override
+  String updateCheckCurrentVersion(String version) {
+    return 'Current version: $version';
+  }
+
+  @override
+  String updateCheckForceUpdate(String version) {
+    return 'Force update: $version';
+  }
+
+  @override
+  String get updateCheckMustUpdate => 'Must Update';
+
+  @override
+  String updateCheckNewVersionFound(String version) {
+    return 'New version found: $version';
+  }
+
+  @override
+  String get updateCheckNoServerUrlsConfigured =>
+      'No update server URLs configured, please check configuration';
+
+  @override
+  String get updateCheckReleaseNotes => 'Release Notes:';
+
+  @override
+  String updateCheckServerError(int statusCode) {
+    return 'Server returned error status code $statusCode';
+  }
+
+  @override
+  String get updateCheckServerTemporarilyUnavailable =>
+      'Server temporarily unavailable, please try again later';
+
+  @override
+  String get updateCheckServerUrlNotConfigured =>
+      'Update server URL not configured, please check configuration';
+
+  @override
+  String get updateCheckUpdateLater => 'Update Later';
+
+  @override
+  String get updateCheckUpdateNow => 'Update Now';
+
+  @override
+  String get userCenter => 'User Center';
+
+  @override
+  String get verificationCode => 'Verification Code';
+
+  @override
+  String get verificationCode6Digits => 'Verification code should be 6 digits';
+
+  @override
+  String get verificationCodeSent =>
+      'Verification code has been sent to your email, please check';
+
+  @override
+  String get verificationCodeSentCheckEmail =>
+      'Verification code sent, please check your email';
+
+  @override
+  String verificationCodeSentTo(String email) {
+    return 'Verification code has been sent to $email, please check and enter the verification code and new password';
+  }
+
+  @override
+  String get viewHistory => 'View History';
+
+  @override
+  String get walletBalance => 'Balance';
+
+  @override
+  String get walletDetails => 'Wallet Details';
+
+  @override
+  String get wechatSupport => 'WeChat support';
+
+  @override
+  String get wechatSupportScan => 'Scan with WeChat to add support.';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get withdrawCommission => 'Withdraw Commission';
+
+  @override
+  String get withdrawalAvailable => 'Available commission can be withdrawn';
+
+  @override
+  String get xboard24HourCustomerService => '24-hour customer service support';
+
+  @override
+  String get xboardAfterPurchasingPlan =>
+      'After purchasing a plan, you will enjoy:';
+
+  @override
+  String get xboardBuyMoreTrafficOrUpgrade =>
+      'Please buy more traffic or upgrade plan';
+
+  @override
+  String get xboardBuyNow => 'Buy Now';
+
+  @override
+  String get xboardBuyoutPlan => 'Buyout plan';
+
+  @override
+  String get xboardClickToSetupNodes => 'Click to setup nodes';
+
+  @override
+  String get xboardConfirm => 'Confirm';
+
+  @override
+  String get xboardConfirmAction => 'Confirm';
+
+  @override
+  String get xboardConfirmPurchase => 'Confirm purchase';
+
+  @override
+  String get xboardCongratulationsSubscriptionActivated =>
+      'Congratulations! Your subscription has been successfully purchased and activated';
+
+  @override
+  String get xboardConnectGlobalQualityNodes =>
+      'Connect to global quality nodes';
+
+  @override
+  String get xboardCouponOptional => 'Coupon (optional)';
+
+  @override
+  String get xboardCreatingOrder => 'Creating order';
+
+  @override
+  String get xboardCreatingOrderPleaseWait =>
+      'We are creating a new order for you, please wait';
+
+  @override
+  String get xboardDays => 'days';
+
+  @override
+  String get xboardEmail => 'Email';
+
+  @override
+  String get xboardEnjoyFastNetworkExperience =>
+      'Enjoy fast network experience';
+
+  @override
+  String get xboardEnterCouponCode => 'Enter coupon code';
+
+  @override
+  String get xboardExpiryTime => 'Expiry time';
+
+  @override
+  String get xboardForgotPassword => 'Forgot Password';
+
+  @override
+  String get xboardGlobalNodes => 'Global nodes';
+
+  @override
+  String get xboardHalfYearlyPayment => 'Half-yearly';
+
+  @override
+  String get xboardHandleLater => 'Handle later';
+
+  @override
+  String get xboardHandlingFee => 'Handling fee';
+
+  @override
+  String get xboardHighSpeedNetwork => 'High-speed network';
+
+  @override
+  String get xboardHome => 'Home';
+
+  @override
+  String get xboardInvalidOrExpiredCoupon => 'Invalid or expired coupon code';
+
+  @override
+  String get xboardInviteCode => 'Invite Code';
+
+  @override
+  String get xboardIpCountry => 'IP location';
+
+  @override
+  String get xboardLoadingFailed => 'Loading failed';
+
+  @override
+  String get xboardLoadingPaymentPage => 'Loading payment page';
+
+  @override
+  String get xboardLogin => 'Login';
+
+  @override
+  String get xboardLoginSuccess => 'Login successful';
+
+  @override
+  String get xboardLoginToViewSubscription =>
+      'Please login to view subscription usage';
+
+  @override
+  String get xboardMonthlyPayment => 'Monthly';
+
+  @override
+  String get xboardMonthlyRenewal => 'Monthly renewal';
+
+  @override
+  String get xboardNoAvailableNodes => 'No available nodes';
+
+  @override
+  String get xboardNoAvailablePlan => 'No available plan';
+
+  @override
+  String get xboardNoAvailableSubscription => 'No available subscription';
+
+  @override
+  String get xboardNoSubscriptionInfo => 'No subscription information';
+
+  @override
+  String get xboardOneTimePayment => 'One-time';
+
+  @override
+  String get xboardOrderCreationFailed => 'Order creation failed';
+
+  @override
+  String get xboardPassword => 'Password';
+
+  @override
+  String get xboardPaymentMethodVerified => 'Payment method verified';
+
+  @override
+  String get xboardPaymentMethodVerifiedPreparing =>
+      'Payment method verified, preparing to redirect to payment page';
+
+  @override
+  String get xboardPaymentSuccess => 'Payment successful';
+
+  @override
+  String get xboardPlanInfo => 'Plans';
+
+  @override
+  String get xboardPlans => 'Plans';
+
+  @override
+  String get xboardPleaseSelectPaymentPeriod => 'Please select payment period';
+
+  @override
+  String get xboardPreparingPaymentPage =>
+      'Preparing payment page, redirecting soon';
+
+  @override
+  String get xboardProcessing => 'Processing...';
+
+  @override
+  String get xboardProfessionalSupport => 'Professional support';
+
+  @override
+  String get xboardProtectNetworkPrivacy => 'Protect your network privacy';
+
+  @override
+  String get xboardProxy => 'Proxy';
+
+  @override
+  String get xboardProxyMode => 'Proxy Mode';
+
+  @override
+  String get xboardPurchasePlan => 'Purchase plan';
+
+  @override
+  String get xboardPurchaseSubscription => 'Purchase subscription';
+
+  @override
+  String get xboardPurchaseSubscriptionToUse =>
+      'Please purchase a subscription to use';
+
+  @override
+  String get xboardPurchaseTraffic => 'Purchase traffic';
+
+  @override
+  String get xboardQuarterlyPayment => 'Quarterly';
+
+  @override
+  String get xboardRefreshStatus => 'Refresh status';
+
+  @override
+  String get xboardRegister => 'Register';
+
+  @override
+  String get xboardRegisterSuccess =>
+      'Registration successful! Redirecting to login page...';
+
+  @override
+  String get xboardRelogin => 'Login Again';
+
+  @override
+  String get xboardRememberPassword => 'Remember Password';
+
+  @override
+  String get xboardRenewPlan => 'Renew plan';
+
+  @override
+  String get xboardRenewToContinue => 'Please renew to continue using';
+
+  @override
+  String get xboardRetry => 'Retry';
+
+  @override
+  String get xboardSecureEncryption => 'Secure encryption';
+
+  @override
+  String get xboardSelectIpCountry => 'Choose a country or region';
+
+  @override
+  String get xboardSelectPaymentMethod => 'Select payment method';
+
+  @override
+  String get xboardSelectPaymentPeriod => 'Select payment period';
+
+  @override
+  String get xboardSixMonthCycle => '6-month cycle';
+
+  @override
+  String get xboardSpeedLimit => 'Speed';
+
+  @override
+  String get xboardStartProxy => 'Start Proxy';
+
+  @override
+  String get xboardStopProxy => 'Stop Proxy';
+
+  @override
+  String get xboardSubscriptionExpired => 'Subscription expired';
+
+  @override
+  String get xboardSubscriptionHasExpired => 'Subscription has expired';
+
+  @override
+  String get xboardSubscriptionStatus => 'Subscription status';
+
+  @override
+  String get xboardThirtySixMonthCycle => '36-month cycle';
+
+  @override
+  String get xboardThreeMonthCycle => '3-month cycle';
+
+  @override
+  String get xboardThreeYearPayment => 'Three-year';
+
+  @override
+  String get xboardTimeout => 'Timeout';
+
+  @override
+  String get xboardTokenExpiredContent =>
+      'Your login session has expired. Please login again to continue.';
+
+  @override
+  String get xboardTokenExpiredTitle => 'Login Expired';
+
+  @override
+  String get xboardTraffic => 'Traffic';
+
+  @override
+  String get xboardTrafficExhausted => 'Traffic exhausted';
+
+  @override
+  String get xboardTrafficUsedUp => 'Traffic used up';
+
+  @override
+  String get xboardTwelveMonthCycle => '12-month cycle';
+
+  @override
+  String get xboardTwentyFourMonthCycle => '24-month cycle';
+
+  @override
+  String get xboardTwoYearPayment => 'Two-year';
+
+  @override
+  String get xboardUnlimited => 'Unlimited';
+
+  @override
+  String get xboardUsedTraffic => 'Used';
+
+  @override
+  String get xboardValidationFailed => 'Validation failed';
+
+  @override
+  String get xboardValidityPeriod => 'Expires';
+
+  @override
+  String get xboardVerify => 'Verify';
+
+  @override
+  String get xboardWaitingPaymentCompletion => 'Waiting for payment completion';
+
+  @override
+  String get xboardYearlyPayment => 'Yearly';
 }

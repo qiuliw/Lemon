@@ -1564,5 +1564,424 @@
   "certificate": "Сертификат",
   "mitmNoCertificateTip": "Для расшифровки HTTPS нужен корневой сертификат, который FlClash создаёт на этом устройстве.",
   "generate": "Создать",
-  "mitmTrustNotGenerated": "Не создан"
+  "mitmTrustNotGenerated": "Не создан",
+  "alreadyHaveAccount": "Already have an account?",
+  "availableCommission": "Available",
+  "backToLogin": "Back to Login",
+  "checking": "Проверка...",
+  "commissionHistory": "Commission History",
+  "commissionRate": "Rate",
+  "commissionSettled": "Commission settled after friend subscription",
+  "complete": "Complete",
+  "confirmLogout": "Confirm Logout",
+  "confirmNewPassword": "Confirm New Password",
+  "confirmTransfer": "Confirm Transfer",
+  "copiedToClipboard": "Copied to clipboard",
+  "createAccount": "Create Account",
+  "currentCommissionRate": "Current commission rate: {rate}%",
+  "@currentCommissionRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "emailAddress": "Email Address",
+  "emailVerificationCode": "Email Verification Code",
+  "enterEmailForReset": "Please enter your email address and we will send a verification code to your email",
+  "enterTransferAmount": "Enter transfer amount",
+  "enterTransferAmountError": "Please enter transfer amount",
+  "expand": "Стандартный",
+  "fillInfoToRegister": "Please fill in the following information to complete registration",
+  "forgotPassword": "Forgot Password",
+  "friendInviteReward": "Earn commission when your invited friends spend",
+  "generatingInviteCode": "Generating invite code...",
+  "iUnderstand": "I Understand",
+  "invalidTransferAmount": "Please enter valid transfer amount",
+  "invite": "Invite",
+  "inviteCodeGenFailed": "Invite code generation failed",
+  "inviteCodeOptional": "Invite Code (optional)",
+  "inviteCodeRequired": "Invite Code Required",
+  "inviteCodeRequiredMessage": "Registration requires an invite code. Please contact a registered user to get an invite code before registering.",
+  "inviteRegisterReward": "Invite friends to register and subscribe to earn commission",
+  "inviteRules": "Invite Rules",
+  "inviteStats": "Invite Stats",
+  "lemonAnnouncements": "Объявления",
+  "lemonClashSettings": "Clash settings",
+  "lemonCurrentPlan": "Текущий тариф",
+  "lemonLanConnection": "LAN connections",
+  "lemonLaunchAtStartup": "Launch at startup",
+  "lemonPlanUsage": "Расход трафика",
+  "lemonProxyConnected": "Подключено",
+  "lemonProxyConnection": "Подключение к прокси",
+  "lemonProxyDisconnected": "Отключено",
+  "lemonSubscriptionRules": "Переопределение подписки",
+  "lemonSupportedApps": "Поддерживаемые приложения",
+  "loadMore": "Load More",
+  "loggedOutSuccess": "Logged out successfully",
+  "loginNow": "Login Now",
+  "logout": "Logout",
+  "logoutConfirmMsg": "Are you sure to logout? You need to login again.",
+  "logoutFailed": "Logout failed: {error}",
+  "@logoutFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "maxTransferable": "Max transferable: ¥{amount}",
+  "@maxTransferable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "min": "Мин",
+  "newMessageFromSupport": "New message from support",
+  "newPassword": "New Password",
+  "noCommissionRecord": "No commission records",
+  "onlineSupport": "Онлайн поддержка",
+  "onlineSupportAddMore": "Добавить еще",
+  "onlineSupportApiConfigNotFound": "Конфигурация API онлайн поддержки не найдена, проверьте настройки",
+  "onlineSupportCancel": "Отмена",
+  "onlineSupportClickToSelect": "Нажмите для выбора изображений",
+  "onlineSupportConnected": "Успешно подключено к системе поддержки",
+  "onlineSupportConnecting": "Подключение...",
+  "onlineSupportConnectionError": "Ошибка подключения",
+  "onlineSupportDisconnected": "Отключено",
+  "onlineSupportGetMessagesFailed": "Не удалось получить сообщения: {statusCode}",
+  "@onlineSupportGetMessagesFailed": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "onlineSupportInputHint": "Пожалуйста, введите ваш вопрос...",
+  "onlineSupportSelectImages": "Выбрать изображения",
+  "onlineSupportSelectImagesFailed": "Не удалось выбрать изображения: {error}",
+  "@onlineSupportSelectImagesFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSupportSend": "Отправить",
+  "onlineSupportSendImage": "Отправить изображение",
+  "onlineSupportSendMessageFailed": "Не удалось отправить сообщение: Невозможно получить токен аутентификации",
+  "onlineSupportTitle": "Онлайн поддержка",
+  "onlineSupportTokenNotFound": "Токен аутентификации не найден",
+  "onlineSupportUnsupportedHttpMethod": "Неподдерживаемый HTTP метод: {method}",
+  "@onlineSupportUnsupportedHttpMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSupportUploadFailed": "Загрузка не удалась: {error}",
+  "@onlineSupportUploadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineSupportWebSocketConfigNotFound": "Конфигурация WebSocket онлайн поддержки не найдена, проверьте настройки",
+  "orderNumber": "Order: {orderNo}",
+  "@orderNumber": {
+    "placeholders": {
+      "orderNo": {
+        "type": "String"
+      }
+    }
+  },
+  "pageNumber": "Page {page}",
+  "@pageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordMin8Chars": "Password must be at least 8 characters",
+  "passwordMinLength": "Password must be at least 6 characters",
+  "passwordMismatch": "Passwords do not match",
+  "passwordResetFailed": "Password reset failed",
+  "passwordResetSuccessful": "Password reset successful! Please login with your new password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "pendingCommission": "Pending",
+  "pleaseConfirmNewPassword": "Please re-enter new password",
+  "pleaseConfirmPassword": "Please confirm password",
+  "pleaseEnterAtLeast8CharsPassword": "Please enter at least 8 characters password",
+  "pleaseEnterEmail": "Please enter email address",
+  "pleaseEnterEmailAddress": "Please enter email address",
+  "pleaseEnterEmailVerificationCode": "Please enter email verification code",
+  "pleaseEnterInviteCode": "Please enter invite code",
+  "pleaseEnterNewPassword": "Please enter new password",
+  "pleaseEnterPassword": "Please enter password",
+  "pleaseEnterValidEmail": "Please enter a valid email address",
+  "pleaseEnterValidEmailAddress": "Please enter a valid email address",
+  "pleaseEnterValidVerificationCode": "Please enter a valid verification code",
+  "pleaseEnterVerificationCode": "Please enter email verification code",
+  "pleaseEnterYourEmailAddress": "Please enter your email address",
+  "pleaseReEnterPassword": "Please re-enter password",
+  "proxyPort": "Порт прокси",
+  "refresh": "Refresh",
+  "registerAccount": "Register Account",
+  "rememberPassword": "Remember your password?",
+  "resendVerificationCode": "Resend Verification Code",
+  "resetPassword": "Reset Password",
+  "selectTheme": "Select Theme",
+  "selected": "Выбрано",
+  "sendCodeFailed": "Failed to send verification code",
+  "sendVerificationCode": "Send Verification Code",
+  "sendVerificationCodeFailed": "Failed to send verification code: {e}",
+  "@sendVerificationCodeFailed": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "setNewPassword": "Set New Password",
+  "shrink": "Сжать",
+  "subscriptionExpired": "Подписка истекла",
+  "subscriptionExpiredDetail": "План истёк {date}, пожалуйста продлите для продолжения использования",
+  "@subscriptionExpiredDetail": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionExpiresToday": "Подписка истекает сегодня",
+  "subscriptionExpiresTodayDetail": "План истёк сегодня, пожалуйста немедленно продлите чтобы избежать прерывания сервиса",
+  "subscriptionExpiringInDays": "Подписка скоро истекает",
+  "subscriptionExpiringInDaysDetail": "План истёк через {days} дней, пожалуйста продлите вовремя",
+  "@subscriptionExpiringInDaysDetail": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionNoSubscription": "Нет подписки",
+  "subscriptionNoSubscriptionDetail": "Не найдено доступных планов подписок, пожалуйста купите план для использования",
+  "subscriptionNotLoggedIn": "Не авторизован",
+  "subscriptionNotLoggedInDetail": "Сначала войдите в систему",
+  "subscriptionTrafficExhausted": "Трафик исчерпан",
+  "subscriptionTrafficExhaustedDetail": "Трафик плана использован полностью, пожалуйста купите больше трафика или обновите план",
+  "subscriptionValid": "Подписка действительна",
+  "subscriptionValidDetail": "Подписка истёк через {days} дней",
+  "@subscriptionValidDetail": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "switchTheme": "Switch Theme",
+  "totalCommission": "Earnings",
+  "totalInvites": "Invites",
+  "totalRecords": "Total {count} records",
+  "@totalRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transfer": "Transfer",
+  "transferAmount": "Transfer Amount",
+  "transferAmountExceeded": "Transfer amount cannot exceed ¥{amount}",
+  "@transferAmountExceeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFailed": "Transfer failed: {error}",
+  "@transferFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "transferNote": "Transferred balance can be used for in-app purchases",
+  "transferSuccess": "Transfer Success!",
+  "transferSuccessMsg": "Transfer success! Transferred ¥{amount} to wallet",
+  "@transferSuccessMsg": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transferToWallet": "Transfer to Wallet",
+  "transferring": "Transferring...",
+  "updateCheckAllServersUnavailable": "Все настроенные серверы обновлений недоступны",
+  "updateCheckCurrentVersion": "Текущая версия: {version}",
+  "@updateCheckCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckForceUpdate": "Принудительное обновление: {version}",
+  "@updateCheckForceUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckMustUpdate": "Необходимо обновить",
+  "updateCheckNewVersionFound": "Найдена новая версия: {version}",
+  "@updateCheckNewVersionFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckNoServerUrlsConfigured": "URL серверов обновлений не настроены, проверьте конфигурацию",
+  "updateCheckReleaseNotes": "Примечания к выпуску:",
+  "updateCheckServerError": "Сервер вернул код ошибки {statusCode}",
+  "@updateCheckServerError": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "updateCheckServerTemporarilyUnavailable": "Сервер временно недоступен, попробуйте позже",
+  "updateCheckServerUrlNotConfigured": "URL сервера обновлений не настроен, проверьте конфигурацию",
+  "updateCheckUpdateLater": "Обновить позже",
+  "updateCheckUpdateNow": "Обновить сейчас",
+  "userCenter": "User Center",
+  "verificationCode": "Verification Code",
+  "verificationCode6Digits": "Verification code should be 6 digits",
+  "verificationCodeSent": "Verification code has been sent to your email, please check",
+  "verificationCodeSentCheckEmail": "Verification code sent, please check your email",
+  "verificationCodeSentTo": "Verification code has been sent to {email}, please check and enter the verification code and new password",
+  "@verificationCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "viewHistory": "View History",
+  "walletBalance": "Balance",
+  "walletDetails": "Wallet Details",
+  "wechatSupport": "Поддержка в WeChat",
+  "wechatSupportScan": "Отсканируйте код в WeChat, чтобы добавить поддержку.",
+  "withdraw": "Withdraw",
+  "withdrawCommission": "Withdraw Commission",
+  "withdrawalAvailable": "Available commission can be withdrawn",
+  "xboard24HourCustomerService": "24-часовая поддержка клиентов",
+  "xboardAfterPurchasingPlan": "После покупки плана вы получите:",
+  "xboardBuyMoreTrafficOrUpgrade": "Купите больше трафика или обновите план",
+  "xboardBuyNow": "Купить сейчас",
+  "xboardBuyoutPlan": "План выкупа",
+  "xboardClickToSetupNodes": "Нажмите для настройки узлов",
+  "xboardConfirm": "Подтвердить",
+  "xboardConfirmAction": "Подтвердить",
+  "xboardConfirmPurchase": "Подтвердить покупку",
+  "xboardCongratulationsSubscriptionActivated": "Поздравляем! Ваша подписка была успешно приобретена и активирована",
+  "xboardConnectGlobalQualityNodes": "Подключитесь к глобальным качественным узлам",
+  "xboardCouponOptional": "Купон (опционально)",
+  "xboardCreatingOrder": "Создание заказа",
+  "xboardCreatingOrderPleaseWait": "Мы создаём новый заказ для вас, пожалуйста, подождите",
+  "xboardDays": "дней",
+  "xboardEmail": "Электронная почта",
+  "xboardEnjoyFastNetworkExperience": "Наслаждайтесь быстрым сетевым опытом",
+  "xboardEnterCouponCode": "Введите код купона",
+  "xboardExpiryTime": "Время истечения",
+  "xboardForgotPassword": "Забыли пароль",
+  "xboardGlobalNodes": "Глобальные узлы",
+  "xboardHalfYearlyPayment": "Полугодично",
+  "xboardHandleLater": "Обработать позже",
+  "xboardHandlingFee": "Handling fee",
+  "xboardHighSpeedNetwork": "Высокоскоростная сеть",
+  "xboardHome": "Home",
+  "xboardInvalidOrExpiredCoupon": "Недействительный или просроченный код купона",
+  "xboardInviteCode": "Код приглашения",
+  "xboardIpCountry": "Страна или регион IP",
+  "xboardLoadingFailed": "Загрузка не удалась",
+  "xboardLoadingPaymentPage": "Загрузка страницы оплаты",
+  "xboardLogin": "Вход",
+  "xboardLoginSuccess": "Успешный вход",
+  "xboardLoginToViewSubscription": "Войдите в систему для просмотра использования подписки",
+  "xboardMonthlyPayment": "Ежемесячно",
+  "xboardMonthlyRenewal": "Ежемесячное продление",
+  "xboardNoAvailableNodes": "Нет доступных узлов",
+  "xboardNoAvailablePlan": "Нет доступных планов",
+  "xboardNoAvailableSubscription": "Нет доступных подписок",
+  "xboardNoSubscriptionInfo": "Нет информации о подписке",
+  "xboardOneTimePayment": "Однократно",
+  "xboardOrderCreationFailed": "Создание заказа не удалось",
+  "xboardPassword": "Пароль",
+  "xboardPaymentMethodVerified": "Способ оплаты подтверждён",
+  "xboardPaymentMethodVerifiedPreparing": "Способ оплаты подтверждён, готовимся к перенаправлению на страницу оплаты",
+  "xboardPaymentSuccess": "Платёж успешен",
+  "xboardPlanInfo": "Информация о плане",
+  "xboardPlans": "Планы",
+  "xboardPleaseSelectPaymentPeriod": "Выберите период оплаты",
+  "xboardPreparingPaymentPage": "Подготовка страницы оплаты, скоро перенаправим",
+  "xboardProcessing": "Обработка...",
+  "xboardProfessionalSupport": "Профессиональная поддержка",
+  "xboardProtectNetworkPrivacy": "Защитите вашу сетевую конфиденциальность",
+  "xboardProxy": "Прокси",
+  "xboardProxyMode": "Режим прокси",
+  "xboardPurchasePlan": "Купить план",
+  "xboardPurchaseSubscription": "Купить подписку",
+  "xboardPurchaseSubscriptionToUse": "Купите подписку для использования",
+  "xboardPurchaseTraffic": "Купить трафик",
+  "xboardQuarterlyPayment": "Ежеквартально",
+  "xboardRefreshStatus": "Обновить статус",
+  "xboardRegister": "Регистрация",
+  "xboardRegisterSuccess": "Регистрация успешна! Перенаправление на страницу входа...",
+  "xboardRelogin": "Войти снова",
+  "xboardRememberPassword": "Запомнить пароль",
+  "xboardRenewPlan": "Продлить план",
+  "xboardRenewToContinue": "Продлите подписку для продолжения использования",
+  "xboardRetry": "Повторить",
+  "xboardSecureEncryption": "Безопасное шифрование",
+  "xboardSelectIpCountry": "Выберите страну или регион",
+  "xboardSelectPaymentMethod": "Select payment method",
+  "xboardSelectPaymentPeriod": "Выберите период оплаты",
+  "xboardSixMonthCycle": "6-месячный цикл",
+  "xboardSpeedLimit": "Ограничение скорости",
+  "xboardStartProxy": "Запустить прокси",
+  "xboardStopProxy": "Остановить прокси",
+  "xboardSubscriptionExpired": "Срок подписки истёк",
+  "xboardSubscriptionHasExpired": "Подписка истекла",
+  "xboardSubscriptionStatus": "Статус подписки",
+  "xboardThirtySixMonthCycle": "36-месячный цикл",
+  "xboardThreeMonthCycle": "3-месячный цикл",
+  "xboardThreeYearPayment": "Трёхлетний",
+  "xboardTimeout": "Таймаут",
+  "xboardTokenExpiredContent": "Срок вашей сессии истёк. Пожалуйста, войдите снова для продолжения.",
+  "xboardTokenExpiredTitle": "Срок входа истёк",
+  "xboardTraffic": "Трафик",
+  "xboardTrafficExhausted": "Трафик исчерпан",
+  "xboardTrafficUsedUp": "Трафик исчерпан",
+  "xboardTwelveMonthCycle": "12-месячный цикл",
+  "xboardTwentyFourMonthCycle": "24-месячный цикл",
+  "xboardTwoYearPayment": "Двухлетний",
+  "xboardUnlimited": "Неограниченно",
+  "xboardUsedTraffic": "Использовано",
+  "xboardValidationFailed": "Проверка не удалась",
+  "xboardValidityPeriod": "Период действия",
+  "xboardVerify": "Проверить",
+  "xboardWaitingPaymentCompletion": "Ожидание завершения оплаты",
+  "xboardYearlyPayment": "Ежегодно"
 }

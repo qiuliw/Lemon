@@ -12,13 +12,15 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/xboard/features/initialization/providers/initialization_provider.dart';
+import 'package:fl_clash/xboard/features/online_support/providers/websocket_auto_connector.dart';
+import 'package:fl_clash/xboard/router/app_router.dart' as mili;
+import 'package:fl_clash/xboard/ui/lemon_theme.dart';
+import 'package:flutter/material.dart' as material;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:native/native.dart' show NetworkState;
-
-import 'pages/pages.dart';
 
 Widget buildManagerStack({
   required bool isDesktop,
@@ -79,6 +81,11 @@ class ApplicationState extends ConsumerState<Application> {
       _initLink();
       if (!developerBuild) {
         unawaited(app?.initShortcuts());
+      }
+      if (mounted) {
+        unawaited(
+          ref.read(initializationProvider.notifier).initializeStartup(),
+        );
       }
     });
   }
@@ -146,61 +153,62 @@ class ApplicationState extends ConsumerState<Application> {
   Widget build(context) {
     return Consumer(
       builder: (_, ref, child) {
+        if (ref.watch(isInitializedProvider)) {
+          ref.watch(webSocketAutoConnectorProvider);
+        }
         final locale = ref.watch(
           appSettingProvider.select((state) => state.locale),
         );
         final themeProps = ref.watch(themeSettingProvider);
-        final textScale = themeProps.textScale;
-        final prismApp = PrismApp(
+        material.ThemeData theme(Brightness brightness) {
+          final base = material.ColorScheme.fromSeed(
+            seedColor: ref.watch(genColorSchemeProvider(brightness)).primary,
+            brightness: brightness,
+          );
+          return lemonMaterialTheme(
+            lemonColorScheme(
+              base,
+              useDefaultAccent: usesDefaultLemonAccent(themeProps.primaryColor),
+            ),
+            const material.PageTransitionsTheme(),
+          );
+        }
+
+        final appView = material.MaterialApp.router(
           debugShowCheckedModeBanner: false,
-          navigatorKey: globalState.navigatorKey,
-          onNavigationNotification: (_) => true,
+          routerConfig: ref.watch(mili.appRouterProvider),
           localizationsDelegates: const [
             appLocalizationsDelegate,
             AppUiLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
+            ...AppLocalizations.localizationsDelegates,
           ],
           builder: (context, child) {
-            return buildManagerStack(
-              isDesktop: system.isDesktop,
-              onConnectivityChanged: _handleConnectivityChanged,
-              terminateSignals: _terminateSignals,
-              child: child!,
+            return LemonPrismScope(
+              child: buildManagerStack(
+                isDesktop: system.isDesktop,
+                onConnectivityChanged: _handleConnectivityChanged,
+                terminateSignals: _terminateSignals,
+                child: child!,
+              ),
             );
           },
-          title: appTitle(developerBuild: ref.watch(isDeveloperBuildProvider)),
+          title: '米粒AI加速器',
           locale: getLocaleForString(locale),
           supportedLocales: AppLocalizations.supportedLocales,
-          themeMode: themeProps.themeMode,
-          theme: watchAppTheme(ref, Brightness.light),
-          darkTheme: watchAppTheme(ref, Brightness.dark),
-          textScale: textScale.enable ? textScale.scale : null,
-          minTextScale: minTextScale,
-          maxTextScale: maxTextScale,
-          liquidGlass: switch (themeProps.liquidGlass) {
-            LiquidGlassMode.none => null,
-            LiquidGlassMode.ultra => LiquidGlassQuality.ultra,
-            LiquidGlassMode.standard => LiquidGlassQuality.standard,
-          },
-          emojiFont: (family: FontFamily.twEmoji.value, pattern: emojiPattern),
-          stackedBanners: !ref.watch(isMobileViewProvider),
-          bannerTopInset: ref.watch(overlayTopOffsetProvider),
-          remoteFocus: system.isTV,
-          floatingKeyboard: app?.floatingKeyboard,
-          onGenerateRoute: (settings) => HomeRoute(
-            settings: settings,
-            builder: (_) => KeyboardInsetHold(child: child!),
+          themeMode: material.ThemeMode.values.byName(
+            themeProps.themeMode.name,
           ),
+          theme: theme(Brightness.light),
+          darkTheme: theme(Brightness.dark),
         );
         final desktopWindow = window;
         return desktopWindow == null
-            ? prismApp
+            ? appView
             : HiddenWindowFocusGuard(
                 shown: desktopWindow.shown,
-                child: prismApp,
+                child: appView,
               );
       },
-      child: const HomePage(),
     );
   }
 
