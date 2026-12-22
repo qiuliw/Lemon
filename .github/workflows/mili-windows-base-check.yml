@@ -38,6 +38,8 @@ jobs:
         run: |
           rustup toolchain install 1.100.0 --profile minimal
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup toolchain install 1.99.0 --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           choco install nasm --no-progress -y
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           'C:\Program Files\NASM' >> $env:GITHUB_PATH
