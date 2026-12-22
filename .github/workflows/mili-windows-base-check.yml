@@ -59,6 +59,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dart tool/package.dart windows --env stable
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Show native build diagnostics
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-Content .dart_tool/setup_build_cache/hook.log -Tail 80 -ErrorAction SilentlyContinue | Write-Host
+          Get-ChildItem .dart_tool/hooks_runner -Recurse -Filter stderr.txt -ErrorAction SilentlyContinue |
+            ForEach-Object { Get-Content $_.FullName -Tail 24 | Write-Host }
       - uses: actions/download-artifact@v4
         with:
           name: mili-2.6.19-windows-x64-setup
