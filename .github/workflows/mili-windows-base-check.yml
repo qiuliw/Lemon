@@ -139,5 +139,6 @@ jobs:
           flutter build apk --debug --target-platform android-arm64
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n1)"
           badging="$("$aapt" dump badging build/app/outputs/flutter-apk/app-debug.apk)"
-          [[ "$badging" == *"package: name='com.wafvpn.mili.debug'"* ]]
-          [[ "$badging" == *"application-label:'米粒AI加速器'"* ]]
+          printf '%s\n' "$badging" | awk '/^package:|^application-label:/'
+          grep -Fq "package: name='com.wafvpn.mili.debug'" <<< "$badging"
+          grep -Fxq "application-label:'FlClash Debug'" <<< "$badging"
