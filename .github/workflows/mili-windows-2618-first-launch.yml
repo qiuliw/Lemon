@@ -1,0 +1,95 @@
+name: Verify the published Windows 2.6.18 first launch
+on:
+  push:
+    branches: [verification/mili-2618-windows-clean-install]
+permissions:
+  contents: read
+jobs:
+  first-launch:
+    name: Windows ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: x64
+            package: c6799fed-78dc-4793-ac8d-3d72b4fbfa90/mili-2.6.18-windows-x64.exe
+            sha256: 5fcec07fd1a212dc3c05d0d148197b1902c4105ec7a7e9e6deea129998a4f651
+          - runner: windows-11-arm
+            arch: arm64
+            package: 1e55760e-c757-42ff-a9aa-4f8f00e52892/mili-2.6.18-windows-arm64.exe
+            sha256: bec1b7f88fdc56017f020965009c1299af32229a141d4e20f60c82560dce1b33
+    steps:
+      - name: Install and open the exact package served by the site
+        shell: powershell
+        env:
+          MILI_PACKAGE: ${{ matrix.package }}
+          MILI_SHA256: ${{ matrix.sha256 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+          $evidence = New-Item -ItemType Directory -Path evidence -Force
+          $installer = Join-Path $env:RUNNER_TEMP 'mili-setup.exe'
+          $folder = Join-Path $env:RUNNER_TEMP 'mili-installed'
+          Invoke-WebRequest -UseBasicParsing "https://www.wafvpn.com/client-downloads/$env:MILI_PACKAGE" -OutFile $installer
+          if ((Get-FileHash $installer).Hash -ne $env:MILI_SHA256) { throw 'Installer checksum mismatch' }
+          $setup = Start-Process $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$folder`"") -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Unable to install ($($setup.ExitCode))" }
+          $executable = Join-Path $folder Mili.exe
+          if ((Get-Item $executable).VersionInfo.ProductVersion -notmatch '^2\.6\.18(\+|$)') { throw 'Unexpected program version' }
+          $app = Start-Process $executable -WorkingDirectory $folder -PassThru `
+              -RedirectStandardOutput (Join-Path $evidence.FullName 'startup.log') `
+              -RedirectStandardError (Join-Path $evidence.FullName 'startup-errors.log')
+          $deadline = [DateTime]::UtcNow.AddSeconds(85)
+          $accepted = $false
+          try {
+            do {
+              $app.Refresh()
+              if ($app.HasExited) { throw "The first process exited with $($app.ExitCode)" }
+              if ($app.MainWindowHandle -ne 0) {
+                $window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+                $controls = $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+                $names = @()
+                foreach ($control in $controls) {
+                  try {
+                    if ($control.Current.IsOffscreen) { continue }
+                    $label = $control.Current.Name
+                    $names += $label
+                    if ($label -match '^(Agree|同意)$') {
+                      $invoke = $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
+                      $invoke.Invoke()
+                      $accepted = $true
+                      Write-Host 'Accepted the first-run disclosure'
+                    }
+                  } catch [Windows.Automation.ElementNotAvailableException] {} catch [InvalidOperationException] {}
+                }
+                $names | Set-Content -Path (Join-Path $evidence.FullName 'controls.txt') -Encoding UTF8
+                if (($names -match '^(Login|Log in|Sign in|登录)$') -and ($names -match 'Email|邮箱|Password|密码')) {
+                  Write-Host "Website package rendered the Windows login page (disclosure accepted: $accepted)"
+                  return
+                }
+              }
+              Start-Sleep -Seconds 1
+            } while ([DateTime]::UtcNow -lt $deadline)
+            throw 'The login page was not observed in the first clean launch'
+          } finally {
+            $screen = [Windows.Forms.SystemInformation]::VirtualScreen
+            $picture = New-Object Drawing.Bitmap($screen.Width, $screen.Height)
+            $graphics = [Drawing.Graphics]::FromImage($picture)
+            try {
+              $graphics.CopyFromScreen($screen.X, $screen.Y, 0, 0, $screen.Size)
+              $picture.Save((Join-Path $evidence.FullName 'first-start.png'), [Drawing.Imaging.ImageFormat]::Png)
+            } finally {
+              $graphics.Dispose()
+              $picture.Dispose()
+            }
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id -ErrorAction SilentlyContinue }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: previous-windows-${{ matrix.arch }}-first-launch
+          path: evidence/
+          retention-days: 2
