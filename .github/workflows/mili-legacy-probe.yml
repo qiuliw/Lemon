@@ -1,0 +1,60 @@
+name: Mili old Windows installer migration probe
+on:
+  push:
+    branches: [qa/mili-2620-legacy-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: x64
+            sha: 7f0a7cb77662230657ac4693aac772a242c52fe36cbb43f95d80841d62aec216
+          - runner: windows-11-arm
+            arch: arm64
+            sha: 20b878f3c9375607bbb4d3cd103c05d730c91d0846b7cfaf9cce39bc13d6c241
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $root = (New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP 'mili-probe')).FullName
+          $previous = Join-Path $root 'previous.exe'
+          $source = (New-Item -ItemType Directory (Join-Path $root 'source')).FullName
+          Copy-Item (Join-Path ([Environment]::SystemDirectory) 'whoami.exe') (Join-Path $source 'Mili.exe')
+          $oldName = 'mili-2.6.19-windows-${{ matrix.arch }}-setup.exe'
+          Invoke-WebRequest "https://github.com/qiuliw/Lemon/releases/download/mili-v2.6.19/$oldName" -OutFile $previous
+          if ((Get-FileHash $previous).Hash -ne '${{ matrix.sha }}') { throw 'Old package checksum mismatch' }
+          $inno = Join-Path $root 'setup.exe'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $inno
+          if ((Get-AuthenticodeSignature $inno).Status -ne 'Valid') { throw 'Invalid Inno Setup signature' }
+          $compiler = Join-Path $root 'inno'
+          $tool = Start-Process $inno -ArgumentList @('/VERYSILENT', '/NORESTART', "/DIR=`"$compiler`"") -Wait -PassThru
+          if ($tool.ExitCode -ne 0) { throw 'Unable to install Inno Setup' }
+          $variables = @{
+            APP_ID = '{{A641D6DD-72EB-4944-A061-F227C232570E}'
+            APP_VERSION = '2.6.20'
+            DISPLAY_NAME = 'Mili'
+            PUBLISHER_NAME = 'Mili'
+            PUBLISHER_URL = 'https://www.wafvpn.com/'
+            INSTALL_DIR_NAME = '{autopf64}\Mili'
+            OUTPUT_BASE_FILENAME = 'candidate'
+            SETUP_ICON_FILE = (Resolve-Path 'windows/runner/resources/app_icon.ico').Path
+            ARCH = '${{ matrix.arch }}'
+            CHINESE_SIMPLIFIED_MESSAGES = (Resolve-Path 'windows/packaging/exe/ChineseSimplified.isl').Path
+            SOURCE_DIR = $source
+            EXECUTABLE_NAME = 'Mili.exe'
+          }
+          $script = Get-Content -Raw windows/packaging/exe/inno_setup.iss
+          foreach ($entry in $variables.GetEnumerator()) {
+            $script = $script.Replace(('{{' + $entry.Key + '}}'), $entry.Value)
+          }
+          $iss = Join-Path $root 'test.iss'
+          $script | Set-Content -Encoding utf8BOM $iss
+          & (Join-Path $compiler 'ISCC.exe') $iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .github/diagnostics/windows-concord/legacy-migration.ps1 -Candidate (Join-Path $root 'candidate.exe') -Previous $previous

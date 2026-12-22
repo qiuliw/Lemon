@@ -7,6 +7,10 @@ if ($Fixture) {
     if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         throw 'The migration test must launch Setup from an unelevated session'
     }
+    $env:TEMP = (New-Item -ItemType Directory (Join-Path $Fixture 'test-temp')).FullName
+    $env:TMP = $env:TEMP
+    $env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
+    Write-Host "Unelevated test account with APPDATA=$env:APPDATA and TEMP=$env:TEMP"
 
     $legacy = Join-Path $Fixture "Mili's old install"
     $upgrade = Join-Path $Fixture 'upgraded'
@@ -15,7 +19,8 @@ if ($Fixture) {
         $setup = Start-Process (Join-Path $Fixture $File) -ArgumentList @(
             '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$Bundle`"", "/LOG=`"$log`""
         ) -PassThru
-        if (-not $setup.WaitForExit(90000) -or $setup.ExitCode -ne 0) { throw "$Name installation failed" }
+        if (-not $setup.WaitForExit(90000)) { throw "$Name installation timed out" }
+        if ($setup.ExitCode -ne 0) { throw "$Name installation returned $($setup.ExitCode) ($log)" }
     }
 
     Install-Fixture 'previous.exe' $legacy 'previous'
