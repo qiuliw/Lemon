@@ -6,6 +6,7 @@ on:
     branches:
       - '**'
       - '!integration/flclash-0.9.7-base'
+      - '!integration/flclash-0.9.7-legacy-uninstall'
     tags:
       - 'v*'
   workflow_dispatch:

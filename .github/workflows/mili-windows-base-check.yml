@@ -2,7 +2,7 @@ name: Mili Concord integration
 
 on:
   push:
-    branches: [integration/flclash-0.9.7-base]
+    branches: [integration/flclash-0.9.7-base, integration/flclash-0.9.7-legacy-uninstall]
   workflow_dispatch:
 
 permissions:
@@ -10,12 +10,24 @@ permissions:
   actions: read
 
 concurrency:
-  group: mili-concord-windows
+  group: mili-concord-windows-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   windows:
-    runs-on: windows-2025
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: x64
+            flutter-channel: stable
+            sha256: 7f0a7cb77662230657ac4693aac772a242c52fe36cbb43f95d80841d62aec216
+          - runner: windows-11-arm
+            arch: arm64
+            flutter-channel: master
+            sha256: 20b878f3c9375607bbb4d3cd103c05d730c91d0846b7cfaf9cce39bc13d6c241
     timeout-minutes: 65
     env:
       RUSTUP_TOOLCHAIN: '1.100.0'
@@ -24,9 +36,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+      - name: Set up Rust on ARM64
+        if: matrix.arch == 'arm64'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://win.rustup.rs/aarch64' -OutFile rustup-init.exe
+          .\rustup-init.exe -y --default-toolchain 1.100.0 --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "$env:USERPROFILE\.cargo\bin" >> $env:GITHUB_PATH
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          channel: ${{ matrix.flutter-channel }}
           flutter-version: '3.50.3'
           cache: true
       - uses: actions/setup-go@v6
@@ -40,10 +60,25 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           rustup toolchain install 1.99.0 --profile minimal
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          choco install nasm --no-progress -y
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          'C:\Program Files\NASM' >> $env:GITHUB_PATH
+          if ('${{ matrix.arch }}' -eq 'x64') {
+            choco install nasm --no-progress -y
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            'C:\Program Files\NASM' >> $env:GITHUB_PATH
+          }
           'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> $env:GITHUB_ENV
+      - name: Install LLVM on ARM64
+        if: matrix.arch == 'arm64'
+        shell: pwsh
+        run: |
+          $name = 'llvm-mingw-20261104-ucrt-aarch64'
+          $archive = Join-Path $env:RUNNER_TEMP "$name.zip"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/20261104/$name.zip" -OutFile $archive
+          if ((Get-FileHash $archive).Hash -ne '7d7f8387a8706639b0b47a629d6e23f8b3ef9acce67e9832b8cd4c5bb2816eab') {
+            throw 'LLVM archive checksum mismatch'
+          }
+          tar -xf $archive -C $env:RUNNER_TEMP
+          "$env:RUNNER_TEMP\$name\bin" >> $env:GITHUB_PATH
+          'C:\Program Files\LLVM\bin' >> $env:GITHUB_PATH
       - name: Install Inno Setup
         shell: pwsh
         run: |
@@ -59,7 +94,7 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dart tool/package.dart windows --env stable
+          dart tool/package.dart windows --env stable --tag v2.6.20 --targets exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Show native build diagnostics
         if: failure()
@@ -68,21 +103,26 @@ jobs:
           Get-Content .dart_tool/setup_build_cache/hook.log -Tail 80 -ErrorAction SilentlyContinue | Write-Host
           Get-ChildItem .dart_tool/hooks_runner -Recurse -Filter stderr.txt -ErrorAction SilentlyContinue |
             ForEach-Object { Get-Content $_.FullName -Tail 24 | Write-Host }
-      - uses: actions/download-artifact@v4
-        with:
-          name: mili-2.6.19-windows-x64-setup
-          github-token: ${{ github.token }}
-          run-id: 50968049815
-          path: previous
       - name: Verify the installed app and legacy upgrade
         shell: pwsh
         run: |
           $candidate = @(Get-ChildItem dist -Filter '*-setup.exe')
           if ($candidate.Count -ne 1) { throw 'Expected one Windows setup package' }
-          .github/diagnostics/windows-concord/install.ps1 -Candidate $candidate[0].FullName `
-            -Previous (Resolve-Path 'previous/mili-2.6.19-windows-x64-setup.exe').Path
+          $name = 'mili-2.6.19-windows-${{ matrix.arch }}-setup.exe'
+          $previous = Join-Path $env:RUNNER_TEMP $name
+          Invoke-WebRequest "https://github.com/qiuliw/Lemon/releases/download/mili-v2.6.19/$name" -OutFile $previous
+          if ((Get-FileHash $previous).Hash -ne '${{ matrix.sha256 }}') { throw '2.6.19 checksum mismatch' }
+          .github/diagnostics/windows-concord/legacy-migration.ps1 -Candidate $candidate[0].FullName -Previous $previous
+          .github/diagnostics/windows-concord/install.ps1 -Candidate $candidate[0].FullName -Previous $previous
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mili-windows-${{ matrix.arch }}-verified
+          path: dist/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
 
   package-identity:
+    if: github.ref_name != 'integration/flclash-0.9.7-legacy-uninstall'
     name: ${{ matrix.platform }} app identity
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
