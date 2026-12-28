@@ -1,7 +1,7 @@
-name: Mili 2.6.20 macOS and Android packages
+name: Mili 2.6.20 macOS alternate runners
 on:
   push:
-    branches: [build/mili-2620-macos-android]
+    branches: [build/mili-2620-macos-fallback]
   workflow_dispatch:
 
 permissions:
@@ -16,9 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {target: macos-arm64, platform: macos, arch: arm64, runner: macos-latest}
-          - {target: macos-x64, platform: macos, arch: amd64, runner: macos-latest}
-          - {target: android-arm64, platform: android, arch: arm64, runner: ubuntu-latest}
+          - {target: macos-arm64, platform: macos, arch: arm64, runner: macos-15}
+          - {target: macos-x64, platform: macos, arch: amd64, runner: macos-15-intel}
     env:
       TARGET_PLATFORM: ${{ matrix.platform }}
       TARGET_ARCH: ${{ matrix.arch }}

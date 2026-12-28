@@ -8,6 +8,7 @@ on:
       - '!integration/flclash-0.9.7-base'
       - '!integration/flclash-0.9.7-legacy-uninstall'
       - '!build/mili-2620-macos-android'
+      - '!build/mili-2620-macos-fallback'
     tags:
       - 'v*'
   workflow_dispatch:
