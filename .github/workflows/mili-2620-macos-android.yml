@@ -1,0 +1,119 @@
+name: Mili 2.6.20 macOS and Android packages
+on:
+  push:
+    branches: [build/mili-2620-macos-android]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: macos-arm64, platform: macos, arch: arm64, runner: macos-latest}
+          - {target: macos-x64, platform: macos, arch: amd64, runner: macos-latest}
+          - {target: android-arm64, platform: android, arch: arm64, runner: ubuntu-latest}
+    env:
+      TARGET_PLATFORM: ${{ matrix.platform }}
+      TARGET_ARCH: ${{ matrix.arch }}
+      TARGET_NAME: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.3'
+          cache: true
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: mili-2620-${{ matrix.target }}
+          workspaces: |
+            concord
+            services/helper
+            plugins/native/rust
+            android/core/jni
+      - run: rustup toolchain install 1.99.0 1.100.0 --profile minimal
+      - name: Prepare macOS packager
+        if: matrix.platform == 'macos'
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app || sudo xcode-select -s /Applications/Xcode_26.2.app
+          npm install -g appdmg
+          if [[ "$TARGET_ARCH" == amd64 ]]; then
+            plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
+          fi
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: nttld/setup-ndk@v1
+        id: ndk
+        if: matrix.platform == 'android'
+        with:
+          ndk-version: r28c
+          add-to-path: true
+          link-to-sdk: true
+      - uses: gradle/actions/setup-gradle@v6
+        if: matrix.platform == 'android'
+      - name: Prepare APK candidate signing
+        if: matrix.platform == 'android'
+        run: |
+          keytool -genkeypair -keystore android/app/keystore.jks -storepass candidate-only -keypass candidate-only \
+            -alias candidate -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Mili Build Candidate'
+          printf '%s\n' keyAlias=candidate storePassword=candidate-only keyPassword=candidate-only >> android/local.properties
+      - name: Verify dependency pins
+        run: |
+          bundle=concord/assets/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" https://curl.se/ca/cacert-2026-09-25.pem
+          echo "a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505  $bundle" | shasum -a 256 -c -
+          grep -Fx 'version: 2.6.20+2026122212' pubspec.yaml
+          flutter pub get --enforce-lockfile
+      - name: Build release candidate
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          format=dmg
+          if [[ "$TARGET_PLATFORM" == android ]]; then format=apk; fi
+          dart tool/package.dart "$TARGET_PLATFORM" --arch "$TARGET_ARCH" --env stable --tag v2.6.20 --targets "$format"
+          mkdir artifacts
+          files=(dist/*."$format")
+          test "${#files[@]}" = 1
+          filename="mili-2.6.20-$TARGET_NAME.$format"
+          mv "${files[0]}" "artifacts/$filename"
+          shasum -a 256 "artifacts/$filename"
+      - name: Inspect macOS package
+        if: matrix.platform == 'macos'
+        run: |
+          hdiutil verify artifacts/*.dmg
+          app=build/macos/Build/Products/Release/Mili.app
+          plist="$app/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")" = com.wafvpn.mili
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$plist")" = 2.6.20
+          binary=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$plist")
+          expected="$TARGET_ARCH"
+          if [[ "$expected" == amd64 ]]; then expected=x86_64; fi
+          lipo -verify_arch "$expected" "$app/Contents/MacOS/$binary"
+      - name: Inspect Android package
+        if: matrix.platform == 'android'
+        run: |
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n1)"
+          "$aapt" dump badging artifacts/*.apk > "$RUNNER_TEMP/mili-apk.txt"
+          grep -F "package: name='com.wafvpn.mili' versionCode='2026122212' versionName='2.6.20'" "$RUNNER_TEMP/mili-apk.txt"
+          "$(dirname "$aapt")/apksigner" verify --print-certs artifacts/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mili-2620-${{ matrix.target }}
+          path: artifacts/
+          if-no-files-found: error
