@@ -19,6 +19,7 @@ void main() {
   });
 
   test('macOS keeps the installed Mili app identity', () {
+    expect(appDisplayName, miliLabel);
     final appInfo = _read('macos/Runner/Configs/AppInfo.xcconfig');
     expect(appInfo, contains('PRODUCT_NAME = $miliName\n'));
     expect(appInfo, contains('PRODUCT_BUNDLE_IDENTIFIER = $miliBundleId\n'));
@@ -36,16 +37,27 @@ void main() {
     );
     expect(project, contains('path = $miliName.app;'));
     expect(
+      _read('macos/Runner/Info.plist'),
+      contains(
+        '<key>CFBundleName</key>\n'
+        '\t<string>\$(INFOPLIST_KEY_CFBundleDisplayName)</string>',
+      ),
+    );
+    expect(
+      _read('macos/Runner/Base.lproj/MainMenu.xib'),
+      contains('<window title="$miliLabel"'),
+    );
+    expect(
       _read('macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme'),
       isNot(contains('BuildableName = "FlClash.app"')),
     );
 
     expect(_yaml('build_config.yaml')['core_bundle_id'], '$miliBundleId.core');
     final dmg = _yaml('macos/packaging/dmg/make_config.yaml');
-    expect(dmg['title'], miliName);
+    expect(dmg['title'], miliLabel);
     expect(
       (dmg['contents'] as YamlList).map((item) => item['path']),
-      contains('$miliName.app'),
+      contains('$miliLabel.app'),
     );
   });
 

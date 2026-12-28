@@ -102,11 +102,7 @@ class ApplicationState extends ConsumerState<Application> {
     final update = ref.read(updateCheckProvider);
     final navigatorContext = globalState.navigatorKey.currentContext;
     if (update.hasUpdate && navigatorContext != null) {
-      await material.showDialog<void>(
-        context: navigatorContext,
-        barrierDismissible: !update.forceUpdate,
-        builder: (_) => UpdateDialog(state: update),
-      );
+      await UpdateDialog.show(navigatorContext, update);
     }
   }
 
@@ -212,7 +208,7 @@ class ApplicationState extends ConsumerState<Application> {
               ),
             );
           },
-          title: '米粒AI加速器',
+          title: appDisplayName,
           locale: getLocaleForString(locale),
           supportedLocales: AppLocalizations.supportedLocales,
           themeMode: material.ThemeMode.values.byName(

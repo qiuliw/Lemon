@@ -14,6 +14,7 @@ import 'system.dart';
 /// Subscription servers match it in the User-Agent and the Helper accepts a
 /// Core socket only under a directory of this name.
 const appName = 'FlClash';
+const appDisplayName = '米粒AI加速器';
 
 /// The status card's glow while su is granted stays off until the card shows
 /// something that needs root again.

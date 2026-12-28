@@ -5,127 +5,45 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/dashboard/widgets/live_status.dart';
-import 'package:fl_clash/views/dashboard/widgets/live_status_builtin.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/xboard/features/update_check/update_check.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-@immutable
-class Contributor {
-  final String avatar;
-  final String name;
-
-  const Contributor({required this.avatar, required this.name});
-}
+const _companyName = '江苏爱蒂米';
+const _website = 'https://www.wafvpn.com/';
 
 class AboutView extends ConsumerWidget {
   const AboutView({super.key});
 
-  static const _contributors = [
-    Contributor(avatar: 'assets/images/avatar/june2.jpg', name: 'June2'),
-    Contributor(avatar: 'assets/images/avatar/arue.jpg', name: 'Arue'),
-  ];
-
   Future<void> _checkUpdate(BuildContext context, WidgetRef ref) async {
-    final outcome = await ref
-        .read(updateActionProvider.notifier)
-        .checkUpdate(user: true);
-    if (outcome == UpdateCheckOutcome.downloading && context.mounted) {
-      showLiveStatus(context, watchUpdateStatuses);
+    if (ref.read(updateCheckProvider).isChecking) return;
+    await ref.read(updateCheckProvider.notifier).checkForUpdates();
+    if (!context.mounted) return;
+
+    final update = ref.read(updateCheckProvider);
+    final localizations = context.appLocalizations;
+    if (update.error case final error?) {
+      await dialogs.showAlert(
+        title: localizations.checkUpdate,
+        message: TextSpan(text: error),
+      );
+    } else if (update.hasUpdate) {
+      await UpdateDialog.show(context, update);
+    } else {
+      await dialogs.showAlert(
+        title: localizations.checkUpdate,
+        message: TextSpan(text: localizations.checkUpdateError),
+      );
     }
-  }
-
-  Widget _buildLinkItem({
-    required Widget leading,
-    required String title,
-    required String url,
-    required String label,
-  }) {
-    return ListItem(
-      leading: leading,
-      title: Text(title),
-      subtitle: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: const GlyphIcon(AppGlyphs.openExternal),
-      onTap: () {
-        dialogs.openUrl(url);
-      },
-    );
-  }
-
-  Widget _buildMoreSection(
-    BuildContext context,
-    Widget Function(Glyph) buildLeading,
-  ) {
-    final appLocalizations = context.appLocalizations;
-    return generateSection(
-      title: appLocalizations.more,
-      items: [
-        _buildLinkItem(
-          leading: buildLeading(AppGlyphs.code),
-          title: appLocalizations.project,
-          url: 'https://github.com/$repository',
-          label: 'github.com/$repository',
-        ),
-        _buildLinkItem(
-          leading: buildLeading(AppGlyphs.cpu),
-          title: appLocalizations.core,
-          url: 'https://github.com/concord-net/concord',
-          label: 'github.com/concord-net/concord',
-        ),
-        _buildLinkItem(
-          leading: buildLeading(AppGlyphs.layers),
-          title: appLocalizations.ui,
-          url: 'https://github.com/chen08209/prism_ui',
-          label: 'github.com/chen08209/prism_ui',
-        ),
-        _buildLinkItem(
-          leading: buildLeading(AppGlyphs.send),
-          title: 'Telegram',
-          url: 'https://t.me/FlClash',
-          label: 't.me/FlClash',
-        ),
-      ],
-    );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final isLoading = ref.watch(
-      appUpdateStateProvider.select((state) => state is UpdateChecking),
+      updateCheckProvider.select((state) => state.isChecking),
     );
-    final filledPrefixIcons = ListLeadingStyle.maybeOf(context)?.toneOf != null;
-    final badgeRowHeight = filledPrefixIcons
-        ? null
-        : MeasureScope.of(
-            context,
-          ).listTwoLineRowHeight(ListTextScope.of(context));
-
-    Widget buildLeading(Glyph glyph) {
-      if (filledPrefixIcons) return GlyphIcon(glyph);
-      return Builder(
-        builder: (context) {
-          final colorScheme = context.colorScheme;
-          return DecoratedBox(
-            decoration: ShapeDecoration(
-              color: context.raisedSurfaceLevel.colorOf(colorScheme),
-              shape: AppShape.md,
-            ),
-            child: SizedBox.square(
-              dimension: 40,
-              child: Center(
-                child: GlyphIcon(
-                  glyph,
-                  size: 20,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          );
-        },
-      );
-    }
 
     return Scaffold(
       isLoading: isLoading,
@@ -152,58 +70,24 @@ class AboutView extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           generateSection(
-            title: appLocalizations.update,
+            title: appLocalizations.more,
             items: [
-              ConfigToggleItem(
-                leading: buildLeading(AppGlyphs.autoCheckUpdate),
-                minHeight: badgeRowHeight,
-                title: (l) => l.autoCheckUpdate,
-                selector: appSettingProvider.select(
-                  (state) => state.autoCheckUpdate,
-                ),
-                onChanged: (ref, value) => ref
-                    .read(appSettingProvider.notifier)
-                    .update((state) => state.copyWith(autoCheckUpdate: value)),
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.language),
+                title: const Text('www.wafvpn.com'),
+                trailing: const GlyphIcon(AppGlyphs.openExternal),
+                onTap: () => dialogs.openUrl(_website),
               ),
-              ConfigOptionsItem<UpdateChannel>(
-                leading: buildLeading(AppGlyphs.updateChannel),
-                minHeight: badgeRowHeight,
-                title: (l) => l.updateChannel,
-                options: UpdateChannel.values,
-                textBuilder: (channel) => channel.label,
-                selector: appSettingProvider.select(
-                  (state) => state.updateChannel,
-                ),
-                onChanged: (ref, value) => ref
-                    .read(appSettingProvider.notifier)
-                    .update((state) => state.copyWith(updateChannel: value)),
-              ),
-            ],
-          ),
-          _buildMoreSection(context, buildLeading),
-          generateSection(
-            title: appLocalizations.otherContributors,
-            items: [
-              for (final contributor in _contributors)
-                ListItem(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    foregroundDecoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      image: DecorationImage(
-                        image: AssetImage(contributor.avatar),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: context.colorScheme.primaryContainer,
-                    ),
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.code),
+                title: Text(appLocalizations.disclaimerLicenseTitle),
+                onTap: () => dialogs.showAlert(
+                  title: appLocalizations.disclaimerLicenseTitle,
+                  message: TextSpan(
+                    text: appLocalizations.disclaimerLicenseContent,
                   ),
-                  title: Text(contributor.name),
-                  subtitle: Text(appLocalizations.appIconDesign),
                 ),
+              ),
             ],
           ),
         ],
@@ -251,7 +135,7 @@ class _AboutHero extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            appName,
+            appDisplayName,
             style: AppTextStyle.title2.of(context, emphasized: true),
           ),
           const SizedBox(height: 10),
@@ -273,15 +157,11 @@ class _AboutHero extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Text(
-              appLocalizations.desc,
-              textAlign: TextAlign.center,
-              style: AppTextStyle.subheadline
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurfaceVariant, height: 1.5),
-            ),
+          Text(
+            _companyName,
+            style: AppTextStyle.subheadline
+                .of(context)
+                .copyWith(color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
           TonalButton(

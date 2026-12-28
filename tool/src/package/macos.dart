@@ -58,19 +58,22 @@ TargetPlan planDmg(PackageContext context) {
   final config = context.makeConfig('dmg');
   final name = context.assetName(context.arch, 'dmg');
   final stage = context.stagingPath('dmg');
+  final contents = (config['contents'] as List).cast<Map<String, dynamic>>();
+  final bundle = contents.singleWhere((item) => item['type'] == 'file');
+  final stagedApp = p.join(stage, bundle['path'] as String);
   final spec = p.join(stage, 'appdmg.json');
   final output = context.outputPath(name);
 
   return TargetPlan(
     steps: [
       Task(
-        'copy the .app from $macosProductsPath into $stage and write $spec',
+        'copy the .app from $macosProductsPath to $stagedApp and write $spec',
         () async {
           await recreateDirectory(stage);
           await Command('cp', [
             '-RH',
             macosAppPath(context),
-            stage,
+            stagedApp,
           ]).run(verbose: false);
           File(spec).writeAsStringSync(jsonEncode(config));
           final previous = File(output);

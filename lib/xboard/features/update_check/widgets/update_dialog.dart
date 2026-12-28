@@ -7,6 +7,14 @@ import '../models/update_check_state.dart';
 class UpdateDialog extends ConsumerWidget {
   final UpdateCheckState state;
   const UpdateDialog({super.key, required this.state});
+
+  static Future<void> show(BuildContext context, UpdateCheckState state) {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: !state.forceUpdate,
+      builder: (_) => UpdateDialog(state: state),
+    );
+  }
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AlertDialog(
