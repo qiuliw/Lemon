@@ -2,7 +2,7 @@ name: Mili Concord integration
 
 on:
   push:
-    branches: [integration/flclash-0.9.7-base, integration/flclash-0.9.7-legacy-uninstall]
+    branches: [integration/flclash-0.9.7-base, integration/flclash-0.9.7-legacy-uninstall, release/mili-2.6.20-branding]
   workflow_dispatch:
 
 permissions:
@@ -122,7 +122,7 @@ jobs:
           .github/diagnostics/windows-concord/install.ps1 -Candidate $candidate[0].FullName -Previous $previous
 
   package-identity:
-    if: github.ref_name != 'integration/flclash-0.9.7-legacy-uninstall'
+    if: github.ref_name != 'integration/flclash-0.9.7-legacy-uninstall' && github.ref_name != 'release/mili-2.6.20-branding'
     name: ${{ matrix.platform }} app identity
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
