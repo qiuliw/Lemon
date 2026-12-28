@@ -1,7 +1,7 @@
-name: Mili 2.6.20 macOS and Android packages
+name: Mili 2.6.20 Android fallback package
 on:
   push:
-    branches: [build/mili-2620-macos-android, release/mili-2.6.20-branding]
+    branches: [build/mili-2620-android-company]
   workflow_dispatch:
 
 permissions:
@@ -16,9 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {target: android-arm64, platform: android, arch: arm64, runner: ubuntu-latest}
-          - {target: macos-arm64, platform: macos, arch: arm64, runner: macos-15}
-          - {target: macos-x64, platform: macos, arch: amd64, runner: macos-15-intel}
+          - {target: android-arm64, platform: android, arch: arm64, runner: ubuntu-22.04}
     env:
       TARGET_PLATFORM: ${{ matrix.platform }}
       TARGET_ARCH: ${{ matrix.arch }}
