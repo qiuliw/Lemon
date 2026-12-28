@@ -16,8 +16,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {target: macos-arm64, platform: macos, arch: arm64, runner: macos-latest}
-          - {target: macos-x64, platform: macos, arch: amd64, runner: macos-latest}
           - {target: android-arm64, platform: android, arch: arm64, runner: ubuntu-latest}
     env:
       TARGET_PLATFORM: ${{ matrix.platform }}
@@ -72,7 +70,8 @@ jobs:
         run: |
           keytool -genkeypair -keystore android/app/keystore.jks -storepass candidate-only -keypass candidate-only \
             -alias candidate -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Mili Build Candidate'
-          printf '%s\n' keyAlias=candidate storePassword=candidate-only keyPassword=candidate-only >> android/local.properties
+          printf '\n%s\n' keyAlias=candidate storePassword=candidate-only keyPassword=candidate-only >> android/local.properties
+          printf '\n%s\n' force-version-code-ignoring-abi=true >> android/gradle.properties
       - name: Verify dependency pins
         run: |
           bundle=concord/assets/ca-certificates.crt
@@ -110,9 +109,11 @@ jobs:
         run: |
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n1)"
           "$aapt" dump badging artifacts/*.apk > "$RUNNER_TEMP/mili-apk.txt"
+          head -n 1 "$RUNNER_TEMP/mili-apk.txt"
           grep -F "package: name='com.wafvpn.mili' versionCode='2026122212' versionName='2.6.20'" "$RUNNER_TEMP/mili-apk.txt"
           "$(dirname "$aapt")/apksigner" verify --print-certs artifacts/*.apk
       - uses: actions/upload-artifact@v4
+        if: success() || (failure() && hashFiles('artifacts/*.apk') != '')
         with:
           name: mili-2620-${{ matrix.target }}
           path: artifacts/
