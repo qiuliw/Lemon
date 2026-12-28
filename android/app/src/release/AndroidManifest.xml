@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:banner="@mipmap/mili_banner"
+        android:icon="@mipmap/mili_launcher"
+        android:roundIcon="@mipmap/mili_launcher_round"
+        tools:replace="android:banner,android:icon" />
+</manifest>
