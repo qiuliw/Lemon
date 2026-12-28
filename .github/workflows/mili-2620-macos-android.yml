@@ -1,7 +1,7 @@
 name: Mili 2.6.20 macOS and Android packages
 on:
   push:
-    branches: [build/mili-2620-macos-android]
+    branches: [build/mili-2620-macos-android, release/mili-2.6.20-branding]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +17,8 @@ jobs:
       matrix:
         include:
           - {target: android-arm64, platform: android, arch: arm64, runner: ubuntu-latest}
+          - {target: macos-arm64, platform: macos, arch: arm64, runner: macos-15}
+          - {target: macos-x64, platform: macos, arch: amd64, runner: macos-15-intel}
     env:
       TARGET_PLATFORM: ${{ matrix.platform }}
       TARGET_ARCH: ${{ matrix.arch }}
@@ -100,6 +102,7 @@ jobs:
           plist="$app/Contents/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")" = com.wafvpn.mili
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$plist")" = 2.6.20
+          test -s "$app/Contents/Resources/AppIcon.icns"
           binary=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$plist")
           expected="$TARGET_ARCH"
           if [[ "$expected" == amd64 ]]; then expected=x86_64; fi
@@ -111,6 +114,8 @@ jobs:
           "$aapt" dump badging artifacts/*.apk > "$RUNNER_TEMP/mili-apk.txt"
           head -n 1 "$RUNNER_TEMP/mili-apk.txt"
           grep -F "package: name='com.wafvpn.mili' versionCode='2026122212' versionName='2.6.20'" "$RUNNER_TEMP/mili-apk.txt"
+          "$(dirname "$aapt")/aapt2" dump resources artifacts/*.apk > "$RUNNER_TEMP/mili-resources.txt"
+          grep -E 'mipmap/mili_launcher([[:space:]]|$)' "$RUNNER_TEMP/mili-resources.txt"
           "$(dirname "$aapt")/apksigner" verify --print-certs artifacts/*.apk
       - uses: actions/upload-artifact@v4
         if: success() || (failure() && hashFiles('artifacts/*.apk') != '')
