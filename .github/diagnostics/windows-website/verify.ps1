@@ -21,8 +21,13 @@ $root = Join-Path $env:RUNNER_TEMP 'mili-x64-2620'
 $bundle = Join-Path $root 'installed'
 $evidence = Join-Path (Get-Location) 'evidence'
 New-Item -ItemType Directory -Path $root,$evidence -Force | Out-Null
-$result = [ordered]@{ version = '2.6.20'; environment = (Get-CimInstance Win32_OperatingSystem).Caption; runner_arch = $env:RUNNER_ARCH }
-if ($env:RUNNER_ARCH -ne 'X64') { throw 'Expected a native Windows x64 runner' }
+$os = Get-CimInstance Win32_OperatingSystem
+$architecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+$result = [ordered]@{ version = '2.6.20'; environment = $os.Caption; os_build = $os.BuildNumber; runner_arch = $architecture }
+if ($architecture -ne 'X64') { throw 'Expected Windows x64' }
+if ($env:MILI_EXPECT_WIN11 -eq '1' -and ($os.Caption -notmatch 'Windows 11' -or $os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000)) {
+    throw 'Expected a Windows 11 desktop guest'
+}
 $update = Invoke-RestMethod "$website/api/v1/check-update?platform=windows&arch=x64&version=0.0.0" -TimeoutSec 15
 if ($update.latest_version -ne '2.6.20') { throw 'Website Windows release is different from 2.6.20' }
 if ($update.download_url -ne "$website/client-downloads/c18dd0cd-f608-46ce-adda-ca1add388d60/mili-2.6.20-windows-x64.exe") { throw 'Website asset changed' }

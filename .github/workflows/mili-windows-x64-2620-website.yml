@@ -22,3 +22,19 @@ jobs:
           path: evidence
           if-no-files-found: warn
           retention-days: 2
+  win11-x64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Windows 11 x64 and test the official package
+        env:
+          MILI_QA_ACCOUNT: ${{ secrets.MILI_QA_WINDOWS_X64_2620_ACCOUNT }}
+        run: bash .github/diagnostics/windows-website/win11.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mili-2620-win11-x64-evidence
+          path: win11-evidence
+          if-no-files-found: warn
+          retention-days: 2
