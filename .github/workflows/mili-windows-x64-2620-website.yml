@@ -1,0 +1,24 @@
+name: Test published Mili 2.6.20 on Windows x64
+on:
+  push:
+    branches: [qa/windows-x64-2620-website]
+permissions:
+  contents: read
+jobs:
+  published-x64:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the installed website package
+        shell: powershell
+        env:
+          MILI_QA_ACCOUNT: ${{ secrets.MILI_QA_WINDOWS_X64_2620_ACCOUNT }}
+        run: .github/diagnostics/windows-website/verify.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mili-2620-windows-x64-evidence
+          path: evidence
+          if-no-files-found: warn
+          retention-days: 2
